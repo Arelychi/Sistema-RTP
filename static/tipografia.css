@@ -1,29 +1,12 @@
-@font-face {
-  font-family: "Cabin Project";
-  src: url("fonts/Cabin/Cabin-Regular.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Cabin Project";
-  src: url("fonts/Cabin/Cabin-SemiBold.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Cabin Project";
-  src: url("fonts/Cabin/Cabin-Bold.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
-
 :root {
-  --project-font: "Cabin Project", "Segoe UI", Arial, sans-serif;
+  --ui-font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ui-font-xs: 12px;
+  --ui-font-sm: 14px;
+  --ui-font-md: 16px;
+  --ui-font-lg: 18px;
+  --ui-font-badge: 11px;
+  --ui-font-title: 28px;
+  --project-font: var(--ui-font-family);
   --brand-green: #72ad3a;
   --brand-green-dark: #346532;
   --brand-soft: #edf5e7;
@@ -34,15 +17,7 @@ body button,
 body input,
 body select,
 body textarea {
-  font-family: var(--project-font) !important;
-}
-
-body:not(.login-page),
-body:not(.login-page) button,
-body:not(.login-page) input,
-body:not(.login-page) select,
-body:not(.login-page) textarea {
-  font-size: .85rem;
+  font-family: var(--ui-font-family) !important;
 }
 
 body[data-module="1"] { --module-color: #237a57; --module-bg: #e2f1e8; --module-line: #b1d8bf; --module-ink: #fff; }
@@ -91,7 +66,7 @@ body[data-module] .sidebar nav a {
   
 
   text-decoration: none;
-  font-size: 0.95rem;
+  font-size: var(--ui-font-sm);
   font-weight: 700;
   line-height: 1.2;
   transition: all .2s ease;
@@ -215,7 +190,7 @@ body.admin-page-body .admin-primary-button,
 body.admin-page-body .admin-submit-button,
 body.admin-page-body .admin-action-button {
   border-radius: 5px;
-  background: url("imagenes/fondo_panel_1.jpeg") center / cover no-repeat;
+  
 }
 
 
@@ -301,7 +276,7 @@ body.admin-page-body .admin-connection-dot {
   background: #346532 !important;
   box-shadow: 0 7px 16px rgba(37, 49, 41, .22);
   cursor: pointer;
-  font-size: 1.25rem;
+  font-size: var(--ui-font-lg);
   line-height: 1;
   transition: background .2s ease, transform .2s ease;
 }
@@ -313,11 +288,45 @@ body.admin-page-body .admin-connection-dot {
   transform: scale(1.08);
 }
 
+.sidebar-toggle [data-sidebar-icon] {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+}
+
+.sidebar-toggle [data-sidebar-icon] svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  transform-origin: center;
+  transition: transform .2s ease;
+}
+
+.sidebar-toggle[aria-expanded="true"] [data-sidebar-icon] svg {
+  transform: rotate(90deg);
+}
+
+.sidebar-toggle[aria-expanded="false"] [data-sidebar-icon] svg {
+  transform: rotate(270deg);
+}
+
 .logout-icon {
-  display: inline-block;
+  display: inline-grid;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  place-items: center;
   margin-right: 7px;
-  font-size: 1rem;
   line-height: 1;
+}
+
+.logout-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
 }
 
 body.sidebar-collapsed .sidebar,
@@ -398,7 +407,7 @@ body[data-module] .module-brand-logo {
 
 body[data-module] .sidebar h2 {
   color: #fff !important;
-  font-size: 1.05rem;
+  font-size: var(--ui-font-lg);
   line-height: 1.08;
   letter-spacing: -.02em;
 }
@@ -421,7 +430,7 @@ body[data-module] .sidebar nav a {
   
   
   text-decoration: none;
-  font-size: 0.95rem;
+  font-size: var(--ui-font-sm);
   font-weight: 700;
   line-height: 1.2;
   transition: all .2s ease;
@@ -509,14 +518,14 @@ body[data-module] .sidebar nav a:hover {
 
 body[data-module] .sidebar-module span {
   color: rgba(255, 255, 255, .9) !important;
-  font-size: .82rem;
+  font-size: var(--ui-font-xs);
   letter-spacing: .02em;
 }
 
 body[data-module] .sidebar-module strong {
   margin: 8px 0 20px;
   color: #fff !important;
-  font-size: 1.15rem;
+  font-size: var(--ui-font-lg);
 }
 
 body[data-module] .sidebar-module button {

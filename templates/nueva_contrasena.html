@@ -6,6 +6,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='tipografia.css') }}">
   <title>Nueva contraseña</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='inicio_de_sesion.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='tipografia_sistema.css') }}">
 </head>
 <body class="login-page">
   <main class="login-wrap">
@@ -33,5 +34,6 @@
       {% endif %}
     </section>
   </main>
+  <script src="{{ url_for('static', filename='required_field_feedback.js') }}"></script>
 </body>
 </html>

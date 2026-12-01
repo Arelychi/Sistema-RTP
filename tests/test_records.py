@@ -1461,6 +1461,36 @@ def test_module_turnos_catalog_is_module_scoped_and_authorized(monkeypatch):
     assert fetched_catalogs == [("turnos", 2)]
 
 
+def test_module_turnos_page_renders_assignment_tables_and_controls():
+    client = app.test_client()
+    with client.session_transaction() as session:
+        session["account"] = {
+            "username": "supervisor-prueba",
+            "is_admin": False,
+            "module_number": 2,
+        }
+
+    response = client.get("/modulo/2/mas")
+
+    assert response.status_code == 200
+    assert b'id="shift-period-filter"' not in response.data
+    assert b"Filtrar por franja" not in response.data
+    assert b'id="select-all-shifts"' in response.data
+    assert b'id="clear-selected-shifts"' in response.data
+    assert response.data.index(b'id="select-all-shifts"') < response.data.index(b'id="turnos-count"')
+    assert response.data.index(b'id="clear-selected-shifts"') < response.data.index(b'id="selected-count"')
+    assert b'id="turnos-options"' in response.data
+    assert b'id="selected-turnos-body"' in response.data
+    assert b"data-shift-select-all" not in response.data
+    assert b"data-row-selection-checkbox data-shift-select" not in response.data
+    assert b"data-shift-action=" in response.data
+    assert b"data-table-actions-toggle" not in response.data
+    assert b"Agregar todos" in response.data
+    assert b"Quitar todos" in response.data
+    assert "Cancelar selección".encode("utf-8") not in response.data
+    assert response.data.count(b"<th>Horas</th>") == 2
+
+
 def test_schedule_records_follow_latest_controller_name(monkeypatch):
     force_memory_mode(monkeypatch)
     web.memory_controllers = [{"id": 5, "nombre": "Ana García", "credencial": "AR-01", "sexo": "Femenino", "mod1": 1}]

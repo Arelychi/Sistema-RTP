@@ -6,6 +6,9 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='tipografia.css') }}">
   <title>Usuarios | Administrador</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='admin/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='table_row_actions.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='tipografia_sistema.css') }}">
+  <script src="{{ url_for('static', filename='admin_table_interactions.js') }}" defer></script>
 </head>
 <body class="admin-page-body admin-users-page">
   <main class="admin-dashboard-layout">
@@ -13,7 +16,7 @@
       <div class="admin-sidebar-brand">
         <img class="admin-brand-logo" src="{{ url_for('static', filename='imagenes/logo_blanco_1.png') }}" alt="Logo RTP">
         <h2>Administrador</h2>
-        <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Cerrar menú lateral" aria-expanded="true" title="Cerrar menú lateral"><span data-sidebar-icon aria-hidden="true">‹</span></button>
+        <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Cerrar menú lateral" aria-expanded="true" title="Cerrar menú lateral"><span data-sidebar-icon aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.70711 9.71069C5.31658 10.1012 5.31658 10.7344 5.70711 11.1249L10.5993 16.0123C11.3805 16.7927 12.6463 16.7924 13.4271 16.0117L18.3174 11.1213C18.708 10.7308 18.708 10.0976 18.3174 9.70708C17.9269 9.31655 17.2937 9.31655 16.9032 9.70708L12.7176 13.8927C12.3271 14.2833 11.6939 14.2832 11.3034 13.8927L7.12132 9.71069C6.7308 9.32016 6.09763 9.32016 5.70711 9.71069Z"></path></svg></span></button>
       </div>
 
       {% include 'admin/_sidebar_nav.html' %}
@@ -21,7 +24,7 @@
       <div class="admin-sidebar-module">
         
         <form method="post" action="{{ url_for('logout') }}">
-          <button type="submit"><span class="logout-icon" aria-hidden="true">↪</span><span>Cerrar sesión</span></button>
+          <button type="submit"><span class="logout-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 4.7708L3 3.2708V20.7294L12 19.2294V17.0001C12 16.1717 12.6716 15.5001 13.5 15.5001C14.3284 15.5001 15 16.1717 15 17.0001V19.653C15 20.8751 14.1165 21.9181 12.911 22.119L2.911 23.7856C2.77517 23.8083 2.6377 23.8196 2.5 23.8196C1.11929 23.8196 0 22.7004 0 21.3196V2.68057C0 2.54286 0.0113771 2.4054 0.0340152 2.26957C0.261003 0.907643 1.54907 -0.0124066 2.911 0.214581L12.911 1.88125C14.1165 2.08216 15 3.12513 15 4.34723V7.00011C15 7.82853 14.3284 8.50011 13.5 8.50011C12.6716 8.50011 12 7.82853 12 7.00011V4.7708ZM18.8787 13.5001H7C6.17157 13.5001 5.5 12.8285 5.5 12.0001C5.5 11.1717 6.17157 10.5001 7 10.5001H18.8787L18.4393 10.0608C17.8536 9.47498 17.8536 8.52523 18.4393 7.93945C19.0251 7.35366 19.9749 7.35366 20.5607 7.93945L23.5607 10.9394C24.1464 11.5252 24.1464 12.475 23.5607 13.0608L20.5607 16.0608C19.9749 16.6466 19.0251 16.6466 18.4393 16.0608C17.8536 15.475 17.8536 14.5252 18.4393 13.9394L18.8787 13.5001Z"></path></svg></span><span>Cerrar sesión</span></button>
         </form>
       </div>
     </aside>
@@ -77,12 +80,12 @@
 
               <div class="admin-form-grid admin-user-fields-grid">
                 <label class="admin-user-field-username">
-                  Usuario <span class="required-label-note">* Campo Obligatorio</span>
+                  <span class="required-field-label-text">Usuario <span aria-hidden="true">*</span></span>
                   <input name="username" value="{{ editing_user.username if editing_user else '' }}" required required placeholder="Nombre de usuario">
                 </label>
 
                 <label class="admin-user-field-type">
-                  Tipo de usuario <span class="required-label-note">* Campo Obligatorio</span>
+                  <span class="required-field-label-text">Tipo de usuario <span aria-hidden="true">*</span></span>
                   <select id="user-type-select" name="tipo_usuario" required>
                     <option value="usuario" {% if not editing_user or editing_user.tipo_usuario == 'usuario' %}selected{% endif %}>Usuario</option>
                     <option value="admin" {% if editing_user and editing_user.tipo_usuario == 'admin' %}selected{% endif %}>Administrador</option>
@@ -91,19 +94,19 @@
                 </label>
 
                 <label class="admin-user-field-email">
-                  Correo electrónico <span class="required-label-note">* Campo Obligatorio</span>
+                  <span class="required-field-label-text">Correo electrónico <span aria-hidden="true">*</span></span>
                   <input type="email" name="correo" value="{{ editing_user.correo if editing_user else '' }}" maxlength="254" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Ingresa un correo válido, por ejemplo correo@ejemplo.com" autocomplete="email" placeholder="correo@ejemplo.com">
                 </label>
 
                 <label class="admin-user-field-phone">
-                  Teléfono <span class="required-label-note">* Campo Obligatorio</span>
+                  <span class="required-field-label-text">Teléfono <span aria-hidden="true">*</span></span>
                   <input type="tel" name="telefono" value="{{ editing_user.telefono if editing_user else '' }}" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" title="Ingresa exactamente 10 dígitos, sin espacios ni otros caracteres" autocomplete="tel" placeholder="Número de teléfono">
                 </label>
 
                 <div class="admin-user-field-password">
                   <span class="admin-user-password-heading">
                     <label for="user-password-input">Contraseña</label>
-                    <span class="required-label-note" data-user-password-required {% if editing_user %}hidden{% endif %}>* Campo Obligatorio</span>
+                    <span aria-hidden="true" data-user-password-required {% if editing_user %}hidden{% endif %}>*</span>
                     <button class="admin-secondary-button admin-user-password-set-button" type="button" data-user-password-set {% if not editing_user %}hidden{% endif %}>Establecer una nueva contraseña</button>
                   </span>
                   <div class="admin-user-password-entry" data-user-password-entry {% if editing_user %}hidden{% endif %}>
@@ -252,14 +255,14 @@
                           {% if not is_read_only_account %}
                           <th class="admin-user-select-column"><input type="checkbox" data-users-select-all aria-label="Seleccionar todos los usuarios que coinciden con los filtros"></th>
                           {% endif %}
-                          <th>Usuarios</th><th>Correo</th><th>Teléfono</th><th>Tipo</th><th>Estatus</th><th>Acciones</th>
+                          <th>Usuarios</th><th>Correo</th><th>Teléfono</th><th>Tipo</th><th class="admin-table-status-heading">Estatus</th><th class="admin-table-actions-heading">Acciones</th>
                         </tr>
                       </thead>
                       <tbody>
                       {% for user in group.users %}
                         <tr data-admin-filter-row data-admin-save-row="{{ user.username }}" data-admin-save-username="{{ user.username }}" data-admin-status-row-key="module-user-{{ group.module_number }}-{{ user.id }}" data-admin-status-module="{{ group.module_number }}" data-user-id="{{ user.id }}" data-user-name="{{ user.username }}" data-filter-status="{{ 'Activo' if user.active else 'Inactivo' }}" data-filter-type="Supervisor">
                           {% if not is_read_only_account %}
-                          <td class="admin-user-select-column"><input type="checkbox" data-users-bulk-select value="{{ user.id }}" aria-label="Seleccionar usuario {{ user.username }}"></td>
+                          <td class="admin-user-select-column"><input type="checkbox" data-users-bulk-select data-row-selection-checkbox value="{{ user.id }}" aria-label="Seleccionar usuario {{ user.username }}"></td>
                           {% endif %}
                           <td><strong>{{ user.username }}</strong></td>
                           <td>{{ user.correo or 'Sin correo' }}</td>
@@ -282,18 +285,22 @@
                           </td>
                           {% if not is_read_only_account %}
                           <td class="admin-controller-actions">
-                            <span class="admin-user-individual-actions" data-user-individual-actions>
-                            <a class="admin-edit-button" data-admin-edit-trigger href="{{ url_for('admin_users_page', edit_user_id=user.id) }}" aria-label="Editar usuario {{ user.username }}" title="Editar usuario">
-                              <img class="admin-controller-action-icon" src="{{ url_for('static', filename='imagenes/icons/lapiz.png') }}" alt="">
-                              <span class="sr-only">Editar</span>
-                            </a>
-                            <form method="post" action="{{ url_for('admin_delete_user', user_id=user.id) }}" data-delete-confirm-form data-delete-kind="usuario" data-delete-name="{{ user.username }}">
-                              <button class="admin-delete-button" type="submit" aria-label="Eliminar usuario {{ user.username }}" title="Eliminar usuario">
-                                <img class="admin-controller-action-icon" src="{{ url_for('static', filename='imagenes/icons/eliminar.png') }}" alt="">
-                                <span class="sr-only">Eliminar</span>
-                              </button>
-                            </form>
-                            </span>
+                            <div class="admin-controller-actions-cell">
+                              <button class="table-actions-toggle" type="button" data-table-actions-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Acciones para {{ user.username }}" title="Mostrar acciones"><span aria-hidden="true">⋮</span></button>
+                              <div class="controller-row-actions" data-table-actions-menu role="menu" aria-label="Acciones para {{ user.username }}" hidden>
+                                <a class="controller-action-option" role="menuitem" data-admin-edit-trigger href="{{ url_for('admin_users_page', edit_user_id=user.id) }}" aria-label="Editar usuario {{ user.username }}">
+                                  <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+                                  <span>Editar</span>
+                                </a>
+                                <div class="controller-action-divider" role="separator" aria-hidden="true"></div>
+                                <form method="post" action="{{ url_for('admin_delete_user', user_id=user.id) }}" data-delete-confirm-form data-delete-kind="usuario" data-delete-name="{{ user.username }}">
+                                  <button class="controller-action-option delete-button" type="submit" role="menuitem" aria-label="Eliminar usuario {{ user.username }}">
+                                    <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+                                    <span>Eliminar</span>
+                                  </button>
+                                </form>
+                              </div>
+                            </div>
                           </td>
                           {% else %}
                           <td></td>
@@ -303,7 +310,7 @@
                       {% for user in admin_users + consultant_users %}
                         <tr data-admin-filter-row data-admin-save-row="{{ user.username }}" data-admin-save-username="{{ user.username }}" data-admin-status-row-key="module-account-{{ group.module_number }}-{{ user.id }}" data-admin-status-module="{{ group.module_number }}" data-user-id="{{ user.id }}" data-user-name="{{ user.username }}" data-filter-status="{{ 'Activo' if user.active else 'Inactivo' }}" data-filter-type="{{ 'Administrador' if user.tipo_usuario == 'admin' else 'Consultor' }}">
                           {% if not is_read_only_account %}
-                          <td class="admin-user-select-column"><input type="checkbox" data-users-bulk-select value="{{ user.id }}" aria-label="Seleccionar usuario {{ user.username }}"></td>
+                          <td class="admin-user-select-column"><input type="checkbox" data-users-bulk-select data-row-selection-checkbox value="{{ user.id }}" aria-label="Seleccionar usuario {{ user.username }}"></td>
                           {% endif %}
                           <td><strong>{{ user.username }}</strong></td>
                           <td>{{ user.correo or 'Sin correo' }}</td>
@@ -324,18 +331,22 @@
                           </td>
                           {% if not is_read_only_account %}
                           <td class="admin-controller-actions">
-                            <span class="admin-user-individual-actions" data-user-individual-actions>
-                            <a class="admin-edit-button" data-admin-edit-trigger href="{{ url_for('admin_users_page', edit_user_id=user.id) }}" aria-label="Editar usuario {{ user.username }}" title="Editar usuario">
-                              <img class="admin-controller-action-icon" src="{{ url_for('static', filename='imagenes/icons/lapiz.png') }}" alt="">
-                              <span class="sr-only">Editar</span>
-                            </a>
-                            <form method="post" action="{{ url_for('admin_delete_user', user_id=user.id) }}" data-delete-confirm-form data-delete-kind="usuario" data-delete-name="{{ user.username }}">
-                              <button class="admin-delete-button" type="submit" aria-label="Eliminar usuario {{ user.username }}" title="Eliminar usuario">
-                                <img class="admin-controller-action-icon" src="{{ url_for('static', filename='imagenes/icons/eliminar.png') }}" alt="">
-                                <span class="sr-only">Eliminar</span>
-                              </button>
-                            </form>
-                            </span>
+                            <div class="admin-controller-actions-cell">
+                              <button class="table-actions-toggle" type="button" data-table-actions-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Acciones para {{ user.username }}" title="Mostrar acciones"><span aria-hidden="true">⋮</span></button>
+                              <div class="controller-row-actions" data-table-actions-menu role="menu" aria-label="Acciones para {{ user.username }}" hidden>
+                                <a class="controller-action-option" role="menuitem" data-admin-edit-trigger href="{{ url_for('admin_users_page', edit_user_id=user.id) }}" aria-label="Editar usuario {{ user.username }}">
+                                  <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+                                  <span>Editar</span>
+                                </a>
+                                <div class="controller-action-divider" role="separator" aria-hidden="true"></div>
+                                <form method="post" action="{{ url_for('admin_delete_user', user_id=user.id) }}" data-delete-confirm-form data-delete-kind="usuario" data-delete-name="{{ user.username }}">
+                                  <button class="controller-action-option delete-button" type="submit" role="menuitem" aria-label="Eliminar usuario {{ user.username }}">
+                                    <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+                                    <span>Eliminar</span>
+                                  </button>
+                                </form>
+                              </div>
+                            </div>
                           </td>
                           {% else %}
                           <td></td>
@@ -410,13 +421,13 @@
                     <table class="admin-route-table admin-user-table{% if not is_read_only_account %} admin-user-selectable{% endif %}">
                       <thead><tr>
                         {% if not is_read_only_account %}<th class="admin-user-select-column"><input type="checkbox" data-users-select-all aria-label="Seleccionar todos los usuarios que coinciden con los filtros"></th>{% endif %}
-                        <th>Usuario</th><th>Correo</th><th>Teléfono</th><th>Tipo</th><th>Estatus</th><th>Acciones</th>
+                        <th>Usuario</th><th>Correo</th><th>Teléfono</th><th>Tipo</th><th class="admin-table-status-heading">Estatus</th><th class="admin-table-actions-heading">Acciones</th>
                       </tr></thead>
                       <tbody>
                       {% for user in admin_users %}
                         <tr class="admin-user-item" data-admin-filter-row data-admin-save-row="{{ user.username }}" data-admin-save-username="{{ user.username }}" data-admin-status-row-key="administrator-{{ user.id }}" data-user-id="{{ user.id }}" data-user-name="{{ user.username }}" data-filter-status="{{ 'Activo' if user.active else 'Inactivo' }}" data-filter-type="Administrador">
                           {% if not is_read_only_account %}
-                          <td class="admin-user-select-column"><input type="checkbox" data-users-bulk-select value="{{ user.id }}" aria-label="Seleccionar usuario {{ user.username }}"></td>
+                          <td class="admin-user-select-column"><input type="checkbox" data-users-bulk-select data-row-selection-checkbox value="{{ user.id }}" aria-label="Seleccionar usuario {{ user.username }}"></td>
                           {% endif %}
                           <td><strong>{{ user.username }}</strong></td>
                           <td>{{ user.correo or 'Sin correo' }}</td>
@@ -437,18 +448,22 @@
                           </td>
                           {% if not is_read_only_account %}
                           <td class="admin-controller-actions">
-                            <span class="admin-user-individual-actions" data-user-individual-actions>
-                            <a class="admin-edit-button" data-admin-edit-trigger href="{{ url_for('admin_users_page', edit_user_id=user.id) }}" aria-label="Editar usuario {{ user.username }}" title="Editar usuario">
-                              <img class="admin-controller-action-icon" src="{{ url_for('static', filename='imagenes/icons/lapiz.png') }}" alt="">
-                              <span class="sr-only">Editar</span>
-                            </a>
-                            <form method="post" action="{{ url_for('admin_delete_user', user_id=user.id) }}" data-delete-confirm-form data-delete-kind="usuario administrador" data-delete-name="{{ user.username }}">
-                              <button class="admin-delete-button" type="submit" aria-label="Eliminar usuario {{ user.username }}" title="Eliminar usuario">
-                                <img class="admin-controller-action-icon" src="{{ url_for('static', filename='imagenes/icons/eliminar.png') }}" alt="">
-                                <span class="sr-only">Eliminar</span>
-                              </button>
-                            </form>
-                            </span>
+                            <div class="admin-controller-actions-cell">
+                              <button class="table-actions-toggle" type="button" data-table-actions-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Acciones para {{ user.username }}" title="Mostrar acciones"><span aria-hidden="true">⋮</span></button>
+                              <div class="controller-row-actions" data-table-actions-menu role="menu" aria-label="Acciones para {{ user.username }}" hidden>
+                                <a class="controller-action-option" role="menuitem" data-admin-edit-trigger href="{{ url_for('admin_users_page', edit_user_id=user.id) }}" aria-label="Editar usuario {{ user.username }}">
+                                  <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+                                  <span>Editar</span>
+                                </a>
+                                <div class="controller-action-divider" role="separator" aria-hidden="true"></div>
+                                <form method="post" action="{{ url_for('admin_delete_user', user_id=user.id) }}" data-delete-confirm-form data-delete-kind="usuario administrador" data-delete-name="{{ user.username }}">
+                                  <button class="controller-action-option delete-button" type="submit" role="menuitem" aria-label="Eliminar usuario {{ user.username }}">
+                                    <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+                                    <span>Eliminar</span>
+                                  </button>
+                                </form>
+                              </div>
+                            </div>
                           </td>
                           {% else %}
                           <td></td>
@@ -521,13 +536,13 @@
                     <table class="admin-route-table admin-user-table{% if not is_read_only_account %} admin-user-selectable{% endif %}">
                       <thead><tr>
                         {% if not is_read_only_account %}<th class="admin-user-select-column"><input type="checkbox" data-users-select-all aria-label="Seleccionar todos los usuarios que coinciden con los filtros"></th>{% endif %}
-                        <th>Usuario</th><th>Correo</th><th>Teléfono</th><th>Tipo</th><th>Estatus</th><th>Acciones</th>
+                        <th>Usuario</th><th>Correo</th><th>Teléfono</th><th>Tipo</th><th class="admin-table-status-heading">Estatus</th><th class="admin-table-actions-heading">Acciones</th>
                       </tr></thead>
                       <tbody>
                       {% for user in consultant_users %}
                         <tr class="admin-user-item" data-admin-filter-row data-admin-save-row="{{ user.username }}" data-admin-save-username="{{ user.username }}" data-admin-status-row-key="consultant-{{ user.id }}" data-user-id="{{ user.id }}" data-user-name="{{ user.username }}" data-filter-status="{{ 'Activo' if user.active else 'Inactivo' }}" data-filter-type="Consultor">
                           {% if not is_read_only_account %}
-                          <td class="admin-user-select-column"><input type="checkbox" data-users-bulk-select value="{{ user.id }}" aria-label="Seleccionar usuario {{ user.username }}"></td>
+                          <td class="admin-user-select-column"><input type="checkbox" data-users-bulk-select data-row-selection-checkbox value="{{ user.id }}" aria-label="Seleccionar usuario {{ user.username }}"></td>
                           {% endif %}
                           <td><strong>{{ user.username }}</strong></td>
                           <td>{{ user.correo or 'Sin correo' }}</td>
@@ -548,18 +563,22 @@
                           </td>
                           {% if not is_read_only_account %}
                           <td class="admin-controller-actions">
-                            <span class="admin-user-individual-actions" data-user-individual-actions>
-                            <a class="admin-edit-button" data-admin-edit-trigger href="{{ url_for('admin_users_page', edit_user_id=user.id) }}" aria-label="Editar usuario {{ user.username }}" title="Editar usuario">
-                              <img class="admin-controller-action-icon" src="{{ url_for('static', filename='imagenes/icons/lapiz.png') }}" alt="">
-                              <span class="sr-only">Editar</span>
-                            </a>
-                            <form method="post" action="{{ url_for('admin_delete_user', user_id=user.id) }}" data-delete-confirm-form data-delete-kind="usuario consultor" data-delete-name="{{ user.username }}">
-                              <button class="admin-delete-button" type="submit" aria-label="Eliminar usuario {{ user.username }}" title="Eliminar usuario">
-                                <img class="admin-controller-action-icon" src="{{ url_for('static', filename='imagenes/icons/eliminar.png') }}" alt="">
-                                <span class="sr-only">Eliminar</span>
-                              </button>
-                            </form>
-                            </span>
+                            <div class="admin-controller-actions-cell">
+                              <button class="table-actions-toggle" type="button" data-table-actions-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Acciones para {{ user.username }}" title="Mostrar acciones"><span aria-hidden="true">⋮</span></button>
+                              <div class="controller-row-actions" data-table-actions-menu role="menu" aria-label="Acciones para {{ user.username }}" hidden>
+                                <a class="controller-action-option" role="menuitem" data-admin-edit-trigger href="{{ url_for('admin_users_page', edit_user_id=user.id) }}" aria-label="Editar usuario {{ user.username }}">
+                                  <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+                                  <span>Editar</span>
+                                </a>
+                                <div class="controller-action-divider" role="separator" aria-hidden="true"></div>
+                                <form method="post" action="{{ url_for('admin_delete_user', user_id=user.id) }}" data-delete-confirm-form data-delete-kind="usuario consultor" data-delete-name="{{ user.username }}">
+                                  <button class="controller-action-option delete-button" type="submit" role="menuitem" aria-label="Eliminar usuario {{ user.username }}">
+                                    <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+                                    <span>Eliminar</span>
+                                  </button>
+                                </form>
+                              </div>
+                            </div>
                           </td>
                           {% else %}
                           <td></td>
@@ -636,10 +655,10 @@
           toolbar?.classList.toggle('is-users-selection-mode', selectionMode);
           rows.forEach(function (row) {
             const checkbox = row.querySelector('[data-users-bulk-select]');
-            const individualActions = row.querySelector('[data-user-individual-actions]');
+            const actionToggle = row.querySelector('[data-table-actions-toggle]');
             const statusInput = row.querySelector('.admin-controller-status .route-switch input[type="checkbox"]');
             row.classList.toggle('is-bulk-selected', Boolean(checkbox?.checked));
-            setHidden(individualActions, selectionMode);
+            if (actionToggle) actionToggle.disabled = selectionMode;
             if (statusInput) statusInput.disabled = selectionMode;
           });
           if (selectAll) {

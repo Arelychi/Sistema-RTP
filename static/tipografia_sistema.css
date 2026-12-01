@@ -1,0 +1,622 @@
+html body,
+html body * {
+  font-family: var(--ui-font-family) !important;
+}
+
+html body {
+  font-size: var(--ui-font-sm) !important;
+  font-weight: 400 !important;
+}
+
+html body :not(svg):not(svg *) {
+  font-size: var(--ui-font-sm) !important;
+  font-weight: 400 !important;
+}
+
+html body h1 {
+  font-size: var(--ui-font-title) !important;
+  font-weight: 600 !important;
+  line-height: 1.2;
+}
+
+html body h2 {
+  font-size: var(--ui-font-lg) !important;
+  font-weight: 600 !important;
+  line-height: 1.3;
+}
+
+html body h3 {
+  font-size: var(--ui-font-md) !important;
+  font-weight: 600 !important;
+  line-height: 1.35;
+}
+
+html body h4,
+html body h5,
+html body h6 {
+  font-size: var(--ui-font-sm) !important;
+  font-weight: 600 !important;
+  line-height: 1.4;
+}
+
+html body small,
+html body [class*="badge"] {
+  font-size: var(--ui-font-xs) !important;
+}
+
+html body [class*="badge"] {
+  font-weight: 500 !important;
+}
+
+html body strong,
+html body b {
+  font-weight: 600 !important;
+}
+
+html body a,
+html body label {
+  font-weight: 500 !important;
+}
+
+html body button {
+  font-size: var(--ui-font-sm) !important;
+  font-weight: 500 !important;
+}
+
+html body input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+html body select,
+html body textarea {
+  font-size: var(--ui-font-sm) !important;
+  font-weight: 400 !important;
+}
+
+html body table thead th {
+  padding: 13px 12px !important;
+  border-bottom: 1px solid #e2e7e1 !important;
+  color: #657166 !important;
+  --tw-bg-opacity: 1;
+  background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1)) !important;
+  font-size: var(--ui-font-xs) !important;
+  font-weight: 600 !important;
+  letter-spacing: .05em !important;
+  line-height: 1.2 !important;
+  text-align: left;
+  text-transform: uppercase !important;
+}
+
+html body table tbody td,
+html body table tbody th {
+  padding: 14px 12px !important;
+  border-bottom: 1px solid #eef1ed !important;
+  font-size: var(--ui-font-sm) !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+}
+
+html body table tbody th,
+html body table tbody td strong {
+  font-weight: 600 !important;
+}
+
+html body table tbody tr:last-child > td,
+html body table tbody tr:last-child > th {
+  border-bottom: 0 !important;
+}
+
+html body #schedule-table thead th {
+  padding: 5px !important;
+  font-size: var(--ui-font-xs) !important;
+  line-height: 1.2 !important;
+}
+
+html body #schedule-table tbody td,
+html body #schedule-table tbody th {
+  padding: 5px !important;
+  font-size: var(--ui-font-xs) !important;
+  line-height: 1.2 !important;
+}
+
+html body #schedule-table tbody td.admin-role-name-cell {
+  font-size: var(--ui-font-sm) !important;
+}
+
+html body .content-header h1,
+html body .admin-header h1 {
+  font-size: var(--ui-font-title) !important;
+}
+
+html body .shift-page-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+  color: #64748b;
+  font-size: .875rem;
+  font-weight: 500;
+}
+
+html body .shift-page-context svg {
+  width: 16px;
+  height: 16px;
+  color: #94a3b8;
+}
+
+html body .shift-context-divider {
+  color: #cbd5e1;
+}
+
+html body .eyebrow,
+html body .connection,
+html body .record-count,
+html body .admin-route-filter-count,
+html body .admin-step-number,
+html body .admin-route-pagination,
+html body .admin-route-pagination *,
+html body .route-status-badge,
+html body .route-status-badge *,
+html body .route-status-readonly,
+html body .route-status-readonly *,
+html body .admin-route-shared-module-badge,
+html body .history-action {
+  font-size: var(--ui-font-xs) !important;
+  font-weight: 500 !important;
+}
+
+html body label > span[aria-hidden="true"],
+html body .required-field-label-text > span[aria-hidden="true"] {
+  color: #dc3545;
+  font-weight: 700;
+}
+
+html body :is(input, select, textarea).required-field-invalid,
+html body :is(input, select, textarea).required-field-invalid:focus {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, .18) !important;
+}
+
+html body :is(input, select, textarea).required-field-shaking {
+  animation: requiredFieldShake .34s ease-in-out;
+}
+
+@keyframes requiredFieldShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body :is(input, select, textarea).required-field-shaking {
+    animation: none;
+  }
+}
+
+html body .connection.is-online {
+  align-items: center;
+}
+
+html body .connection-indicator {
+  position: relative;
+  display: inline-flex;
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  align-items: center;
+  justify-content: center;
+  color: var(--teal, #0f9f91);
+  line-height: 0;
+}
+
+html body.catalog-page .connection-indicator {
+  color: var(--shift-olive-500, #60992d);
+}
+
+html body .connection-indicator .connection-dot {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 10px;
+  box-shadow: none;
+}
+
+html body .connection-ping {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 50%;
+  background: currentColor;
+  animation: shiftStatusPing 1.5s cubic-bezier(0, 0, .2, 1) infinite;
+  pointer-events: none;
+}
+
+html body .connection-label {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--ui-font-xs) !important;
+  font-weight: 500 !important;
+  line-height: 1.2;
+}
+
+@keyframes shiftStatusPing {
+  75%, 100% { opacity: 0; transform: scale(2.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .connection-ping {
+    animation: none !important;
+  }
+
+  html body .connection-indicator .connection-dot {
+    box-shadow: 0 0 0 5px var(--teal-soft, rgba(15, 159, 145, .16));
+  }
+
+  html body.catalog-page .connection-indicator .connection-dot {
+    box-shadow: none;
+  }
+}
+
+html body .admin-controller-monthly-assignment-badge {
+  font-size: var(--ui-font-badge) !important;
+  font-weight: 700 !important;
+}
+
+html body .controller-filter-label,
+html body .schedule-filter-label {
+  font-size: var(--ui-font-xs) !important;
+  font-weight: 600 !important;
+  letter-spacing: .05em !important;
+  text-transform: uppercase !important;
+}
+
+html body .admin-route-filter-button,
+html body .admin-route-filter-options label {
+  font-size: var(--ui-font-sm) !important;
+}
+
+html body .admin-route-filter-options label {
+  font-weight: 400 !important;
+}
+
+html body .admin-route-filter-category summary,
+html body .admin-route-filter-heading strong {
+  font-size: var(--ui-font-sm) !important;
+  font-weight: 600 !important;
+}
+
+html body .admin-route-filter-heading button {
+  font-size: var(--ui-font-xs) !important;
+  font-weight: 500 !important;
+}
+
+html body .admin-module-header,
+html body .admin-module-header > span {
+  font-size: var(--ui-font-md) !important;
+  font-weight: 600 !important;
+}
+
+html body .admin-card-title > strong,
+html body .admin-controller-step-heading > div > strong {
+  font-size: var(--ui-font-lg) !important;
+  font-weight: 600 !important;
+}
+
+html body .admin-route-pagination button,
+html body [data-admin-pagination] button,
+html body .admin-controller-delete-actions button {
+  font-size: var(--ui-font-xs) !important;
+  font-weight: 500 !important;
+}
+
+html body .admin-history-drawer-footer button,
+html body #controller-form-modal .admin-form-actions button,
+html body .admin-controller-modal .admin-form-actions button {
+  font-size: var(--ui-font-sm) !important;
+  font-weight: 500 !important;
+}
+
+html body .admin-secondary-button,
+html body .admin-edit-button,
+html body .admin-delete-button,
+html body .admin-unlink-button {
+  font-size: var(--ui-font-sm) !important;
+  font-weight: 500 !important;
+}
+
+html body .admin-controller-delete-actions .admin-secondary-button,
+html body .admin-controller-delete-actions .admin-delete-button {
+  font-size: var(--ui-font-sm) !important;
+  font-weight: 500 !important;
+}
+
+html body .admin-routes-content .admin-route-panel .admin-route-table td.admin-controller-actions .admin-edit-button,
+html body .admin-routes-content .admin-route-panel .admin-route-table td.admin-controller-actions .admin-delete-button,
+html body .admin-routes-content .admin-route-panel .admin-route-table td.admin-controller-actions .admin-unlink-button,
+html body .admin-routes-content .admin-route-panel .admin-controller-actions .admin-unlink-button {
+  font-size: var(--ui-font-sm) !important;
+  font-weight: 500 !important;
+}
+
+html body .admin-turno-modal .admin-turno-module-empty,
+html body .route-loading-text {
+  font-size: var(--ui-font-sm) !important;
+}
+
+html body .admin-controller-module-copy small,
+html body .admin-history-drawer-heading > div > span,
+html body .admin-history-role-period,
+html body .admin-history-role-legend,
+html body .admin-history-role-legend span,
+html body .admin-history-drawer-meta span {
+  font-size: var(--ui-font-xs) !important;
+}
+
+html body .admin-history-role-weekdays span,
+html body .admin-history-role-day > span {
+  font-size: var(--ui-font-xs) !important;
+  font-weight: 600 !important;
+}
+
+html body .admin-history-role-day > small,
+html body .day small {
+  font-size: var(--ui-font-xs) !important;
+}
+
+html body .analysis-stat-icon {
+  font-size: var(--ui-font-md) !important;
+}
+
+html body .analysis-stat-card strong,
+html body .analysis-featured-stat strong,
+html body .analysis-shift-highlight strong,
+html body .analysis-overview-card > strong,
+html body .analysis-incident-cards strong,
+html body .admin-landing-card strong {
+  font-size: var(--ui-font-lg) !important;
+  font-weight: 600 !important;
+}
+
+html body .table-actions-toggle,
+html body .table-actions-toggle span,
+html body .controller-filter-clear,
+html body .schedule-filter-clear {
+  font-size: var(--ui-font-md) !important;
+}
+
+html body .admin-modal-close,
+html body .admin-history-drawer-close,
+html body .admin-module-action-close {
+  font-size: var(--ui-font-md) !important;
+}
+
+html body .route-loading-text {
+  font-family: var(--ui-font-family) !important;
+}
+
+html body table th.admin-table-status-heading,
+html body table td.admin-controller-status {
+  box-sizing: border-box;
+  width: 104px !important;
+  min-width: 104px !important;
+  max-width: 104px !important;
+  padding-right: 8px !important;
+  padding-left: 8px !important;
+}
+
+html body table th.admin-table-actions-heading,
+html body table td.admin-controller-actions {
+  box-sizing: border-box;
+  width: 80px !important;
+  min-width: 80px !important;
+  max-width: 80px !important;
+  padding-right: 8px !important;
+  padding-left: 8px !important;
+  text-align: center;
+}
+
+html body .admin-catalog-columns .admin-route-table th:nth-last-child(3),
+html body .admin-catalog-columns .admin-route-table td:nth-last-child(3),
+html body .admin-service-content-grid .admin-route-table th:nth-last-child(3),
+html body .admin-service-content-grid .admin-route-table td:nth-last-child(3) {
+  width: auto !important;
+  min-width: 0;
+}
+
+html body .admin-history-route-details-table th.admin-table-status-heading,
+html body .admin-history-route-details-table td.admin-controller-status {
+  width: 104px !important;
+  min-width: 104px !important;
+  max-width: 104px !important;
+}
+
+html body .table-card table th.admin-table-status-heading,
+html body .table-card table td.admin-controller-status {
+  width: 112px !important;
+  min-width: 112px !important;
+  max-width: 112px !important;
+}
+
+html body .table-card table th.admin-table-actions-heading,
+html body .table-card table td.actions-cell {
+  box-sizing: border-box;
+  width: 144px !important;
+  min-width: 144px !important;
+  max-width: 144px !important;
+  padding-right: 8px !important;
+  padding-left: 8px !important;
+}
+
+html body .table-card table td.actions-cell .edit-route,
+html body .table-card table td.actions-cell .delete-route {
+  padding: 6px !important;
+}
+
+html body .external-table th.admin-table-actions-heading,
+html body .external-table td.admin-controller-actions {
+  width: 92px !important;
+  min-width: 92px !important;
+  max-width: 92px !important;
+}
+
+html body .sidebar-toggle [data-sidebar-icon] {
+  display: grid !important;
+  width: 18px !important;
+  height: 18px !important;
+}
+
+html body .logout-icon {
+  width: 18px !important;
+  height: 18px !important;
+  flex-basis: 18px !important;
+}
+
+html body h1 :not(svg):not(svg *),
+html body h2 :not(svg):not(svg *),
+html body h3 :not(svg):not(svg *),
+html body h4 :not(svg):not(svg *),
+html body h5 :not(svg):not(svg *),
+html body h6 :not(svg):not(svg *),
+html body a :not(svg):not(svg *),
+html body label :not(svg):not(svg *),
+html body button :not(svg):not(svg *),
+html body [class*="badge"] :not(svg):not(svg *),
+html body .admin-route-pagination :not(svg):not(svg *),
+html body .history-action :not(svg):not(svg *) {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+}
+
+html body small :not(svg):not(svg *),
+html body table thead th :not(svg):not(svg *),
+html body table tbody td :not(svg):not(svg *),
+html body table tbody th :not(svg):not(svg *),
+html body strong :not(svg):not(svg *),
+html body b :not(svg):not(svg *) {
+  font-size: inherit !important;
+}
+
+html body strong,
+html body b {
+  font-weight: 600 !important;
+}
+
+html body strong :not(svg):not(svg *),
+html body b :not(svg):not(svg *) {
+  font-weight: inherit !important;
+}
+
+@media (max-width: 760px) {
+  html body table thead th {
+    padding: 10px 8px !important;
+  }
+
+  html body table tbody td,
+  html body table tbody th {
+    padding: 10px 8px !important;
+  }
+
+  html body #schedule-table thead th,
+  html body #schedule-table tbody td,
+  html body #schedule-table tbody th {
+    padding: 5px !important;
+  }
+}
+
+@media (max-width: 700px) {
+  html body[data-module] .sidebar nav a,
+  html body[data-module] .sidebar nav a :not(svg):not(svg *) {
+    font-size: 0 !important;
+  }
+
+  html body[data-module] .sidebar h2 {
+    font-size: var(--ui-font-xs) !important;
+  }
+}
+
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table th.admin-table-status-heading,
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table td.admin-controller-status {
+  width: 8% !important;
+}
+
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table th.admin-table-actions-heading,
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table td.admin-controller-actions {
+  width: 7% !important;
+  min-width: 100px !important;
+  max-width: 100px !important;
+}
+
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table.admin-route-selectable th:nth-child(2),
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table.admin-route-selectable td:nth-child(2),
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table:not(.admin-route-selectable) th:nth-child(1),
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table:not(.admin-route-selectable) td:nth-child(1) {
+  width: 8% !important;
+}
+
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table.admin-route-selectable th:nth-child(3),
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table.admin-route-selectable td:nth-child(3),
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table.admin-route-selectable th:nth-child(4),
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table.admin-route-selectable td:nth-child(4),
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table.admin-route-selectable th:nth-child(5),
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table.admin-route-selectable td:nth-child(5),
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table:not(.admin-route-selectable) th:nth-child(2),
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table:not(.admin-route-selectable) td:nth-child(2),
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table:not(.admin-route-selectable) th:nth-child(3),
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table:not(.admin-route-selectable) td:nth-child(3),
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table:not(.admin-route-selectable) th:nth-child(4),
+html body #routes-section.admin-route-content-grid:not([hidden]) .admin-route-table:not(.admin-route-selectable) td:nth-child(4) {
+  width: 15.4% !important;
+}
+
+html body.admin-users-page .admin-user-table {
+  table-layout: fixed;
+}
+
+html body.admin-users-page .admin-user-table th.admin-table-status-heading,
+html body.admin-users-page .admin-user-table td.admin-controller-status {
+  width: 8% !important;
+}
+
+html body.admin-users-page .admin-user-table th.admin-table-actions-heading,
+html body.admin-users-page .admin-user-table td.admin-controller-actions {
+  width: 6% !important;
+}
+
+html body.admin-users-page .admin-user-table.admin-user-selectable th:nth-child(2),
+html body.admin-users-page .admin-user-table.admin-user-selectable td:nth-child(2),
+html body.admin-users-page .admin-user-table:not(.admin-user-selectable) th:nth-child(1),
+html body.admin-users-page .admin-user-table:not(.admin-user-selectable) td:nth-child(1) {
+  width: 18% !important;
+}
+
+html body.admin-users-page .admin-user-table.admin-user-selectable th:nth-child(3),
+html body.admin-users-page .admin-user-table.admin-user-selectable td:nth-child(3),
+html body.admin-users-page .admin-user-table:not(.admin-user-selectable) th:nth-child(2),
+html body.admin-users-page .admin-user-table:not(.admin-user-selectable) td:nth-child(2) {
+  width: 30% !important;
+}
+
+html body.admin-users-page .admin-user-table.admin-user-selectable th:nth-child(4),
+html body.admin-users-page .admin-user-table.admin-user-selectable td:nth-child(4),
+html body.admin-users-page .admin-user-table:not(.admin-user-selectable) th:nth-child(3),
+html body.admin-users-page .admin-user-table:not(.admin-user-selectable) td:nth-child(3) {
+  width: 16% !important;
+}
+
+html body.admin-users-page .admin-user-table.admin-user-selectable th:nth-child(5),
+html body.admin-users-page .admin-user-table.admin-user-selectable td:nth-child(5),
+html body.admin-users-page .admin-user-table:not(.admin-user-selectable) th:nth-child(4),
+html body.admin-users-page .admin-user-table:not(.admin-user-selectable) td:nth-child(4) {
+  width: 22% !important;
+}
+
+@media (hover: hover) {
+  html body table tbody tr:not(.is-bulk-selected):not(.is-selected):not(.controller-row-notice):not(.schedule-row-notice):hover {
+    --tw-bg-opacity: 1;
+    background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1)) !important;
+    filter: none !important;
+  }
+
+  html body table tbody tr:not(.is-bulk-selected):not(.is-selected):not(.controller-row-notice):not(.schedule-row-notice):hover > td:not(.table-work):not(.table-rest):not(.table-vacation):not(.table-absence):not(.table-incapacity):not(.table-special):not(.table-edited-last):not(.is-role-value-changed):not(.is-history-changed),
+  html body table tbody tr:not(.is-bulk-selected):not(.is-selected):not(.controller-row-notice):not(.schedule-row-notice):hover > th:not(.table-work):not(.table-rest):not(.table-vacation):not(.table-absence):not(.table-incapacity):not(.table-special):not(.table-edited-last):not(.is-role-value-changed):not(.is-history-changed) {
+    --tw-bg-opacity: 1;
+    background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1)) !important;
+  }
+}

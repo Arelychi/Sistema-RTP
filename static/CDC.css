@@ -15,7 +15,7 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--paper);
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: var(--ui-font-family);
 }
 
 button { font: inherit; }

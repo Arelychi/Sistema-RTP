@@ -6,6 +6,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='tipografia.css') }}">
   <title>Inicio de sesión</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='inicio_de_sesion.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='tipografia_sistema.css') }}">
 </head>
 <body class="login-page">
   <main class="login-wrap">
@@ -16,11 +17,11 @@
         <p class="login-intro">Ingresa tus datos para continuar a la programación de controladores.</p>
         <form method="post">
           <label>
-            Usuario <span class="required-label-note">* Campo Obligatorio</span>
+            <span class="required-field-label-text">Usuario <span aria-hidden="true">*</span></span>
             <input name="username" required autocomplete="username">
           </label>
           <label>
-            Contraseña <span class="required-label-note">* Campo Obligatorio</span>
+            <span class="required-field-label-text">Contraseña <span aria-hidden="true">*</span></span>
             <input name="password" type="password" required autocomplete="current-password">
           </label>
           {% if login_error %}
@@ -40,5 +41,6 @@
       </aside>
     </section>
   </main>
+  <script src="{{ url_for('static', filename='required_field_feedback.js') }}"></script>
 </body>
 </html>

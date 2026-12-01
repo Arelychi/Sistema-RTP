@@ -1,3 +1,6 @@
+{% set schedule_admin_ui = admin_embed or schedule_modal_mode %}
+{% set schedule_drawer_mode = schedule_modal_mode and not admin_embed %}
+{% if not schedule_modal_mode or admin_embed %}
       <section class="schedule-toolbar card">
         <div class="month-controls"><button id="previous-month" type="button" aria-label="Mes anterior">‹</button><strong id="month-label"></strong><button id="next-month" type="button" aria-label="Mes siguiente">›</button></div>
         <div class="toolbar-actions">
@@ -5,9 +8,18 @@
           <button id="download-excel" class="button-excel" type="button">Descargar Excel</button>
         </div>
       </section>
+{% endif %}
       <p class="month-closed-notice" hidden></p>
 
-      {% if admin_embed %}
+{% if schedule_admin_ui %}
+      <section class="card schedule-table-card">
+{% if schedule_drawer_mode %}
+      <div id="schedule-assignment-modal" class="admin-history-drawer schedule-assignment-drawer" hidden>
+        <button class="admin-history-drawer-backdrop" type="button" data-schedule-modal-close aria-label="Cerrar formulario de asignación"></button>
+        <aside class="admin-history-drawer-panel schedule-assignment-drawer-panel" role="dialog" aria-modal="true" aria-label="Programación mensual" tabindex="-1">
+          <div class="admin-history-drawer-body schedule-assignment-drawer-body">
+            <div class="admin-form-shell schedule-assignment-shell">
+{% else %}
       <div id="schedule-assignment-modal" class="admin-controller-modal schedule-assignment-modal" role="dialog" aria-modal="true" aria-labelledby="schedule-assignment-title" hidden>
         <button class="schedule-assignment-backdrop" type="button" data-schedule-modal-close aria-label="Cerrar modal"></button>
         <div class="admin-controller-modal-dialog schedule-assignment-dialog" tabindex="-1">
@@ -17,59 +29,104 @@
               <button class="admin-modal-close schedule-assignment-close" type="button" data-schedule-modal-close aria-label="Cerrar formulario">&times;</button>
             </div>
             <div class="admin-form-shell schedule-assignment-shell">
-      {% endif %}
-          {% if not admin_embed %}
-          <div class="schedule-grid-toggle">
-            <span class="schedule-grid-toggle-label"><span class="schedule-grid-toggle-line"></span>Editor de asignaciones</span>
-            <button id="toggle-schedule-grid" class="schedule-grid-toggle-button" type="button" aria-label="Ocultar editor de asignaciones" aria-expanded="true" title="Ocultar formulario"><span class="schedule-grid-toggle-icon" aria-hidden="true">🠉</span><span class="schedule-grid-toggle-text">Ocultar formulario</span></button>
-          </div>
-          {% endif %}
+{% endif %}
+{% endif %}
+
           <section id="schedule-grid" class="schedule-grid">
             <section class="card schedule-form-card">
-              <div class="card-heading{% if admin_embed %} admin-card-heading{% endif %}">
-                <div class="card-title{% if admin_embed %} admin-card-title{% endif %}">
-                  <span class="{% if admin_embed %}admin-step-number{% else %}step-number{% endif %}">{{ '02' if admin_embed else '01' }}</span>
+              <div class="card-heading{% if schedule_admin_ui %} admin-card-heading{% endif %}">
+                <div class="card-title{% if schedule_admin_ui %} admin-card-title{% endif %}">
+                  <span class="{% if schedule_admin_ui %}admin-step-number{% else %}step-number{% endif %}">{{ '01' if schedule_admin_ui else '02' }}</span>
                   <h2>Asignar registro</h2>
                 </div>
-                {% if not admin_embed %}
-                <button id="create-record" class="{% if admin_embed %}admin-secondary-button{% else %}secondary-button{% endif %} create-record-button" type="button">Crear registro</button>
+                {% if not schedule_admin_ui %}
+                <button id="create-record" class="secondary-button create-record-button" type="button">Crear registro</button>
                 {% endif %}
               </div>
-              <form id="schedule-form"{% if admin_embed %} class="admin-controller-form"{% endif %}>
+              <form id="schedule-form"{% if schedule_admin_ui %} class="admin-controller-form"{% endif %}>
                 <label>
-                  Buscar trabajador <span class="required-label-note">* Campo Obligatorio</span>
-                  <span class="combo-field"><input id="controller-search" type="search" placeholder="Buscar trabajador por nombre o credencial" autocomplete="off" aria-label="Buscar trabajador" role="combobox" aria-autocomplete="list" aria-controls="controller-search-menu" aria-expanded="false" required><span class="combo-field-icon" aria-hidden="true"></span><div id="controller-search-menu" class="combo-menu" role="listbox" hidden></div></span>
+                  <span class="required-field-label-text">Buscar trabajador <span aria-hidden="true">*</span></span>
+                  <span class="combo-field">
+                    <input id="controller-search" type="search" placeholder="Buscar trabajador por nombre o credencial" autocomplete="off" aria-label="Buscar trabajador" role="combobox" aria-autocomplete="list" aria-controls="controller-search-menu" aria-expanded="false" required>
+                    <span class="combo-field-search-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M11 5C7.68629 5 5 7.68629 5 11C5 14.3137 7.68629 17 11 17C14.3137 17 17 14.3137 17 11C17 7.68629 14.3137 5 11 5ZM3 11C3 6.58172 6.58172 3 11 3C15.4183 3 19 6.58172 19 11C19 12.8487 18.3729 14.551 17.3199 15.9056L20.7071 19.2929C21.0976 19.6834 21.0976 20.3166 20.7071 20.7071C20.3166 21.0976 19.6834 21.0976 19.2929 20.7071L15.9056 17.3199C14.551 18.3729 12.8487 19 11 19C6.58172 19 3 15.4183 3 11Z" fill="currentColor"></path>
+                      </svg>
+                    </span>
+                    <button id="controller-search-clear" class="combo-field-clear" type="button" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" hidden>
+                      <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M16.707,8.707,13.414,12l3.293,3.293a1,1,0,1,1-1.414,1.414L12,13.414,8.707,16.707a1,1,0,1,1-1.414-1.414L10.586,12,7.293,8.707A1,1,0,1,1,8.707,7.293L12,10.586l3.293-3.293a1,1,0,1,1,1.414,1.414Z"></path>
+                      </svg>
+                    </button>
+                    <div id="controller-search-menu" class="combo-menu" role="listbox" hidden></div>
+                  </span>
                   <datalist id="controller-search-options"></datalist>
                   <input id="controller-name" name="name" type="hidden" value="">
                 </label>
-                <label>Credencial <span class="required-label-note">* Campo Obligatorio</span><select id="controller-credential" class="display-value-field" name="credential" required tabindex="-1" aria-readonly="true"><option value="">Selecciona una credencial</option></select></label>
-                <label>Ruta<select id="route-select" name="route"><option value="">Selecciona una ruta</option></select></label>
-                <div class="two-fields"><label>Turno<select id="shift-select" name="shift"><option value="">Selecciona un turno</option></select></label><label>Nomenclatura<input id="route-nomenclature" class="display-value-field" name="nomenclature" maxlength="10" placeholder="A" readonly></label></div>
+                <label><span class="required-field-label-text">Credencial <span aria-hidden="true">*</span></span><div id="controller-credential" class="display-value-field controller-credential-display is-empty" role="status" aria-live="polite" aria-label="Credencial del controlador">Selecciona una credencial</div><input id="controller-credential-value" name="credential" type="hidden" value=""></label>
+                <label>
+                  <span class="required-field-label-text">Ruta <span aria-hidden="true">*</span></span>
+                  <span class="schedule-select-field">
+                    <select id="route-select" name="route"><option value="">Selecciona una ruta</option></select>
+                    <span class="schedule-select-chevron" aria-hidden="true">
+                      <svg viewBox="-2.4 -2.4 28.8 28.8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M5.70711 9.71069C5.31658 10.1012 5.31658 10.7344 5.70711 11.1249L10.5993 16.0123C11.3805 16.7927 12.6463 16.7924 13.4271 16.0117L18.3174 11.1213C18.708 10.7308 18.708 10.0976 18.3174 9.70708C17.9269 9.31655 17.2937 9.31655 16.9032 9.70708L12.7176 13.8927C12.3271 14.2833 11.6939 14.2832 11.3034 13.8927L7.12132 9.71069C6.7308 9.32016 6.09763 9.32016 5.70711 9.71069Z" fill="currentColor"></path>
+                      </svg>
+                    </span>
+                  </span>
+                </label>
+                <div class="two-fields">
+                  <label>
+                    <span class="required-field-label-text">Turno <span aria-hidden="true">*</span></span>
+                    <span class="schedule-select-field">
+                      <select id="shift-select" name="shift"><option value="">Turno</option></select>
+                      <span class="schedule-select-chevron" aria-hidden="true">
+                        <svg viewBox="-2.4 -2.4 28.8 28.8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M5.70711 9.71069C5.31658 10.1012 5.31658 10.7344 5.70711 11.1249L10.5993 16.0123C11.3805 16.7927 12.6463 16.7924 13.4271 16.0117L18.3174 11.1213C18.708 10.7308 18.708 10.0976 18.3174 9.70708C17.9269 9.31655 17.2937 9.31655 16.9032 9.70708L12.7176 13.8927C12.3271 14.2833 11.6939 14.2832 11.3034 13.8927L7.12132 9.71069C6.7308 9.32016 6.09763 9.32016 5.70711 9.71069Z" fill="currentColor"></path>
+                        </svg>
+                      </span>
+                    </span>
+                  </label>
+                  <label>Nomenclatura<input id="route-nomenclature" class="display-value-field" name="nomenclature" maxlength="10" placeholder="A" readonly></label>
+                </div>
                 <div class="code-preview">Código seleccionado <strong id="code-preview">--</strong></div>
-                {% if not admin_embed %}
+                {% if not admin_embed and not schedule_drawer_mode %}
                 <div id="day-edit-actions" class="day-edit-actions" hidden>
                   <strong id="editing-day-label"></strong>
                 </div>
                 {% endif %}
-                {% if not admin_embed %}
+                {% if not schedule_admin_ui %}
                 <div class="record-form-actions">
                   <button class="primary-button" type="submit">Guardar asignación</button>
                   <button id="cancel-edit-button" class="secondary-button" type="button" hidden>Cancelar edición</button>
                 </div>
+                {% elif not admin_embed and not schedule_drawer_mode %}
+                <div class="record-form-actions">
+                  <button id="cancel-edit-button" class="admin-secondary-button secondary-button" type="button" hidden>Cancelar edición</button>
+                </div>
                 {% endif %}
-                {% if not admin_embed %}
+                {% if not admin_embed and not schedule_drawer_mode %}
                 <p id="form-message" class="form-message" role="status"></p>
                 {% endif %}
               </form>
             </section>
 
             <section class="card calendar-card">
-              <div class="card-heading{% if admin_embed %} admin-card-heading{% endif %}">
-                <div class="card-title{% if admin_embed %} admin-card-title{% endif %}">
-                  <span class="{% if admin_embed %}admin-step-number{% else %}step-number{% endif %}">{{ '03' if admin_embed else '02' }}</span>
+              <div class="card-heading{% if schedule_admin_ui %} admin-card-heading{% endif %}">
+                <div class="card-title{% if schedule_admin_ui %} admin-card-title{% endif %}">
+                  <span class="{% if schedule_admin_ui %}admin-step-number{% else %}step-number{% endif %}">{{ '02' if schedule_admin_ui else '03' }}</span>
                   <h2>Calendario</h2>
                 </div>
-                {% if admin_embed %}
+                {% if schedule_drawer_mode %}
+                <div class="schedule-calendar-heading-actions">
+                  <button id="undo-calendar-action" class="calendar-undo-button" type="button" disabled title="Deshacer último cambio (Ctrl+Z)" aria-label="Deshacer último cambio (Ctrl+Z)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h9a7 7 0 0 1 0 14h-2"/></svg>
+                    <span>Deshacer</span>
+                  </button>
+                  <button id="clear-days" class="admin-secondary-button calendar-clear-button" type="button">Limpiar</button>
+                  <button class="admin-history-drawer-close schedule-assignment-close schedule-calendar-close" type="button" data-schedule-modal-close aria-label="Cerrar formulario">&times;</button>
+                </div>
+                {% elif schedule_admin_ui %}
                 <button id="clear-days" class="admin-secondary-button calendar-clear-button" type="button">Limpiar</button>
                 {% endif %}
               </div>
@@ -81,17 +138,67 @@
               </div>
 
               <div id="calendar-panel" class="calendar-panel is-active">
-                <div id="calendar-modes" class="calendar-modes">
+                <div id="calendar-modes" class="calendar-modes{% if schedule_drawer_mode %} schedule-calendar-mode-controls{% endif %}">
+                  {% if schedule_drawer_mode %}
+                  <div class="schedule-mode-chips">
+                    <button class="mode-button schedule-mode-chip is-active" data-mode="work" data-mode-label="Trabajo" data-mode-code="MÓD" type="button" aria-pressed="true">
+                      <span class="schedule-mode-chip-dot is-work" aria-hidden="true"></span>Trabajo
+                    </button>
+                    <button class="mode-button schedule-mode-chip" data-mode="md" data-mode-label="Módulo" data-mode-code="MD" type="button" aria-pressed="false">
+                      <span class="schedule-mode-chip-dot is-module" aria-hidden="true"></span>Módulo
+                    </button>
+                    <button class="mode-button schedule-mode-chip" data-mode="rest" data-mode-label="Descanso" data-mode-code="D" type="button" aria-pressed="false">
+                      <span class="schedule-mode-chip-dot is-rest" aria-hidden="true"></span>Descanso
+                    </button>
+                    <button class="mode-button schedule-mode-chip" data-mode="vacation" data-mode-label="Vacación" data-mode-code="V" type="button" aria-pressed="false">
+                      <span class="schedule-mode-chip-dot is-vacation" aria-hidden="true"></span>Vacación
+                    </button>
+                    <button class="mode-button mode-delete schedule-calendar-erase" data-mode="delete" type="button" aria-pressed="false" title="Borrar asignaciones al hacer clic o arrastrar">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 14 8-8a2 2 0 0 1 3 0l7 7-8 8H8zM7 18h13"/></svg>
+                      <span>Borrar</span>
+                    </button>
+                  </div>
+                  <div class="schedule-mode-extra-controls">
+                    <div class="calendar-mode-picker">
+                      <button id="calendar-mode-picker-toggle" class="calendar-mode-picker-toggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="calendar-mode-options">
+                        <span id="calendar-mode-picker-label">Incidencias</span>
+                        <span id="calendar-mode-picker-code" class="calendar-mode-picker-code" hidden></span>
+                        <span class="calendar-mode-picker-chevron" aria-hidden="true">
+                          <svg viewBox="-2.4 -2.4 28.8 28.8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5.70711 9.71069C5.31658 10.1012 5.31658 10.7344 5.70711 11.1249L10.5993 16.0123C11.3805 16.7927 12.6463 16.7924 13.4271 16.0117L18.3174 11.1213C18.708 10.7308 18.708 10.0976 18.3174 9.70708C17.9269 9.31655 17.2937 9.31655 16.9032 9.70708L12.7176 13.8927C12.3271 14.2833 11.6939 14.2832 11.3034 13.8927L7.12132 9.71069C6.7308 9.32016 6.09763 9.32016 5.70711 9.71069Z" fill="currentColor"></path>
+                          </svg>
+                        </span>
+                      </button>
+                      <div id="calendar-mode-picker-menu" class="calendar-mode-picker-menu" hidden>
+                        <label class="calendar-mode-picker-search-label" for="calendar-mode-picker-search">Buscar estado o incidencia</label>
+                        <input id="calendar-mode-picker-search" class="calendar-mode-picker-search" type="search" placeholder="Buscar estado o incidencia..." autocomplete="off">
+                        <div id="calendar-mode-options" class="calendar-mode-picker-options" role="listbox" aria-label="Incidencias">
+                        </div>
+                        <p id="calendar-mode-picker-empty" class="calendar-mode-picker-empty" hidden>No hay estados que coincidan.</p>
+                      </div>
+                    </div>
+                    
+                  </div>
+                  {% else %}
                   <button class="mode-button is-active" data-mode="work" type="button">Trabajo</button>
                   <button class="mode-button" data-mode="md" type="button" title="Marcar como día trabajado con código MD">Módulo</button>
                   <button class="mode-button" data-mode="rest" type="button">Descanso</button>
                   <button class="mode-button" data-mode="vacation" type="button">Vacación (V)</button>
                   <button class="mode-button mode-delete" data-mode="delete" type="button">Eliminar asignación</button>
+                  {% endif %}
                 </div>
                 <div id="calendar" class="mini-calendar"></div>
-                <div class="selection-summary">
+                <div class="selection-summary{% if schedule_drawer_mode %} schedule-calendar-summary{% endif %}">
                   <span id="selection-summary">0 días seleccionados</span>
-                  {% if not admin_embed %}<button id="clear-days" class="text-button" type="button">Limpiar</button>{% endif %}
+                  {% if schedule_drawer_mode %}
+                  <div class="schedule-calendar-legend" aria-label="Leyenda de estados">
+                    <span><i class="is-work" aria-hidden="true"></i>Trabajo</span>
+                    <span><i class="is-rest" aria-hidden="true"></i>Descanso</span>
+                    <span><i class="is-vacation" aria-hidden="true"></i>Vacación</span>
+                    <span><i class="is-special" aria-hidden="true"></i>Especial</span>
+                  </div>
+                  {% endif %}
+                  {% if not schedule_admin_ui %}<button id="clear-days" class="text-button" type="button">Limpiar</button>{% endif %}
                 </div>
               </div>
 
@@ -112,7 +219,19 @@
               </div>
             </section>
           </section>
-      {% if admin_embed %}
+{% if schedule_admin_ui %}
+{% if schedule_drawer_mode %}
+            </div>
+          </div>
+          <footer class="admin-history-drawer-footer schedule-assignment-drawer-footer">
+            <div class="admin-form-actions schedule-assignment-actions">
+              <button id="schedule-assignment-cancel" class="admin-secondary-button" type="button">Cancelar</button>
+              <button class="admin-primary-button primary-button" type="submit" form="schedule-form">Guardar asignación</button>
+            </div>
+          </footer>
+        </aside>
+      </div>
+{% else %}
             </div>
             <div class="admin-form-actions schedule-assignment-actions">
               <button id="schedule-assignment-cancel" class="admin-secondary-button" type="button">Cancelar</button>
@@ -121,17 +240,25 @@
           </section>
         </div>
       </div>
-      {% endif %}
-
+{% endif %}
+{% else %}
       <section class="card schedule-table-card">
-        <section class="card-schedule">
-          {% if not admin_embed %}
-          <div class="schedule-table-titlebar">
-            <div class="card-title"><span class="step-number">03</span><span id="monthly-role-period">{{ today.month }}/{{ today.year }}</span></div>
-            <div><button id="save-all-records" class="button-subir" type="button">Subir<img class="module-brand-logo-subir" src="{{ url_for('static', filename='/imagenes/icons/subir.png') }}"></button></div>
+{% endif %}
+        {% if schedule_modal_mode and not admin_embed %}
+        <section class="schedule-toolbar schedule-table-month-toolbar">
+          <div class="month-controls"><button id="previous-month" type="button" aria-label="Mes anterior">‹</button><strong id="month-label"></strong><button id="next-month" type="button" aria-label="Mes siguiente">›</button></div>
+          <div class="toolbar-actions">
+            <span id="record-count" class="record-count">0 registros</span>
+            <button id="download-excel" class="button-excel" type="button">Descargar Excel</button>
           </div>
-          {% endif %}
-          {% if admin_embed %}
+        </section>
+        {% elif not schedule_admin_ui %}
+        <div class="schedule-table-titlebar">
+          <div class="card-title"><span class="step-number">03</span><span id="monthly-role-period">{{ today.month }}/{{ today.year }}</span></div>
+        </div>
+        {% endif %}
+        <section class="card-schedule">
+          {% if schedule_admin_ui %}
           <div class="admin-controller-toolbar admin-role-schedule-toolbar">
             <label class="controller-filter admin-controller-search" for="schedule-record-filter">
               <span class="controller-filter-label">Buscar</span>
@@ -153,7 +280,7 @@
                 <option value="Sin asignación">Sin asignación</option>
               </select>
             </label>
-            <button id="open-schedule-assignment" class="admin-primary-button admin-create-controller-button schedule-assignment-open" type="button"><img class="admin-role-assignment-plus-icon" src="{{ url_for('static', filename='imagenes/icons/mas.png') }}" alt="" aria-hidden="true">Crear asignación</button>
+            <button id="open-schedule-assignment" class="admin-primary-button admin-create-controller-button schedule-assignment-open" type="button"><svg class="admin-role-assignment-plus-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path transform="rotate(-45 12 12)" d="M16.707,8.707,13.414,12l3.293,3.293a1,1,0,1,1-1.414,1.414L12,13.414,8.707,16.707a1,1,0,1,1-1.414-1.414L10.586,12,7.293,8.707A1,1,0,1,1,8.707,7.293L12,10.586l3.293-3.293a1,1,0,1,1,1.414,1.414Z"></path></svg>Crear asignación</button>
           </div>
           {% else %}
           <div class="table-heading-actions">

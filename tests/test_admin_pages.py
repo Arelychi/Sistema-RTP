@@ -1,6 +1,19 @@
 from app.web import app, module_badge_number, prepare_history_entries
 
 
+def test_required_field_feedback_marks_and_clears_invalid_controls():
+    client = app.test_client()
+    feedback_script = client.get("/static/required_field_feedback.js")
+    schedule_script = client.get("/static/rol_de_controladores.js")
+    assert feedback_script.status_code == 200
+    assert schedule_script.status_code == 200
+    assert b"document.addEventListener('invalid'" in feedback_script.data
+    assert b"field.classList.add('required-field-invalid')" in feedback_script.data
+    assert b"form.querySelectorAll('.required-field-invalid').forEach(clearInvalid)" in feedback_script.data
+    assert b"window.requiredFieldFeedback?.markInvalid(routeSelect)" in schedule_script.data
+    assert b"window.requiredFieldFeedback?.markInvalid(shiftSelect)" in schedule_script.data
+
+
 def test_delete_routes_from_module_deletes_originals_and_unlinks_shares(monkeypatch):
     import app.db as db
 
@@ -498,6 +511,8 @@ def test_admin_controllers_table_has_reference_actions_and_delete_modal(monkeypa
     response = client.get("/administrador/controladores")
 
     assert response.status_code == 200
+    assert b"table_row_actions.css" in response.data
+    assert b"admin_table_interactions.js" in response.data
     assert b'<table class="admin-controller-table admin-controller-selectable admin-route-table" aria-label="Controladores del M\xc3\xb3dulo Uno">' in response.data
     assert b'<th>Nombre del controlador</th>' in response.data
     assert b'aria-label="Editar Ana Prueba"' in response.data
@@ -507,10 +522,15 @@ def test_admin_controllers_table_has_reference_actions_and_delete_modal(monkeypa
     assert b'data-delete-kind="controlador"' in response.data
     assert b'class="admin-controller-table admin-controller-selectable admin-route-table"' in response.data
     assert b'data-controller-select-all' in response.data
-    assert b'data-controller-bulk-select value="17"' in response.data
+    assert b'data-controller-bulk-select data-row-selection-checkbox value="17"' in response.data
     assert b'data-controller-monthly-days="20"' in response.data
     assert b'data-controller-monthly-assignment="Asignado"' in response.data
     assert b'data-controller-monthly-assignment="No asignado"' in response.data
+    assert b'data-controller-assignment-detail' in response.data
+    assert b'<span>Detalles</span>' in response.data
+    assert b'class="controller-action-divider" role="separator"' in response.data
+    assert b'<svg class="controller-action-icon" viewBox="0 0 24 24"' in response.data
+    assert b'data-controller-assignment-drawer' in response.data
     assert response.data.count(b'class="admin-route-shared-module-badge admin-controller-monthly-assignment-badge"') == 1
     assert b'data-controller-assignment-badge tabindex="0"' in response.data
     assert b'data-controller-filter-option="assignment" value="Asignado"' in response.data
@@ -521,7 +541,7 @@ def test_admin_controllers_table_has_reference_actions_and_delete_modal(monkeypa
     assert b"selected.assignment.includes(row.dataset.controllerMonthlyAssignment)" in response.data
     assert b'data-controller-cancel-selection hidden' in response.data
     assert b'data-controller-create-or-delete data-controller-modal-open>Crear controlador' in response.data
-    assert b'data-controller-individual-actions' in response.data
+    assert b'data-table-actions-toggle' in response.data
     assert b'data-controller-bulk-delete-form' in response.data
     assert b'data-controller-status-action' in response.data
     assert b'data-admin-status-row-key="controller-' in response.data
@@ -549,9 +569,13 @@ def test_admin_controllers_table_has_reference_actions_and_delete_modal(monkeypa
     assert b".admin-module-group-tabbed > .admin-controller-toolbar.is-controller-selection-mode" in dashboard_styles.data
     assert b"grid-template-columns: minmax(0, 1fr) minmax(150px, 190px) minmax(180px, 200px)" in dashboard_styles.data
     assert b"minmax(170px, 190px) minmax(180px, 200px)" in dashboard_styles.data
-    assert b"[data-controller-individual-actions][hidden] {\n  display: inline-flex !important;\n  visibility: hidden;\n  pointer-events: none;" in dashboard_styles.data
     assert b".admin-controller-page-panel .admin-controller-item[hidden]" in dashboard_styles.data
     assert b"display: none !important;" in dashboard_styles.data
+    table_action_styles = client.get("/static/table_row_actions.css")
+    assert table_action_styles.status_code == 200
+    assert b".admin-controller-page-panel .admin-module-group.is-controller-selection-mode" in table_action_styles.data
+    assert b"display: table-cell !important;" in table_action_styles.data
+    assert b"tr.is-row-selectable {\n  cursor: pointer;" in table_action_styles.data
     status_feedback_script = client.get("/static/admin_save_feedback.js")
     assert b"data-admin-status-form" in status_feedback_script.data
     assert b"Cambiando estatus" in status_feedback_script.data
@@ -574,6 +598,10 @@ def test_admin_users_page_is_available():
     assert b'Usuarios' in response.data
     assert b'Creaci\xc3\xb3n de controladores' not in response.data
     assert b'class="admin-secondary-button" type="button" data-user-modal-close>Cancelar</button>' in response.data
+    assert b'class="required-field-label-text">Usuario <span aria-hidden="true">*</span></span>' in response.data
+    assert b'class="required-field-label-text">Tipo de usuario <span aria-hidden="true">*</span></span>' in response.data
+    assert b'class="required-field-label-text">Correo electr\xc3\xb3nico <span aria-hidden="true">*</span></span>' in response.data
+    assert b'class="required-field-label-text">Tel\xc3\xa9fono <span aria-hidden="true">*</span></span>' in response.data
     assert b'type="email" name="correo"' in response.data
     assert b'pattern="[^@\\s]+@[^@\\s]+\\.[^@\\s]+"' in response.data
     assert b'type="tel" name="telefono"' in response.data
@@ -665,7 +693,7 @@ def test_admin_users_table_separates_user_contact_columns(monkeypatch):
     table = response.data.split(b'<table class="admin-route-table admin-user-table admin-user-selectable">', 1)[1]
     assert b"<th>Usuarios</th><th>Correo</th><th>Tel\xc3\xa9fono</th><th>Tipo</th><th>Estatus</th><th>Acciones</th>" in table
     assert b'<th class="admin-user-select-column"><input type="checkbox" data-users-select-all' in response.data
-    assert b'data-users-bulk-select value="7"' in response.data
+    assert b'data-users-bulk-select data-row-selection-checkbox value="7"' in response.data
     assert b'data-users-cancel-selection hidden' in response.data
     assert b'data-user-modal-open>Crear usuario' in response.data
     assert b'data-users-selection-group' in response.data
@@ -685,12 +713,12 @@ def test_admin_users_table_separates_user_contact_columns(monkeypatch):
     assert "const selectionObserver = new MutationObserver(updateBulkSelection);" in page_html
     assert "rows.forEach((row) => selectionObserver.observe(row, {" in page_html
     assert "new MutationObserver(updateBulkSelection).observe(group, {" not in page_html
-    assert b'data-user-individual-actions' in response.data
+    assert b'data-table-actions-toggle' in response.data
     assert b"row.classList.toggle('is-bulk-selected'" in response.data
     assert b"statusInput.disabled = selectionMode" in response.data
     assert b"event.stopImmediatePropagation()" in response.data
     assert b"function setHidden(element, hidden)" in response.data
-    assert b'<td class="admin-user-select-column"><input type="checkbox" data-users-bulk-select value="7"' in table
+    assert b'<td class="admin-user-select-column"><input type="checkbox" data-users-bulk-select data-row-selection-checkbox value="7"' in table
     assert b"<td><strong>usuario-prueba</strong></td>" in table
     assert b"<td>usuario@example.com</td>" in table
     assert b"<td>555-0100</td>" in table
@@ -769,6 +797,95 @@ def test_admin_delete_selected_users_records_each_deletion(monkeypatch):
     )
     with client.session_transaction() as session:
         assert session["_flashes"][-1][1] == "2 usuario(s) eliminado(s) correctamente."
+
+
+def test_admin_delete_selected_special_states_records_deletions_and_refreshes_analysis(monkeypatch):
+    deleted = []
+    histories = []
+    refreshes = []
+    monkeypatch.setattr("app.web.initialize_schema", lambda: None)
+    monkeypatch.setattr(
+        "app.web.delete_catalog_items_by_ids",
+        lambda table, item_ids: (
+            deleted.append((table, item_ids))
+            or [
+                {
+                    "id": 4,
+                    "codigo": "V",
+                    "descripcion": "Vacaciones",
+                    "categoria": "vacaciones",
+                    "activo": True,
+                }
+            ]
+        ),
+    )
+    monkeypatch.setattr(
+        "app.web.record_history",
+        lambda *args, **kwargs: histories.append((args, kwargs)),
+    )
+    monkeypatch.setattr("app.web.refresh_analysis_tables", lambda: refreshes.append(True))
+    client = app.test_client()
+    with client.session_transaction() as session:
+        session["account"] = {
+            "username": "administrador",
+            "module_number": None,
+            "is_admin": True,
+        }
+
+    response = client.post(
+        "/administrador/catalogos/estados-especiales/eliminar-seleccionados",
+        data={"item_ids": ["4", "4"]},
+    )
+
+    assert response.status_code == 302
+    assert response.location.endswith("/administrador/rol-mensual?tab=estados")
+    assert deleted == [("estados_especiales", [4])]
+    assert len(histories) == 1
+    assert refreshes == [True]
+    with client.session_transaction() as session:
+        assert ("success", "Se eliminaron 1 estado especial(s).") in session["_flashes"]
+
+
+def test_admin_delete_selected_special_states_reports_analysis_refresh_failure(monkeypatch):
+    def fail_refresh():
+        raise RuntimeError("refresh failed")
+
+    monkeypatch.setattr("app.web.initialize_schema", lambda: None)
+    monkeypatch.setattr(
+        "app.web.delete_catalog_items_by_ids",
+        lambda *_args: [
+            {
+                "id": 4,
+                "codigo": "V",
+                "descripcion": "Vacaciones",
+                "categoria": "vacaciones",
+                "activo": True,
+            }
+        ],
+    )
+    monkeypatch.setattr("app.web.record_history", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr("app.web.refresh_analysis_tables", fail_refresh)
+    client = app.test_client()
+    with client.session_transaction() as session:
+        session["account"] = {
+            "username": "administrador",
+            "module_number": None,
+            "is_admin": True,
+        }
+
+    response = client.post(
+        "/administrador/catalogos/estados-especiales/eliminar-seleccionados",
+        data={"item_ids": ["4"]},
+    )
+
+    assert response.status_code == 302
+    with client.session_transaction() as session:
+        flashes = session["_flashes"]
+        assert ("success", "Se eliminaron 1 estado especial(s).") in flashes
+        assert (
+            "error",
+            "Los estados especiales se eliminaron, pero no se actualizaron las tablas analíticas.",
+        ) in flashes
 
 
 def test_admin_delete_user_history_uses_username(monkeypatch):
@@ -902,7 +1019,18 @@ def test_admin_routes_page_renders_dynamic_multiselect_filters(monkeypatch):
         any(module["id"] == 2 and module["nombre"] == "Módulo Dos" for module in json.loads(value))
         for value in serialized_shared_modules
     )
-    assert b'id="route-sharing-tooltip"' in response.data
+    route_table = response.data.split(
+        b'<table class="admin-route-table admin-route-selectable"', 1
+    )[1].split(b"</table>", 1)[0]
+    assert b"<th>Servicio</th>" not in route_table
+    assert b"<th>Tipos</th>" not in route_table
+    assert b'data-route-detail-key="1-3"' in response.data
+    assert b'data-route-details-open' in response.data
+    assert b"<span>Detalles</span>" in response.data
+    assert b"Tipo" in response.data and b"Servicio" in response.data
+    assert b"M\xc3\xb3dulos compartidos" in response.data
+    assert b'data-admin-route-detail-drawer' in response.data
+    assert b'data-route-sharing-tooltip' not in response.data
     assert b'class="admin-route-shared-module-badge" data-route-source-module="1" aria-label="Ruta compartida desde el m\xc3\xb3dulo 1">M1</span>' in response.data
     assert response.data.count(b'class="admin-route-shared-module-badge"') == 1
     assert b'id="controller-delete-modal"' in response.data
@@ -915,7 +1043,7 @@ def test_admin_routes_page_renders_dynamic_multiselect_filters(monkeypatch):
     assert b'data-delete-kind="tipo de ruta"' in response.data
     assert b'data-delete-kind="servicio"' in response.data
     assert b'data-delete-kind="ruta"' in response.data
-    assert b'data-route-bulk-select value="3"' in response.data
+    assert b'data-route-bulk-select data-row-selection-checkbox value="3"' in response.data
     assert b'data-route-select-all aria-label="Seleccionar todas las rutas visibles"' in response.data
     assert b'admin-route-table admin-route-selectable' in response.data
     assert b'data-route-module-count' in response.data
@@ -1007,7 +1135,7 @@ def test_shared_route_badge_uses_display_module_number_without_changing_id(monke
     assert b'admin-route-module-number' not in response.data
     assert b'class="admin-form-actions admin-route-form-actions"' in response.data
     assert b"routeRows.filter((row) => row.dataset.adminFilterMatch !== 'false').length" in response.data
-    assert b'data-route-individual-actions' in response.data
+    assert b'data-table-actions-menu' in response.data
     assert b'data-route-status-action' in response.data
     assert b'data-admin-status-row-key="route-' in response.data
     assert b'data-admin-status-form' in response.data
@@ -1670,6 +1798,7 @@ def test_admin_monthly_role_uses_shared_module_aware_schedule(monkeypatch):
     assert b'id="monthly-role-count">0</strong>' in response.data
     assert b'class="schedule-toolbar card"' in response.data
     assert b'class="schedule-grid"' in response.data
+    assert b'class="required-field-label-text">Buscar trabajador <span aria-hidden="true">*</span></span>' in response.data
     assert b'class="card schedule-table-card"' in response.data
     role_content_start = response.data.index(b'class="admin-content-grid admin-route-content-grid admin-role-content-grid"')
     monthly_section_start = response.data.index(b'id="monthly-role-section"')
@@ -1709,7 +1838,8 @@ def test_admin_embedded_schedule_has_assignment_modal(monkeypatch):
     assert response.status_code == 200
     assert b'id="open-schedule-assignment"' in response.data
     assert b'Crear asignaci\xc3\xb3n' in response.data
-    assert b'imagenes/icons/mas.png' in response.data
+    assert b'<svg class="admin-role-assignment-plus-icon" viewBox="0 0 24 24" fill="currentColor"' in response.data
+    assert b'transform="rotate(-45 12 12)"' in response.data
     assert b'id="schedule-assignment-modal" class="admin-controller-modal schedule-assignment-modal" role="dialog" aria-modal="true"' in response.data
     assert b'class="admin-controller-modal-dialog schedule-assignment-dialog"' in response.data
     assert b'class="admin-form-shell schedule-assignment-shell"' in response.data
@@ -1723,6 +1853,8 @@ def test_admin_embedded_schedule_has_assignment_modal(monkeypatch):
     assert b'id="cancel-edit-button"' not in response.data
     assert b'id="clear-days" class="admin-secondary-button calendar-clear-button"' in response.data
     assert b'id="schedule-grid" class="schedule-grid"' in response.data
+    assert b'<button class="mode-button is-active" data-mode="work" type="button">Trabajo</button>' in response.data
+    assert b'id="undo-calendar-action"' not in response.data
     schedule_script = client.get("/static/rol_de_controladores.js")
     assert b"classList.add('schedule-assignment-modal-open')" in schedule_script.data
     assert b"classList.remove('schedule-assignment-modal-open')" in schedule_script.data
@@ -1747,19 +1879,108 @@ def test_admin_embedded_schedule_has_assignment_modal(monkeypatch):
 
     regular_response = client.get("/modulo/1/rol")
     assert regular_response.status_code == 200
-    assert b'id="schedule-assignment-modal"' not in regular_response.data
-    assert b'id="open-schedule-assignment"' not in regular_response.data
-    assert b'id="cancel-edit-button"' in regular_response.data
-    assert b'id="save-all-records"' in regular_response.data
-    assert b'class="schedule-grid-toggle"' in regular_response.data
-    assert b'id="create-record"' in regular_response.data
-    assert b'id="day-edit-actions"' in regular_response.data
-    assert b'id="form-message"' in regular_response.data
-    assert b'id="clear-days" class="text-button"' in regular_response.data
+    assert b'class="module-page schedule-modal-mode"' in regular_response.data
+    assert b'class="admin-embedded-role"' not in regular_response.data
+    assert b'id="schedule-assignment-modal" class="admin-history-drawer schedule-assignment-drawer" hidden>' in regular_response.data
+    assert b'class="admin-history-drawer-panel schedule-assignment-drawer-panel" role="dialog" aria-modal="true"' in regular_response.data
+    assert b'class="admin-controller-modal schedule-assignment-modal"' not in regular_response.data
+    assert b'id="open-schedule-assignment"' in regular_response.data
+    assert b'id="cancel-edit-button"' not in regular_response.data
+    assert b'id="save-all-records"' not in regular_response.data
+    assert b'class="schedule-grid-toggle"' not in regular_response.data
+    assert b'id="create-record"' not in regular_response.data
+    assert b'id="day-edit-actions"' not in regular_response.data
+    assert b'id="form-message"' not in regular_response.data
+    assert b'id="clear-days" class="admin-secondary-button calendar-clear-button"' in regular_response.data
+    assert b'id="clear-days" class="text-button"' not in regular_response.data
     assert b'class="schedule-table-heading"' not in regular_response.data
-    assert b'id="monthly-role-period"' in regular_response.data
+    assert b'id="monthly-role-period"' not in regular_response.data
     assert b'id="record-count"' in regular_response.data
     assert b'id="schedule-grid" class="schedule-grid"' in regular_response.data
+    assert b'id="controller-credential" class="display-value-field controller-credential-display is-empty"' in regular_response.data
+    assert b'Selecciona una credencial</div>' in regular_response.data
+    assert b'id="controller-credential-value" name="credential" type="hidden" value=""' in regular_response.data
+    assert b'id="undo-calendar-action"' in regular_response.data
+    assert b'<header class="admin-history-drawer-heading schedule-assignment-drawer-heading">' not in regular_response.data
+    assert b'class="admin-history-drawer-close schedule-assignment-close schedule-calendar-close"' in regular_response.data
+    assert b'id="calendar-mode-picker-toggle"' in regular_response.data
+    assert b'id="calendar-mode-picker-search"' in regular_response.data
+    assert b'role="listbox" aria-label="Incidencias"' in regular_response.data
+    assert b'class="mode-button schedule-mode-chip is-active" data-mode="work"' in regular_response.data
+    assert b'class="mode-button schedule-mode-chip" data-mode="md" data-mode-label="M\xc3\xb3dulo" data-mode-code="MD"' in regular_response.data
+    assert b'class="mode-button schedule-mode-chip" data-mode="rest"' in regular_response.data
+    assert b'class="mode-button schedule-mode-chip" data-mode="vacation"' in regular_response.data
+    mode_chips_start = regular_response.data.index(b'<div class="schedule-mode-chips">')
+    mode_chips_end = regular_response.data.index(b'</div>', mode_chips_start)
+    mode_chips = regular_response.data[mode_chips_start:mode_chips_end]
+    mode_order = [mode_chips.index(f'data-mode="{mode}"'.encode()) for mode in ("work", "md", "rest", "vacation")]
+    assert mode_order == sorted(mode_order)
+    assert b'id="calendar-mode-picker-toggle"' not in mode_chips
+    assert b'class="schedule-mode-extra-controls"' in regular_response.data
+    assert b'class="mode-button mode-delete schedule-calendar-erase" data-mode="delete"' in regular_response.data
+    assert b'class="schedule-calendar-drag-hint"' not in regular_response.data
+    assert b'class="schedule-calendar-legend"' in regular_response.data
+    assert b'<button class="mode-button is-active" data-mode="work"' not in regular_response.data
+    mode_options_start = regular_response.data.index(b'id="calendar-mode-options"')
+    empty_option_message = regular_response.data.index(b'id="calendar-mode-picker-empty"', mode_options_start)
+    assert b'data-mode="delete"' not in regular_response.data[mode_options_start:empty_option_message]
+    assert b'data-mode="md"' not in regular_response.data[mode_options_start:empty_option_message]
+    assert b'id="schedule-status-filter"' in regular_response.data
+    assert b'id="download-excel"' in regular_response.data
+    assert b'class="schedule-toolbar card"' not in regular_response.data
+    assert b'table_row_actions.css' in regular_response.data
+
+    content_start = regular_response.data.index(b'<section class="main-content schedule-content">')
+    header_start = regular_response.data.index(b'<header class="content-header">', content_start)
+    notice_start = regular_response.data.index(b'<p class="month-closed-notice" hidden></p>', content_start)
+    table_card_start = regular_response.data.index(b'<section class="card schedule-table-card">', content_start)
+    period_toolbar_start = regular_response.data.index(b'class="schedule-toolbar schedule-table-month-toolbar"', table_card_start)
+    assignment_toolbar_start = regular_response.data.index(b'class="admin-controller-toolbar admin-role-schedule-toolbar"', table_card_start)
+    assert header_start < notice_start < table_card_start < period_toolbar_start < assignment_toolbar_start
+
+    schedule_styles = client.get("/static/rol_de_controladores.css")
+    assert b':is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal' in schedule_styles.data
+    assert b'.schedule-modal-mode .admin-role-schedule-toolbar' in schedule_styles.data
+    assert b'.schedule-modal-mode #schedule-assignment-modal.schedule-assignment-drawer {' in schedule_styles.data
+    assert b'.schedule-modal-mode #schedule-assignment-modal.is-open .schedule-assignment-drawer-panel' in schedule_styles.data
+    assert b'width: min(1100px, 100vw);' in schedule_styles.data
+    assert b'grid-template-columns: minmax(320px, .82fr) minmax(0, 1.18fr);' in schedule_styles.data
+    assert b'@media (max-width: 820px)' in schedule_styles.data
+    assert b'flex: 1 1 auto;\n    align-content: start;\n    gap: 14px;' in schedule_styles.data
+    assert b'min-height: 48px;' in schedule_styles.data
+    assert b'.schedule-modal-mode #schedule-assignment-modal .schedule-form-card,\n.schedule-modal-mode #schedule-assignment-modal .calendar-card {\n    display: flex;\n    min-width: 0;\n    flex-direction: column;\n    animation: none;' in schedule_styles.data
+    assert b'.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-rest-change' in schedule_styles.data
+    assert b'.schedule-modal-mode #schedule-assignment-modal #calendar .day.editing-day' in schedule_styles.data
+    assert b'background: #fff1c2;' in schedule_styles.data
+    assert b'.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option-dot.is-festive' in schedule_styles.data
+    assert b'.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker-menu[hidden]' in schedule_styles.data
+    assert b'.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option' in schedule_styles.data
+    assert b'#route-select:not(:disabled)' in schedule_styles.data
+    assert b'#shift-select:not(:disabled)' in schedule_styles.data
+    assert b'@media (min-width: 821px) and (min-height: 760px)' in schedule_styles.data
+    schedule_script = client.get("/static/rol_de_controladores.js")
+    assert b'calendarModePickerOptions.insertAdjacentHTML' in schedule_script.data
+    assert b'function filterCalendarModeOptions()' in schedule_script.data
+    assert b'function setCalendarMode(mode)' in schedule_script.data
+    assert b'function calendarSpecialTone(code, category)' in schedule_script.data
+    assert b'updateActiveSpecialModeChip' not in schedule_script.data
+    assert b'function saveCalendarUndoSnapshot()' in schedule_script.data
+    assert b'function applyCalendarDragDay(drag, day)' in schedule_script.data
+    assert b"const dragMode = activeMode === 'delete'\n    || (!state.selectedRecord && calendarModeForDay(day) === activeMode)\n    ? 'erase'\n    : 'paint';" in schedule_script.data
+    assert b'window.addEventListener(\'mouseup\', finishCalendarDrag)' in schedule_script.data
+    assert b'function undoCalendarAction()' in schedule_script.data
+    assert b"scheduleAssignmentDrawerPanel.querySelector('.schedule-assignment-close')?.focus({ preventScroll: true });" in schedule_script.data
+    assert b'table-row-actions controller-row-actions' in schedule_script.data
+    assert b'table-actions-toggle' in schedule_script.data
+    assert b'controller-action-option edit-button table-update-button' in schedule_script.data
+    assert b'controller-action-option delete-button table-delete-button' in schedule_script.data
+    assert b'<div class="schedule-name-cell-actions"><button class="table-actions-toggle"' in schedule_script.data
+    floating_menu_start = schedule_script.data.index(b"actions.classList.add('is-floating');")
+    floating_menu_append = schedule_script.data.index(b"document.body.appendChild(actions);", floating_menu_start)
+    floating_menu_show = schedule_script.data.index(b"actions.hidden = false;", floating_menu_append)
+    floating_menu_measure = schedule_script.data.index(b"actions.getBoundingClientRect();", floating_menu_show)
+    assert floating_menu_start < floating_menu_append < floating_menu_show < floating_menu_measure
+    assert b'.admin-embedded-role .table-row-actions.is-floating:not(.controller-row-actions) .table-update-button:not(:disabled):hover' in schedule_styles.data
 
 
 def test_special_state_category_is_required_and_saved(monkeypatch):
@@ -2187,17 +2408,12 @@ def test_admin_turnos_page_uses_delete_confirmation_modal(monkeypatch):
     assert b'data-filter-turno-type="general"' in response.data
     assert b'data-admin-ignore-module-filter' in response.data
     assert b'data-turno-select-all' in response.data
-    assert b'data-turno-bulk-select value="42"' in response.data
+    assert b'data-turno-bulk-select data-row-selection-checkbox value="42"' in response.data
     assert b'data-turno-cancel-selection hidden' in response.data
     assert b'data-turno-bulk-delete-button' in response.data
     dashboard_styles = client.get("/static/admin/dashboard.css")
-    assert (
-        b"body.admin-turnos-page [data-turno-individual-actions][hidden] {\n"
-        b"  display: inline-flex !important;\n"
-        b"  visibility: hidden;\n"
-        b"  pointer-events: none;"
-        in dashboard_styles.data
-    )
+    table_action_styles = client.get("/static/table_row_actions.css")
+    assert b".admin-turnos-page .admin-module-group.is-turno-selection-mode" in table_action_styles.data
     assert b'admin-turno-module-table-picker' in response.data
     assert b'id="turno-module-menu"' in response.data
     assert b'id="turno-selected-modules" aria-live="polite"' in response.data

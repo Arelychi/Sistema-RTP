@@ -15,8 +15,6 @@
     toggle.setAttribute('aria-expanded', String(!collapsed));
     toggle.setAttribute('aria-label', `${collapsed ? 'Abrir' : 'Cerrar'} menú lateral`);
     toggle.title = `${collapsed ? 'Abrir' : 'Cerrar'} menú lateral`;
-    const icon = toggle.querySelector('[data-sidebar-icon]');
-    if (icon) icon.textContent = collapsed ? '￫' : '￩';
     localStorage.setItem(storageKey, String(collapsed));
   };
 

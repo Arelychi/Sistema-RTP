@@ -29,6 +29,7 @@ from app.db import (
     delete_controller,
     delete_route,
     delete_catalog_item,
+    delete_catalog_items_by_ids,
     delete_user,
     delete_routes_from_module,
     delete_controllers_from_module,
@@ -158,6 +159,14 @@ def account_can_view_admin(account: dict | None) -> bool:
     if not account:
         return False
     return bool(account.get("is_admin")) or account.get("tipo_usuario") == "consultor"
+
+
+def can_manage_module_controllers(account: dict | None, module_number: int) -> bool:
+    if not account:
+        return False
+    if account.get("is_admin"):
+        return True
+    return account.get("tipo_usuario") != "consultor" and account.get("module_number") == module_number
 
 
 @app.context_processor
@@ -3374,6 +3383,125 @@ def admin_delete_servicio(servicio_id: int):
     return redirect(url_for("admin_routes_page", catalog_tab="servicios"))
 
 
+@app.post("/administrador/catalogos/<string:catalog>/eliminar-seleccionados")
+def admin_delete_selected_catalog_items(catalog: str):
+    account = session.get("account")
+    if not account or not account.get("is_admin"):
+        return redirect(url_for("connection_status"))
+
+    catalog_config = {
+        "tipos-rutas": (
+            "tipos_rutas",
+            "tipo de ruta",
+            "Tipos de rutas",
+            "tipos",
+            lambda item: {
+                "Descripción": item["descripcion"],
+                "Estado": item["activo"],
+            },
+        ),
+        "servicios": (
+            "servicio",
+            "servicio",
+            "Servicios",
+            "servicios",
+            lambda item: {
+                "Nombre": item["nombre"],
+                "Estado": item["activo"],
+            },
+        ),
+        "estados-especiales": (
+            "estados_especiales",
+            "estado especial",
+            "Estados especiales",
+            "estados",
+            lambda item: {
+                "Código": item["codigo"],
+                "Descripción": item["descripcion"],
+                "Categoría": item["categoria"],
+                "Estado": item["activo"],
+            },
+        ),
+    }
+    config = catalog_config.get(catalog)
+    if config is None:
+        flash("El catálogo seleccionado no es válido.", "error")
+        return redirect(url_for("admin_routes_page"))
+
+    table_name, singular_label, section_label, tab, snapshot_fields = config
+    try:
+        item_ids = list(dict.fromkeys(int(value) for value in request.form.getlist("item_ids")))
+    except (TypeError, ValueError):
+        flash("Selecciona registros válidos.", "error")
+        return redirect(
+            url_for("admin_monthly_role_page", tab=tab)
+            if catalog == "estados-especiales"
+            else url_for("admin_routes_page", catalog_tab=tab)
+        )
+    if not item_ids:
+        flash("Selecciona al menos un registro.", "error")
+        return redirect(
+            url_for("admin_monthly_role_page", tab=tab)
+            if catalog == "estados-especiales"
+            else url_for("admin_routes_page", catalog_tab=tab)
+        )
+
+    destination = (
+        url_for("admin_monthly_role_page", tab=tab)
+        if catalog == "estados-especiales"
+        else url_for("admin_routes_page", catalog_tab=tab)
+    )
+    try:
+        initialize_schema()
+        deleted_items = delete_catalog_items_by_ids(table_name, item_ids)
+    except ValueError as error:
+        flash(str(error), "error")
+        return redirect(destination)
+    except Exception:
+        app.logger.exception("No se pudieron eliminar los registros del catálogo %s", catalog)
+        flash(
+            "No se pudieron eliminar los registros seleccionados. "
+            "Verifica que no estén vinculados a otros datos.",
+            "error",
+        )
+        return redirect(destination)
+
+    history_failed = False
+    for item in deleted_items:
+        try:
+            label = item.get("codigo") or item.get("descripcion") or item.get("nombre") or item["id"]
+            record_history(
+                account,
+                f"Eliminó {singular_label} {item['id']} (de {section_label})",
+                None,
+                "eliminacion",
+                f"Registro eliminado: {label}",
+                before=history_snapshot(snapshot_fields(item)),
+            )
+        except Exception:
+            app.logger.exception(
+                "No se pudo registrar en el historial la eliminación del catálogo %s, ID %s",
+                catalog,
+                item["id"],
+            )
+            history_failed = True
+
+    analysis_refresh_failed = False
+    if catalog == "estados-especiales":
+        try:
+            refresh_analysis_tables()
+        except Exception:
+            app.logger.exception("No se actualizaron las tablas analíticas tras eliminar estados especiales")
+            analysis_refresh_failed = True
+
+    flash(f"Se eliminaron {len(deleted_items)} {singular_label}(s).", "success")
+    if history_failed:
+        flash("No se pudo registrar la eliminación en el historial.", "error")
+    if analysis_refresh_failed:
+        flash("Los estados especiales se eliminaron, pero no se actualizaron las tablas analíticas.", "error")
+    return redirect(destination)
+
+
 @app.post("/administrador/servicios/<int:servicio_id>/estado")
 def admin_toggle_servicio_status(servicio_id: int):
     account = session.get("account")
@@ -3910,12 +4038,31 @@ def module_dashboard(module_number: int):
     account = session.get("account")
     if not account or (not account.get("is_admin") and account.get("module_number") != module_number):
         return redirect(url_for("connection_status"))
+    today = date.today()
     try:
         initialize_schema()
-        controllers = fetch_controllers(module_number, active_only=True)
+        controllers = fetch_controllers(module_number)
     except Exception:
+        app.logger.exception("No se pudieron cargar los controladores del módulo %s", module_number)
         controllers = []
-    return render_template("creacion_de_controladores.html", module_number=module_number, controllers=controllers, account=account)
+    else:
+        try:
+            attach_monthly_workday_counts(
+                [{"module_number": module_number, "controllers": controllers}],
+                today.month,
+                today.year,
+            )
+        except Exception:
+            app.logger.exception("No se pudieron cargar las asignaciones mensuales del módulo %s", module_number)
+            for controller in controllers:
+                controller["monthly_assigned_days"] = 0
+    return render_template(
+        "creacion_de_controladores.html",
+        module_number=module_number,
+        controllers=controllers,
+        account=account,
+        current_month_name=MONTH_NAMES_ES[today.month - 1],
+    )
 
 
 @app.get("/modulo/<int:module_number>/rutas")
@@ -3925,12 +4072,22 @@ def routes_dashboard(module_number: int):
         return redirect(url_for("connection_status"))
     try:
         initialize_schema()
-        routes = fetch_routes(module_number)
+        routes = [
+            route
+            for route in fetch_routes(module_number)
+            if route.get("estado") != "Inactivo"
+        ]
         tipos_rutas = fetch_catalog_items("tipos_rutas")
     except Exception:
         routes = []
         tipos_rutas = []
-    return render_template("RUT.html", module_number=module_number, account=account, routes=routes)
+    return render_template(
+        "RUT.html",
+        module_number=module_number,
+        account=account,
+        routes=routes,
+        tipos_rutas=tipos_rutas,
+    )
 
 
 @app.get("/api/modulos/<int:module_number>/controladores")
@@ -3942,6 +4099,64 @@ def module_controllers(module_number: int):
         return jsonify(fetch_controllers(module_number, active_only=True))
     except Exception as error:
         return jsonify(error=str(error)), 500
+
+
+@app.get("/api/modulos/<int:module_number>/controladores/<int:controller_id>/asignacion-actual")
+def module_controller_current_month_assignment(module_number: int, controller_id: int):
+    if not module_authorized(module_number):
+        return jsonify(error="No autorizado."), 403
+    try:
+        initialize_schema()
+        controller = next(
+            (
+                item
+                for item in fetch_controllers(module_number)
+                if item.get("id") == controller_id
+            ),
+            None,
+        )
+        if controller is None:
+            return jsonify(error="El controlador no pertenece a este módulo."), 404
+
+        today = date.today()
+        record = next(
+            (
+                item
+                for item in records_for(today.month, today.year, module_number)
+                if str(item.get("credential", "")).strip()
+                == str(controller.get("credencial", "")).strip()
+            ),
+            None,
+        )
+        if record is None:
+            return jsonify(error="No se encontró la asignación del controlador para este mes."), 404
+
+        return jsonify(
+            {
+                "name": controller.get("nombre") or record.get("name") or "",
+                "credential": controller.get("credencial") or record.get("credential") or "",
+                "month": today.month,
+                "year": today.year,
+                "month_label": MONTH_NAMES_ES[today.month - 1],
+                "nomenclature": record.get("nomenclature") or "",
+                "shift": record.get("shift") or "",
+                "work_days": sorted(_record_day_list(record, "work_days")),
+                "rest_days": sorted(_record_day_list(record, "rest_days")),
+                "daily_assignments": _record_json_field(
+                    record, "daily_assignments", dict, {}
+                ),
+                "daily_details": _record_json_field(
+                    record, "daily_details", dict, {}
+                ),
+            }
+        )
+    except Exception:
+        app.logger.exception(
+            "No se pudo cargar la asignación mensual del controlador %s para el módulo %s",
+            controller_id,
+            module_number,
+        )
+        return jsonify(error="No se pudo cargar el calendario de asignaciones."), 500
 
 
 @app.get("/api/modulos/<int:module_number>/turnos")
@@ -4249,6 +4464,7 @@ def schedule_dashboard(module_number: int):
     today = date.today()
     table_only = request.args.get("solo_tabla") == "1"
     admin_embed = request.args.get("admin_embed") == "1"
+    schedule_modal_mode = not table_only and not admin_embed
     month_activated = get_monthly_role_activation(module_number, today.month, today.year) if (table_only or admin_embed) else False
     return render_template(
         "rol_de_controladores.html",
@@ -4256,6 +4472,7 @@ def schedule_dashboard(module_number: int):
         account=account,
         table_only=table_only,
         admin_embed=admin_embed,
+        schedule_modal_mode=schedule_modal_mode,
         month_activated=month_activated,
         today={"year": today.year, "month": today.month, "day": today.day},
     )
@@ -4264,9 +4481,17 @@ def schedule_dashboard(module_number: int):
 @app.post("/modulo/<int:module_number>/controladores")
 def add_controller(module_number: int):
     account = session.get("account")
-    if not account or account.get("module_number") != module_number or account.get("is_admin"):
-        return jsonify(error="No autorizado."), 403
+    if not can_manage_module_controllers(account, module_number):
+        return redirect(url_for("connection_status"))
     payload = {key: str(request.form.get(key, "")).strip() for key in ("nombre", "credencial", "sexo")}
+    requested_status = str(request.form.get("estado", "Activo")).strip()
+    controller_id = str(request.form.get("controller_id", "")).strip()
+    if requested_status not in {"Activo", "Inactivo"}:
+        return redirect(url_for(
+            "module_dashboard",
+            module_number=module_number,
+            controller_action="invalid",
+        ))
     if any(not payload[key] for key in payload):
         return redirect(url_for(
             "module_dashboard",
@@ -4280,28 +4505,92 @@ def add_controller(module_number: int):
             controller_action="invalid",
         ))
     payload["mod1"] = module_number
-    payload["active"] = True
+    payload["active"] = requested_status == "Activo"
     try:
         initialize_schema()
         existing_controller = fetch_controller_by_credential(payload["credencial"])
-        if existing_controller:
+        controller_id_value = None
+        if controller_id:
+            try:
+                controller_id_value = int(controller_id)
+            except ValueError:
+                return redirect(url_for(
+                    "module_dashboard",
+                    module_number=module_number,
+                    controller_action="invalid",
+                ))
+        if existing_controller and int(existing_controller["id"]) != controller_id_value:
             return redirect(url_for(
                 "module_dashboard",
                 module_number=module_number,
                 controller_action="duplicate",
                 controller_id=existing_controller["id"],
             ))
-        created_controller = create_controller(payload)
-        record_history(
-            account,
-            f"Registró controlador {created_controller['credencial']} (de Controladores)",
-            module_number,
-            "registro",
-            f"Nombre: {created_controller['nombre']}; Credencial: {created_controller['credencial']}; Sexo: {created_controller['sexo']}",
-        )
+        module_scope = None if account.get("is_admin") else module_number
+        if controller_id_value is not None:
+            with get_connection() as connection:
+                with connection.cursor() as cursor:
+                    cursor.execute(
+                        "SELECT nombre, credencial, sexo, mod1, active FROM catalogos.controladores WHERE id = %s",
+                        (controller_id_value,),
+                    )
+                    previous_controller = cursor.fetchone()
+            updated_controller = update_controller(
+                controller_id_value,
+                payload,
+                module_scope=module_scope,
+            )
+            if updated_controller is None:
+                return redirect(url_for(
+                    "module_dashboard",
+                    module_number=module_number,
+                    controller_action="not_found",
+                    controller_id=controller_id_value,
+                ))
+            record_history(
+                account,
+                f"Editó controlador {updated_controller['credencial']} (de Controladores)",
+                updated_controller["mod1"],
+                "edicion",
+                f"Nombre: {updated_controller['nombre']}; Credencial: {updated_controller['credencial']}; Sexo: {updated_controller['sexo']}; Estado: {'Activo' if updated_controller['active'] else 'Inactivo'}",
+                before=history_snapshot({
+                    "Nombre": previous_controller[0],
+                    "Credencial": previous_controller[1],
+                    "Sexo": previous_controller[2],
+                    "Módulo": previous_controller[3],
+                    "Estado": previous_controller[4],
+                }) if previous_controller else None,
+                after=history_snapshot({
+                    "Nombre": updated_controller["nombre"],
+                    "Credencial": updated_controller["credencial"],
+                    "Sexo": updated_controller["sexo"],
+                    "Módulo": updated_controller["mod1"],
+                    "Estado": updated_controller["active"],
+                }),
+            )
+            action = "updated"
+            saved_controller_id = updated_controller["id"]
+        else:
+            created_controller = create_controller(payload)
+            record_history(
+                account,
+                f"Registró controlador {created_controller['credencial']} (de Controladores)",
+                module_number,
+                "registro",
+                f"Nombre: {created_controller['nombre']}; Credencial: {created_controller['credencial']}; Sexo: {created_controller['sexo']}; Estado: {'Activo' if created_controller['active'] else 'Inactivo'}",
+                after=history_snapshot({
+                    "Nombre": created_controller["nombre"],
+                    "Credencial": created_controller["credencial"],
+                    "Sexo": created_controller["sexo"],
+                    "Módulo": module_number,
+                    "Estado": created_controller["active"],
+                }),
+            )
+            action = "created"
+            saved_controller_id = created_controller["id"]
     except Exception as error:
         app.logger.exception(
-            "No se pudo guardar el controlador con credencial %s en el módulo %s",
+            "No se pudo guardar el controlador %s en el módulo %s",
             payload["credencial"],
             module_number,
         )
@@ -4315,16 +4604,174 @@ def add_controller(module_number: int):
     return redirect(url_for(
         "module_dashboard",
         module_number=module_number,
-        controller_action="created",
-        controller_id=created_controller["id"],
+        controller_action=action,
+        controller_id=saved_controller_id,
+    ))
+
+
+@app.post("/modulo/<int:module_number>/controladores/<int:controller_id>/estado")
+def module_toggle_controller_status(module_number: int, controller_id: int):
+    account = session.get("account")
+    if not can_manage_module_controllers(account, module_number):
+        return redirect(url_for("connection_status"))
+    requested_status = str(request.form.get("estado", "")).strip()
+    if requested_status not in {"Activo", "Inactivo"}:
+        return redirect(url_for(
+            "module_dashboard",
+            module_number=module_number,
+            controller_action="invalid_status",
+            controller_id=controller_id,
+        ))
+    try:
+        initialize_schema()
+        with get_connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT nombre, credencial, sexo, mod1, active FROM catalogos.controladores WHERE id = %s",
+                    (controller_id,),
+                )
+                previous_controller = cursor.fetchone()
+        if previous_controller is None:
+            action = "not_found"
+            return redirect(url_for(
+                "module_dashboard",
+                module_number=module_number,
+                controller_action=action,
+                controller_id=controller_id,
+            ))
+        updated_controller = update_controller_status(
+            controller_id,
+            requested_status == "Activo",
+            module_scope=None if account.get("is_admin") else module_number,
+        )
+        if updated_controller is None:
+            action = "not_found"
+        else:
+            record_history(
+                account,
+                f"Controlador {previous_controller[1]} {requested_status.lower()} (de Controladores)",
+                previous_controller[3] if previous_controller else module_number,
+                "edicion",
+                f"ID del controlador: {controller_id}; Estado: {requested_status}",
+                before=history_snapshot({
+                    "Nombre": previous_controller[0],
+                    "Credencial": previous_controller[1],
+                    "Sexo": previous_controller[2],
+                    "Módulo": previous_controller[3],
+                    "Estado": previous_controller[4],
+                }) if previous_controller else None,
+                after=history_snapshot({
+                    "Nombre": previous_controller[0],
+                    "Credencial": previous_controller[1],
+                    "Sexo": previous_controller[2],
+                    "Módulo": previous_controller[3],
+                    "Estado": updated_controller["active"],
+                }) if previous_controller else None,
+            )
+            action = "status_active" if updated_controller["active"] else "status_inactive"
+    except Exception as error:
+        app.logger.exception(
+            "No se pudo cambiar el estatus del controlador %s en el módulo %s",
+            controller_id,
+            module_number,
+        )
+        action = "status_error"
+        error_code = getattr(error, "sqlstate", None) or type(error).__name__
+        return redirect(url_for(
+            "module_dashboard",
+            module_number=module_number,
+            controller_action=action,
+            controller_error=error_code,
+            controller_id=controller_id,
+        ))
+    return redirect(url_for(
+        "module_dashboard",
+        module_number=module_number,
+        controller_action=action,
+        controller_id=controller_id,
+    ))
+
+
+@app.post("/modulo/<int:module_number>/controladores/eliminar-seleccionados")
+def module_delete_selected_controllers(module_number: int):
+    account = session.get("account")
+    if not can_manage_module_controllers(account, module_number):
+        return redirect(url_for("connection_status"))
+    if module_number not in range(1, MAX_MODULES + 1):
+        return redirect(url_for("connection_status"))
+
+    try:
+        controller_ids = list(dict.fromkeys(
+            int(value) for value in request.form.getlist("controller_ids")
+        ))
+    except (TypeError, ValueError):
+        return redirect(url_for(
+            "module_dashboard",
+            module_number=module_number,
+            controller_action="bulk_delete_error",
+            controller_error="invalid_selection",
+        ))
+    if not controller_ids:
+        return redirect(url_for(
+            "module_dashboard",
+            module_number=module_number,
+            controller_action="bulk_delete_error",
+            controller_error="invalid_selection",
+        ))
+
+    try:
+        initialize_schema()
+        controllers = delete_controllers_from_module(controller_ids, module_number)
+        for controller in controllers:
+            record_history(
+                account,
+                f"Eliminó controlador {controller['credencial']} (de Controladores)",
+                controller["mod1"],
+                "eliminacion",
+                f"Nombre: {controller['nombre']}; Credencial: {controller['credencial']}; Sexo: {controller['sexo']}",
+                before=history_snapshot({
+                    "Nombre": controller["nombre"],
+                    "Credencial": controller["credencial"],
+                    "Sexo": controller["sexo"],
+                    "Módulo": controller["mod1"],
+                    "Estado": controller.get("active", True),
+                }),
+            )
+    except ValueError:
+        return redirect(url_for(
+            "module_dashboard",
+            module_number=module_number,
+            controller_action="bulk_delete_error",
+            controller_error="invalid_selection",
+        ))
+    except Exception:
+        app.logger.exception(
+            "No se pudieron eliminar los controladores seleccionados del módulo %s",
+            module_number,
+        )
+        return redirect(url_for(
+            "module_dashboard",
+            module_number=module_number,
+            controller_action="bulk_delete_error",
+            controller_error="server_error",
+        ))
+
+    return redirect(url_for(
+        "module_dashboard",
+        module_number=module_number,
+        controller_action="bulk_deleted",
     ))
 
 
 @app.route("/api/controladores/<int:controller_id>", methods=["PUT", "DELETE"])
 def controller_item(controller_id: int):
     account = session.get("account")
-    if not account or (not account.get("is_admin") and not account.get("module_number")):
+    if not account or (
+        not account.get("is_admin")
+        and (not account.get("module_number") or account.get("tipo_usuario") == "consultor")
+    ):
         return jsonify(error="No autorizado."), 403
+    module_scope = None if account.get("is_admin") else account["module_number"]
     try:
         initialize_schema()
         if request.method == "DELETE":
@@ -4339,7 +4786,7 @@ def controller_item(controller_id: int):
                         controller = cursor.fetchone()
             except Exception:
                 controller = None
-            if not delete_controller(controller_id):
+            if not delete_controller(controller_id, module_scope=module_scope):
                 return jsonify(error="Controlador no encontrado."), 404
             record_history(
                 account,
@@ -4362,9 +4809,14 @@ def controller_item(controller_id: int):
             return jsonify(error="El nombre solo puede contener letras, acentos y espacios."), 400
         if not valid_controller_credential(str(payload["credencial"]).strip()):
             return jsonify(error="La credencial solo puede contener números."), 400
+        active = payload.get("active")
+        if active is not None and not isinstance(active, bool):
+            return jsonify(error="El estatus del controlador no es válido."), 400
 
         mod1 = int(payload.get("mod1", account.get("module_number", 1) or 1))
-        if account.get("is_admin") and not payload.get("mod1"):
+        if module_scope is not None:
+            mod1 = module_scope
+        elif not payload.get("mod1"):
             mod1 = 1
 
         with get_connection() as connection:
@@ -4374,12 +4826,17 @@ def controller_item(controller_id: int):
                     (controller_id,),
                 )
                 previous_controller = cursor.fetchone()
+        if previous_controller is None:
+            return jsonify(error="Controlador no encontrado."), 404
+        if module_scope is not None and previous_controller[3] != module_scope:
+            return jsonify(error="Controlador no encontrado."), 404
         updated = update_controller(controller_id, {
             "nombre": str(payload["nombre"]).strip(),
             "credencial": str(payload["credencial"]).strip(),
             "sexo": str(payload["sexo"]).strip(),
             "mod1": mod1,
-        })
+            "active": previous_controller[4] if active is None else active,
+        }, module_scope=module_scope)
         if updated is None:
             return jsonify(error="Controlador no encontrado."), 404
         record_history(

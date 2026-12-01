@@ -4,8 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="{{ url_for('static', filename='tipografia.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin/dashboard.css') }}">
   <title>RUT | Rutas registradas</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='RUT.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='tipografia_sistema.css') }}">
 </head>
 <body class="module-page" data-module="{{ module_number }}">
   <main class="app-layout">
@@ -13,7 +15,7 @@
       <div class="sidebar-brand">
         <img class="module-brand-logo" src="{{ url_for('static', filename='imagenes/logo_blanco_1.png') }}" alt="Logo RTP">
         <h2>Programación de Controladores</h2>
-        <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Cerrar menú lateral" aria-expanded="true" title="Cerrar menú lateral"><span data-sidebar-icon aria-hidden="true">‹</span></button>
+        <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Cerrar menú lateral" aria-expanded="true" title="Cerrar menú lateral"><span data-sidebar-icon aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.70711 9.71069C5.31658 10.1012 5.31658 10.7344 5.70711 11.1249L10.5993 16.0123C11.3805 16.7927 12.6463 16.7924 13.4271 16.0117L18.3174 11.1213C18.708 10.7308 18.708 10.0976 18.3174 9.70708C17.9269 9.31655 17.2937 9.31655 16.9032 9.70708L12.7176 13.8927C12.3271 14.2833 11.6939 14.2832 11.3034 13.8927L7.12132 9.71069C6.7308 9.32016 6.09763 9.32016 5.70711 9.71069Z"></path></svg></span></button>
       </div>
       <nav>
         <a href="{{ url_for('schedule_dashboard', module_number=module_number) }}">Programación de tiempo</a>
@@ -25,158 +27,302 @@
         
         
         <form method="post" action="{{ url_for('logout') }}">
-          <button type="submit"><span class="logout-icon" aria-hidden="true">↪</span><span>Cerrar sesión</span></button>
+          <button type="submit"><span class="logout-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 4.7708L3 3.2708V20.7294L12 19.2294V17.0001C12 16.1717 12.6716 15.5001 13.5 15.5001C14.3284 15.5001 15 16.1717 15 17.0001V19.653C15 20.8751 14.1165 21.9181 12.911 22.119L2.911 23.7856C2.77517 23.8083 2.6377 23.8196 2.5 23.8196C1.11929 23.8196 0 22.7004 0 21.3196V2.68057C0 2.54286 0.0113771 2.4054 0.0340152 2.26957C0.261003 0.907643 1.54907 -0.0124066 2.911 0.214581L12.911 1.88125C14.1165 2.08216 15 3.12513 15 4.34723V7.00011C15 7.82853 14.3284 8.50011 13.5 8.50011C12.6716 8.50011 12 7.82853 12 7.00011V4.7708ZM18.8787 13.5001H7C6.17157 13.5001 5.5 12.8285 5.5 12.0001C5.5 11.1717 6.17157 10.5001 7 10.5001H18.8787L18.4393 10.0608C17.8536 9.47498 17.8536 8.52523 18.4393 7.93945C19.0251 7.35366 19.9749 7.35366 20.5607 7.93945L23.5607 10.9394C24.1464 11.5252 24.1464 12.475 23.5607 13.0608L20.5607 16.0608C19.9749 16.6466 19.0251 16.6466 18.4393 16.0608C17.8536 15.475 17.8536 14.5252 18.4393 13.9394L18.8787 13.5001Z"></path></svg></span><span>Cerrar sesión</span></button>
         </form>
       </div>
     </aside>
 
     <section class="main-content">
-      <header class="content-header">
-        <div>
-          <p class="eyebrow">Visualización</p>
-          <h1>Rutas registradas</h1>
-          <p class="subtitle">{{ module_name or 'Módulo ' ~ module_number }} | {{ account.username }}</p>
-        </div>
-        <div class="connection is-online">
-          <span class="connection-dot"></span>
-          Conectado
-        </div>
-      </header>
+      
 
-      <section class="card table-card full-width-table">
-        <div class="card-heading">
-          <div>
-            <span class="step-number">01</span>
-            <h2>Rutas registradas en este módulo</h2>
-          </div>
-          <span class="record-count">{{ routes|length }} registros</span>
-        </div>
+      <div class="admin-controller-content-grid admin-controller-page-grid">
+        <header class="content-header">
+                <div class="shift-page-heading">
+                  <p class="eyebrow">Visualización</p>
+                    <h1>Rutas registradas</h1>
+                  <div class="shift-page-context" aria-label="Módulo y usuario">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2m14 0V9a2 2 0 0 0-2-2M5 11V9a2 2 0 0 1 2-2m0 0V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2M7 7h10" />
+                    </svg>
+                    <span>{{ module_name or 'Módulo ' ~ module_number }}</span>
+                    <span class="shift-context-divider" aria-hidden="true">|</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM5 21a7 7 0 0 1 14 0" />
+                    </svg>
+                    <span>{{ account.username }}</span>
+                  </div>
+                </div>
+                <div class="connection is-online">
+                  <span class="connection-indicator" aria-hidden="true">
+                    <span class="connection-ping"></span>
+                    <span class="connection-dot"></span>
+                  </span>
+                  <span class="connection-label">Conectado</span>
+                </div>
+        </header>
 
-        <div class="calendar-tabs" role="tablist" aria-label="Filtrar rutas">
-          <button class="calendar-tab active" type="button" data-route-filter="active" role="tab" aria-selected="true">
-            Rutas
-          </button>
-          <button class="calendar-tab" type="button" data-route-filter="shared" role="tab" aria-selected="false">
-            Rutas compartidas
-          </button>
-          <button class="calendar-tab" type="button" data-route-filter="inactive" role="tab" aria-selected="false">
-            Rutas inactivas
-          </button>
-        </div>
+        <section class="admin-panel-card admin-registry-panel admin-controller-page-panel">
+          <div class="admin-registry-contents">
+            <div class="admin-registry-content active">
+              <div class="admin-module-group admin-module-group-tabbed">
+                <div class="admin-module-header admin-controller-module-header">
+                  <span>
+                    <img class="admin-module-logo" src="{{ url_for('static', filename='imagenes/logo verde.png') }}" alt="">
+                    {{ module_name or 'Módulo ' ~ module_number }}
+                  </span>
+                </div>
 
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Nomenclatura</th>
-                <th>Ruta</th>
-                <th>Origen</th>
-                <th>Destino</th>
-                <th>Servicio</th>
-                <th>Tipos</th>
-                <th>Rutas compartidas</th>
-                <th>Estatus</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for item in routes %}
-                <tr
-                  class="route-row {% if item.estado == 'Inactivo' %}inactive-row{% endif %}"
-                  data-route-status="{{ 'active' if item.estado == 'Activo' else 'inactive' }}"
-                  data-route-shared="{{ 'true' if item.is_external else 'false' }}"
-                >
-                  <td>
-                    {{ item.nomenclatura }}
-                    {% if item.is_external %}
-                      
-                    {% elif item.shared_modules|length > 1 %}
-                      
-                    {% endif %}
-                  </td>
-                  <td>{{ item.ruta }}</td>
-                  <td>{{ item.origen }}</td>
-                  <td>{{ item.destino }}</td>
-                  <td>{{ item.servicio }}</td>
-                  <td>{{ item.tipos_descripcion or 'Sin tipo' }}</td>
-                  <td>
-                    {% if item.shared_modules|length > 1 %}
-                      <div class="shared-module-list">
-                        {% for shared_module in item.shared_modules %}
-                          <span class="{% if shared_module.id == item.mod1 %}tag-owner{% else %}tag-external{% endif %}">
-                            {{ shared_module.nombre }}
-                          </span>
-                        {% endfor %}
-                      </div>
+          <div class="admin-controller-toolbar admin-route-toolbar" data-admin-toolbar data-admin-route-filters role="search">
+            <label class="controller-filter admin-controller-search">
+              <span class="controller-filter-label">Buscar</span>
+              <span class="controller-filter-field">
+                <input type="search" data-admin-search placeholder="Ruta, origen o destino" autocomplete="off">
+                <button class="controller-filter-clear" data-admin-search-clear type="button" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" hidden>&times;</button>
+              </span>
+            </label>
+            <div class="admin-route-filter">
+              <button class="admin-route-filter-button" type="button" aria-expanded="false" aria-controls="route-filters" data-route-filter-toggle>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.1v5.1l-3.6 1.8v-6.9L4 5Z"></path></svg>
+                <span>Filtros</span>
+                <span class="admin-route-filter-count" data-route-filter-count hidden>0</span>
+              </button>
+              <div class="admin-route-filter-panel" id="route-filters" data-route-filter-panel hidden>
+                <div class="admin-route-filter-heading">
+                  <strong>Filtros</strong>
+                  <button type="button" data-route-filter-clear>Limpiar</button>
+                </div>
+                <details class="admin-route-filter-category" open>
+                  <summary>Estatus</summary>
+                  <div class="admin-route-filter-options">
+                    <label><input type="checkbox" data-route-filter-option="status" value="Activo"><span>Activas</span></label>
+                    <label><input type="checkbox" data-route-filter-option="status" value="Inactivo"><span>Inactivas</span></label>
+                  </div>
+                </details>
+                <details class="admin-route-filter-category" open>
+                  <summary>Categoria</summary>
+                  <div class="admin-route-filter-options">
+                    <label><input type="checkbox" data-route-filter-option="category" value="Originales"><span>Originales</span></label>
+                    <label><input type="checkbox" data-route-filter-option="category" value="Compartidas"><span>Compartidas</span></label>
+                  </div>
+                </details>
+                <details class="admin-route-filter-category">
+                  <summary>Servicios</summary>
+                  <div class="admin-route-filter-options">
+                    {% for servicio in routes|map(attribute='servicio')|select|unique %}
+                      <label><input type="checkbox" data-route-filter-option="service" value="{{ servicio }}"><span>{{ servicio }}</span></label>
                     {% else %}
-                      No
+                      <span class="admin-route-filter-empty">No hay servicios registrados.</span>
+                    {% endfor %}
+                  </div>
+                </details>
+                <details class="admin-route-filter-category">
+                  <summary>Tipos</summary>
+                  <div class="admin-route-filter-options">
+                    {% for tipo_ruta in tipos_rutas %}
+                      <label><input type="checkbox" data-route-filter-option="type" value="{{ tipo_ruta.descripcion }}"><span>{{ tipo_ruta.descripcion }}</span></label>
+                    {% else %}
+                      <span class="admin-route-filter-empty">No hay tipos registrados.</span>
+                    {% endfor %}
+                    {% if routes|rejectattr('tipos_descripcion')|list %}
+                      <label><input type="checkbox" data-route-filter-option="type" value="Sin tipo"><span>Sin tipo</span></label>
                     {% endif %}
-                  </td>
-                  <td>
-                    <span class="status-badge {% if item.estado == 'Activo' %}status-active{% else %}status-inactive{% endif %}">
-                      {{ item.estado }}
-                    </span>
-                  </td>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-route-table-wrap admin-controller-table-wrap table-container">
+            <table class="admin-controller-table admin-route-table admin-module-routes-table">
+              <thead>
+                <tr>
+                  <th>Nom</th>
+                  <th>Ruta</th>
+                  <th>Origen</th>
+                  <th>Destino</th>
+                  <th>Servicio</th>
+                  <th>Tipos</th>
+                  <th>Detalle</th>
                 </tr>
-              {% else %}
-                <tr class="empty-routes-row">
-                  <td colspan="8" class="empty-table">Aún no hay rutas registradas.</td>
+              </thead>
+              <tbody>
+                {% for item in routes %}
+                  <tr data-admin-filter-row
+                      data-filter-status="{{ item.estado }}"
+                      data-filter-shared="{{ 'Compartidas' if item.is_external else 'Originales' }}"
+                      data-filter-service="{{ item.servicio }}"
+                      data-filter-route-type="{{ item.tipos_descripcion or 'Sin tipo' }}">
+                    <td>{{ item.nomenclatura }}</td>
+                    <td>{{ item.ruta }}</td>
+                    <td>{{ item.origen }}</td>
+                    <td>{{ item.destino }}</td>
+                    <td>{{ item.servicio }}</td>
+                    <td>{{ item.tipos_descripcion or 'Sin tipo' }}</td>
+                    <td class="admin-history-detail-cell">
+                      <button
+                        class="admin-history-detail-button"
+                        type="button"
+                        data-route-open-detail="{{ loop.index }}"
+                        aria-label="Ver detalles: {{ item.ruta }}"
+                      >Ver detalles <span aria-hidden="true">›</span></button>
+                      <template data-route-detail-template="{{ loop.index }}">
+                        <div class="admin-history-detail-content">
+                          <div class="admin-history-drawer-summary">
+                            <div>
+                              <span class="history-action is-{{ 'edicion' if item.is_external else 'registro' }}">
+                                {{ 'Ruta vinculada' if item.is_external else 'Ruta original' }}
+                              </span>
+                              <p>{{ item.nomenclatura }} · {{ item.ruta }}</p>
+                            </div>
+                          </div>
+                          <section class="admin-history-route-details" aria-label="Módulos donde está disponible la ruta">
+                            <h3>Tipo y módulos</h3>
+                            <div class="admin-history-route-details-wrap">
+                              <table class="admin-history-route-details-table">
+                                <thead>
+                                  <tr><th>Módulo</th><th>Relación con la ruta</th><th class="admin-table-status-heading">Estatus</th></tr>
+                                </thead>
+                                <tbody>
+                                  {% for shared_module in item.shared_modules|default([], true) %}
+                                    <tr>
+                                      <td>{{ shared_module.nombre or 'Módulo ' ~ shared_module.id }}</td>
+                                      <td>{{ 'Original' if shared_module.id == item.mod1 else 'Vinculada' }}</td>
+                                      <td class="admin-controller-status">
+                                        <span class="admin-history-route-status {{ 'is-active' if shared_module.estado == 'Activo' else 'is-inactive' }}">
+                                          {{ shared_module.estado or 'Sin estatus' }}
+                                        </span>
+                                      </td>
+                                    </tr>
+                                  {% else %}
+                                    <tr>
+                                      <td>Módulo {{ module_number }}</td>
+                                      <td>{{ 'Vinculada' if item.is_external else 'Original' }}</td>
+                                      <td>
+                                        <span class="admin-history-route-status {{ 'is-active' if item.estado == 'Activo' else 'is-inactive' }}">
+                                          {{ item.estado or 'Sin estatus' }}
+                                        </span>
+                                      </td>
+                                    </tr>
+                                  {% endfor %}
+                                </tbody>
+                              </table>
+                            </div>
+                          </section>
+                        </div>
+                      </template>
+                    </td>
+                  </tr>
+                {% endfor %}
+                <tr data-route-filter-empty {% if routes %}hidden{% endif %}>
+                  <td colspan="7" class="empty-table">{% if routes %}No hay rutas que coincidan con los filtros.{% else %}Aún no hay rutas registradas.{% endif %}</td>
                 </tr>
-              {% endfor %}
-              <tr id="filtered-routes-empty" class="filtered-routes-empty" hidden>
-                <td colspan="8" class="empty-table">No hay rutas para esta pestaña.</td>
-              </tr>
-            </tbody>
-          </table>
+              </tbody>
+            </table>
+              </div>
+              {% if routes %}
+                {% include 'admin/_pagination.html' %}
+              {% endif %}
+            </div>
+          </div>
         </div>
-      </section>
+        </section>
+      </div>
     </section>
   </main>
   <script>
-    const routeRows = [...document.querySelectorAll('.route-row')];
-    const routeTabs = [...document.querySelectorAll('.calendar-tab')];
-    const filteredRoutesEmpty = document.querySelector('#filtered-routes-empty');
-    const recordCount = document.querySelector('.record-count');
+    const routeFilterToolbar = document.querySelector('[data-admin-route-filters]');
+    const routeRows = Array.from(document.querySelectorAll('.admin-route-table tbody tr[data-admin-filter-row]'));
+    const routeFilterEmpty = document.querySelector('[data-route-filter-empty]');
 
-    function matchesRouteFilter(row, filter) {
-      if (filter === 'shared') {
-        return row.dataset.routeShared === 'true';
-      }
-      return row.dataset.routeStatus === filter;
-    }
-
-    function applyRouteFilter(filter) {
-      let visibleRoutes = 0;
-
-      routeRows.forEach((row) => {
-        const isVisible = matchesRouteFilter(row, filter);
-        row.hidden = !isVisible;
-        if (isVisible) {
-          visibleRoutes += 1;
-        }
-      });
-
-      if (filteredRoutesEmpty) {
-        filteredRoutesEmpty.hidden = visibleRoutes !== 0;
-      }
-
-      if (recordCount) {
-        recordCount.textContent = `${visibleRoutes} registros`;
+    function updateRouteFilterEmptyState() {
+      if (!routeFilterEmpty) return;
+      const hasVisibleRoutes = routeRows.some((row) => !row.hidden);
+      routeFilterEmpty.hidden = hasVisibleRoutes;
+      if (!hasVisibleRoutes) {
+        routeFilterEmpty.querySelector('td').textContent = routeRows.length
+          ? 'No hay rutas que coincidan con los filtros.'
+          : 'Aún no hay rutas registradas.';
       }
     }
 
-    routeTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        routeTabs.forEach((currentTab) => {
-          const isActive = currentTab === tab;
-          currentTab.classList.toggle('active', isActive);
-          currentTab.setAttribute('aria-selected', String(isActive));
-        });
-        applyRouteFilter(tab.dataset.routeFilter);
+    routeFilterToolbar?.addEventListener('admin-filters-updated', updateRouteFilterEmptyState);
+    updateRouteFilterEmptyState();
+  </script>
+  <div class="admin-history-drawer" data-route-detail-drawer hidden>
+    <button class="admin-history-drawer-backdrop" type="button" data-route-drawer-close aria-label="Cerrar detalles"></button>
+    <aside class="admin-history-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="route-detail-drawer-title">
+      <header class="admin-history-drawer-heading">
+        <div>
+          <span>Detalle de ruta</span>
+          <h2 id="route-detail-drawer-title">Información de la ruta</h2>
+        </div>
+        <button class="admin-history-drawer-close" type="button" data-route-drawer-close aria-label="Cerrar detalles">&times;</button>
+      </header>
+      <div class="admin-history-drawer-body" data-route-detail-drawer-body></div>
+      <footer class="admin-history-drawer-footer">
+        <button class="admin-secondary-button" type="button" data-route-drawer-close>Cerrar ventana</button>
+      </footer>
+    </aside>
+  </div>
+  <script src="{{ url_for('static', filename='admin_registry_toolbar.js') }}"></script>
+  <script src="{{ url_for('static', filename='sidebar.js') }}"></script>
+  <script>
+    const routeDetailDrawer = document.querySelector('[data-route-detail-drawer]');
+    const routeDetailDrawerPanel = routeDetailDrawer?.querySelector('.admin-history-drawer-panel');
+    const routeDetailDrawerBody = routeDetailDrawer?.querySelector('[data-route-detail-drawer-body]');
+    let activeRouteDetailButton = null;
+    let routeDetailCloseTimer;
+
+    document.querySelectorAll('[data-route-open-detail]').forEach((button) => {
+      button.addEventListener('click', function () {
+        const template = document.querySelector(
+          `[data-route-detail-template="${button.dataset.routeOpenDetail}"]`
+        );
+        if (!template || !routeDetailDrawer || !routeDetailDrawerBody) return;
+        window.clearTimeout(routeDetailCloseTimer);
+        activeRouteDetailButton = button;
+        routeDetailDrawerBody.replaceChildren(template.content.cloneNode(true));
+        routeDetailDrawer.hidden = false;
+        document.body.classList.add('history-drawer-open');
+        window.requestAnimationFrame(() => routeDetailDrawer.classList.add('is-open'));
+        routeDetailDrawer.querySelector('.admin-history-drawer-close')?.focus();
       });
     });
 
-    applyRouteFilter('active');
+    function closeRouteDetailDrawer() {
+      if (!routeDetailDrawer || routeDetailDrawer.hidden) return;
+      routeDetailDrawer.classList.remove('is-open');
+      document.body.classList.remove('history-drawer-open');
+      routeDetailCloseTimer = window.setTimeout(() => {
+        routeDetailDrawer.hidden = true;
+        activeRouteDetailButton?.focus();
+        activeRouteDetailButton = null;
+      }, 320);
+    }
+
+    routeDetailDrawer?.querySelectorAll('[data-route-drawer-close]').forEach((button) => {
+      button.addEventListener('click', closeRouteDetailDrawer);
+    });
+    routeDetailDrawerPanel?.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        closeRouteDetailDrawer();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusableElements = Array.from(routeDetailDrawerPanel.querySelectorAll(
+        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      ));
+      if (!focusableElements.length) return;
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    });
   </script>
 </body>
-<script src="{{ url_for('static', filename='sidebar.js') }}"></script>
 </html>

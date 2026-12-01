@@ -13,12 +13,16 @@
 
     <title>Controladores | Sistema Central</title>
 
-   
-
     <link
         rel="stylesheet"
         href="{{ url_for('static', filename='creacion_de_controladores.css') }}"
     >
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='admin/dashboard.css') }}"
+    >
+    <link rel="stylesheet" href="{{ url_for('static', filename='table_row_actions.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='tipografia_sistema.css') }}">
 
 </head>
 
@@ -31,14 +35,14 @@
     ====================================================== -->
 
     <aside class="sidebar">
-    <div class="sidebar-brand"><img class="module-brand-logo" src="{{ url_for('static', filename='imagenes/logo_blanco_1.png') }}" alt="Logo RTP"><h2>Programación de Controladores</h2><button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Cerrar menú lateral" aria-expanded="true" title="Cerrar menú lateral"><span data-sidebar-icon aria-hidden="true">‹</span></button></div>
+    <div class="sidebar-brand"><img class="module-brand-logo" src="{{ url_for('static', filename='imagenes/logo_blanco_1.png') }}" alt="Logo RTP"><h2>Programación de Controladores</h2><button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Cerrar menú lateral" aria-expanded="true" title="Cerrar menú lateral"><span data-sidebar-icon aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.70711 9.71069C5.31658 10.1012 5.31658 10.7344 5.70711 11.1249L10.5993 16.0123C11.3805 16.7927 12.6463 16.7924 13.4271 16.0117L18.3174 11.1213C18.708 10.7308 18.708 10.0976 18.3174 9.70708C17.9269 9.31655 17.2937 9.31655 16.9032 9.70708L12.7176 13.8927C12.3271 14.2833 11.6939 14.2832 11.3034 13.8927L7.12132 9.71069C6.7308 9.32016 6.09763 9.32016 5.70711 9.71069Z"></path></svg></span></button></div>
       <nav>
         <a href="{{ url_for('schedule_dashboard', module_number=module_number) }}">Programación de tiempo</a>
         <a class="active" href="{{ url_for('module_dashboard', module_number=module_number) }}">Creación de controladores</a>
         <a href="{{ url_for('routes_dashboard', module_number=module_number) }}">Rutas</a>
         <a href="{{ url_for('more_dashboard', module_number=module_number) }}">Turnos</a>
       </nav>
-    <div class="sidebar-module"><form method="post" action="{{ url_for('logout') }}"><button type="submit"><span class="logout-icon" aria-hidden="true">↪</span><span>Cerrar sesión</span></button></form></div>
+    <div class="sidebar-module"><form method="post" action="{{ url_for('logout') }}"><button type="submit"><span class="logout-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 4.7708L3 3.2708V20.7294L12 19.2294V17.0001C12 16.1717 12.6716 15.5001 13.5 15.5001C14.3284 15.5001 15 16.1717 15 17.0001V19.653C15 20.8751 14.1165 21.9181 12.911 22.119L2.911 23.7856C2.77517 23.8083 2.6377 23.8196 2.5 23.8196C1.11929 23.8196 0 22.7004 0 21.3196V2.68057C0 2.54286 0.0113771 2.4054 0.0340152 2.26957C0.261003 0.907643 1.54907 -0.0124066 2.911 0.214581L12.911 1.88125C14.1165 2.08216 15 3.12513 15 4.34723V7.00011C15 7.82853 14.3284 8.50011 13.5 8.50011C12.6716 8.50011 12 7.82853 12 7.00011V4.7708ZM18.8787 13.5001H7C6.17157 13.5001 5.5 12.8285 5.5 12.0001C5.5 11.1717 6.17157 10.5001 7 10.5001H18.8787L18.4393 10.0608C17.8536 9.47498 17.8536 8.52523 18.4393 7.93945C19.0251 7.35366 19.9749 7.35366 20.5607 7.93945L23.5607 10.9394C24.1464 11.5252 24.1464 12.475 23.5607 13.0608L20.5607 16.0608C19.9749 16.6466 19.0251 16.6466 18.4393 16.0608C17.8536 15.475 17.8536 14.5252 18.4393 13.9394L18.8787 13.5001Z"></path></svg></span><span>Cerrar sesión</span></button></form></div>
     </aside>
 
 
@@ -46,329 +50,284 @@
          CONTENIDO PRINCIPAL
     ====================================================== -->
 
-    <section class="main-content">
+    <section class="main-content admin-main-content admin-routes-content admin-controller-page-content">
 
-        <!-- HEADER -->
+        
+        
 
-        <div class="content-header">
-
-            <div>
-
-                <p class="eyebrow">
-                    Creación
-                </p>
-
-                <h1>
-                    Controladores
-                </h1>
-
-                <p class="subtitle">
-                    {{ module_name or 'Módulo ' ~ module_number }} |
-                    {{ account.username }}
-                </p>
-
+        <div class="admin-controller-content-grid admin-controller-page-grid">
+            <header class="content-header">
+            <div class="shift-page-heading">
+                <p class="eyebrow">Gestión</p>
+                <h1>Controladores registrados</h1>
+                <div class="shift-page-context" aria-label="Módulo y usuario">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2m14 0V9a2 2 0 0 0-2-2M5 11V9a2 2 0 0 1 2-2m0 0V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2M7 7h10" />
+                    </svg>
+                    <span>{{ module_name or 'Módulo ' ~ module_number }}</span>
+                    <span class="shift-context-divider" aria-hidden="true">|</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM5 21a7 7 0 0 1 14 0" />
+                    </svg>
+                    <span>{{ account.username }}</span>
+                </div>
             </div>
-
             <div class="connection is-online">
-
-                <span class="connection-dot"></span>
-
-                Conectado
-
+                <span class="connection-indicator" aria-hidden="true">
+                    <span class="connection-ping"></span>
+                    <span class="connection-dot"></span>
+                </span>
+                <span class="connection-label">Conectado</span>
             </div>
+        </header>
+            <section class="admin-panel-card admin-registry-panel admin-controller-page-panel">
+                <div class="admin-registry-contents">
+                    <div class="admin-registry-content active" data-admin-module-panel="{{ module_number }}" data-controller-module-count="{{ controllers|length }}" id="module-{{ module_number }}" role="tabpanel">
+                        <div class="admin-module-group admin-module-group-tabbed">
+                            <div class="admin-module-header admin-controller-module-header">
+                                <span>
+                                    <img class="admin-module-logo" src="{{ url_for('static', filename='imagenes/logo verde.png') }}" alt="">
+                                    {{ module_name or 'Módulo ' ~ module_number }}
+                                </span>
+                            </div>
 
+                            <div class="admin-controller-toolbar" data-controller-toolbar role="search">
+                                <label class="controller-filter admin-controller-search" for="controller-table-filter">
+                                    <span class="controller-filter-label">Buscar</span>
+                                    <span class="controller-filter-field">
+                                        <input id="controller-table-filter" type="search" data-controller-search placeholder="Nombre o credencial" autocomplete="off">
+                                        <button id="clear-controller-filter" class="controller-filter-clear" data-controller-search-clear type="button" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" hidden>&times;</button>
+                                    </span>
+                                </label>
+                                <div class="admin-route-filter" data-controller-filter>
+                                    <button class="admin-route-filter-button" type="button" aria-expanded="false" aria-controls="controller-filters" data-controller-filter-toggle>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.1v5.1l-3.6 1.8v-6.9L4 5Z"></path></svg>
+                                        <span>Filtros</span>
+                                        <span class="admin-route-filter-count" data-controller-filter-count hidden>0</span>
+                                    </button>
+                                    <div class="admin-route-filter-panel" id="controller-filters" data-controller-filter-panel hidden>
+                                        <div class="admin-route-filter-heading">
+                                            <strong>Filtros</strong>
+                                            <button type="button" data-controller-filter-clear>Limpiar</button>
+                                        </div>
+                                        <details class="admin-route-filter-category" open>
+                                            <summary>Rol mensual</summary>
+                                            <div class="admin-route-filter-options">
+                                                <label><input type="checkbox" data-controller-filter-option="assignment" value="Asignado"><span>Asignado</span></label>
+                                                <label><input type="checkbox" data-controller-filter-option="assignment" value="No asignado"><span>No asignado</span></label>
+                                            </div>
+                                        </details>
+                                        <details class="admin-route-filter-category" open>
+                                            <summary>Género</summary>
+                                            <div class="admin-route-filter-options">
+                                                <label><input type="checkbox" data-controller-filter-option="gender" value="Femenino"><span>Femenino</span></label>
+                                                <label><input type="checkbox" data-controller-filter-option="gender" value="Masculino"><span>Masculino</span></label>
+                                                <label><input type="checkbox" data-controller-filter-option="gender" value="Otro"><span>Otro</span></label>
+                                            </div>
+                                        </details>
+                                        <details class="admin-route-filter-category" open>
+                                            <summary>Estatus</summary>
+                                            <div class="admin-route-filter-options">
+                                                <label><input type="checkbox" data-controller-filter-option="status" value="Activo"><span>Activos</span></label>
+                                                <label><input type="checkbox" data-controller-filter-option="status" value="Inactivo"><span>Inactivos</span></label>
+                                            </div>
+                                        </details>
+                                    </div>
+                                </div>
+                                {% if not is_read_only_account %}
+                                <div class="controller-selection-actions">
+                                    <button class="admin-route-cancel-selection" type="button" data-controller-cancel-selection hidden>
+                                        Cancelar selección
+                                    </button>
+                                    <button class="admin-primary-button admin-create-controller-button" type="button" data-controller-modal-open data-controller-create-or-delete>
+                                        Crear controlador
+                                    </button>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            {% if not is_read_only_account %}
+                            <form class="admin-controller-bulk-delete-form" method="post" action="{{ url_for('module_delete_selected_controllers', module_number=module_number) }}" data-controller-bulk-delete-form data-delete-confirm-form data-delete-kind="controladores seleccionados" data-delete-name="controladores seleccionados" data-delete-message="Se eliminarán los controladores seleccionados. Esta acción no se puede deshacer." data-delete-loading-label="Eliminando controladores seleccionados..." hidden>
+                                <div data-controller-bulk-delete-inputs></div>
+                            </form>
+                            {% endif %}
+
+                            <div class="admin-route-table-wrap admin-controller-table-wrap table-container">
+                                <table class="admin-controller-table{% if not is_read_only_account %} admin-controller-selectable{% endif %} admin-route-table" aria-label="Controladores del {{ module_name or 'Módulo ' ~ module_number }}">
+                                    <thead>
+                                        <tr class="admin-controller-table-head">
+                                            {% if not is_read_only_account %}
+                                            <th class="admin-controller-select-column">
+                                                <input type="checkbox" data-controller-select-all aria-label="Seleccionar todos los controladores visibles">
+                                            </th>
+                                            {% endif %}
+                                            <th class="admin-controller-name-column">Nombre del controlador</th>
+                                            <th>Credencial</th>
+                                            <th>Género</th>
+                                            <th class="admin-table-status-heading">Estatus</th>
+                                            {% if not is_read_only_account %}
+                                            <th class="admin-table-actions-heading">Acciones</th>
+                                            {% endif %}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in controllers %}
+                                        <tr class="admin-controller-item" data-id="{{ item.id }}" data-admin-filter-row data-admin-save-row="{{ item.credencial }}" data-admin-status-row-key="controller-{{ item.id }}-module-{{ module_number }}" data-admin-status-module="{{ module_number }}" data-controller-name="{{ item.nombre }}" data-controller-monthly-days="{{ item.monthly_assigned_days|default(0) }}" data-controller-monthly-assignment="{{ 'Asignado' if item.monthly_assigned_days|default(0) > 0 else 'No asignado' }}" data-controller-status="{{ 'Activo' if item.active else 'Inactivo' }}" data-controller-gender="{{ item.sexo }}">
+                                            {% if not is_read_only_account %}
+                                            <td class="admin-controller-select-column">
+                                                <label class="admin-route-select-control" title="Seleccionar controlador para eliminar">
+                                                    <input type="checkbox" data-controller-bulk-select value="{{ item.id }}" aria-label="Seleccionar {{ item.nombre }} para eliminar">
+                                                </label>
+                                            </td>
+                                            {% endif %}
+                                            <td class="admin-controller-name">
+                                                <strong>{{ item.nombre }}</strong>
+                                                {% if item.monthly_assigned_days|default(0) > 0 %}
+                                                <span class="admin-route-shared-module-badge admin-controller-monthly-assignment-badge" title="Tiene asignaciones en el rol mensual" aria-label="El controlador tiene {{ item.monthly_assigned_days }} días asignados en el mes de {{ current_month_name }}.">A</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="admin-controller-credential"><span>{{ item.credencial }}</span></td>
+                                            <td class="admin-controller-gender"><span>{{ item.sexo }}</span></td>
+                                            <td class="admin-controller-status">
+                                                {% if not is_read_only_account %}
+                                                <form method="post" action="{{ url_for('module_toggle_controller_status', module_number=module_number, controller_id=item.id) }}" data-admin-status-form>
+                                                    <input type="hidden" name="estado" value="{{ 'Activo' if item.active else 'Inactivo' }}">
+                                                    <label class="route-switch" title="Cambiar estatus del controlador" data-controller-status-action>
+                                                        <input type="checkbox" data-controller-status-toggle {% if item.active %}checked{% endif %}>
+                                                        <span class="route-status-badge">
+                                                            <span class="route-status-dot"></span>
+                                                            <span class="route-status-label route-status-active">Activo</span>
+                                                            <span class="route-status-label route-status-inactive">Inactivo</span>
+                                                        </span>
+                                                    </label>
+                                                </form>
+                                                {% else %}
+                                                <span class="route-status-readonly {{ 'is-active' if item.active else 'is-inactive' }}">
+                                                    <span class="route-status-dot"></span>
+                                                    {{ 'Activo' if item.active else 'Inactivo' }}
+                                                </span>
+                                                {% endif %}
+                                            </td>
+                                            {% if not is_read_only_account %}
+                                            <td class="admin-controller-actions">
+                                                <div class="admin-controller-actions-cell">
+                                                    <button class="table-actions-toggle" type="button" aria-label="Acciones para {{ item.nombre }}" aria-controls="controller-actions-{{ item.id }}" aria-expanded="false" aria-haspopup="menu" title="Mostrar acciones">
+                                                        <span aria-hidden="true">⋮</span>
+                                                    </button>
+                                                    <div class="controller-row-actions" id="controller-actions-{{ item.id }}" role="menu" aria-label="Acciones para {{ item.nombre }}" hidden>
+                                                        <button class="controller-action-option edit-button" type="button" role="menuitem" data-id="{{ item.id }}" data-name="{{ item.nombre }}" data-credential="{{ item.credencial }}" data-sex="{{ item.sexo }}" data-active="{{ 'true' if item.active else 'false' }}">
+                                                            <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                                                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+                                                            </svg>
+                                                            <span>Editar</span>
+                                                        </button>
+                                                        {% if item.monthly_assigned_days|default(0) > 0 %}
+                                                        <button class="controller-action-option controller-assignment-details-option" type="button" role="menuitem" data-controller-assignment-detail data-controller-id="{{ item.id }}" data-controller-name="{{ item.nombre }}" data-controller-credential="{{ item.credencial }}">
+                                                            <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                                                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                                                <path d="M16 3v4M8 3v4M3 9h18M8 13h2m4 0h2m-8 4h2m4 0h2"></path>
+                                                            </svg>
+                                                            <span>Detalles</span>
+                                                        </button>
+                                                        {% endif %}
+                                                        <div class="controller-action-divider" role="separator" aria-hidden="true"></div>
+                                                        <button class="controller-action-option delete-button" type="button" role="menuitem" data-id="{{ item.id }}">
+                                                            <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                                                <path d="M3 6h18"></path>
+                                                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                                                <line x1="10" x2="10" y1="11" y2="17"></line>
+                                                                <line x1="14" x2="14" y1="11" y2="17"></line>
+                                                            </svg>
+                                                            <span>Eliminar</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            {% endif %}
+                                        </tr>
+                                        {% else %}
+                                        <tr class="controller-empty-row">
+                                            <td colspan="{{ 6 if not is_read_only_account else 4 }}" class="empty-state">Aún no hay controladores.</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% if controllers %}
+                            {% include 'admin/_pagination.html' %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </section>
         </div>
 
-
-        <!-- =================================================
-             GRID ORIGINAL
-             IZQUIERDA = FORMULARIO
-             DERECHA = TABLA
-        ================================================== -->
-
-        <div class="content-grid">
-
-
-            <!-- =================================================
-                 NUEVO CONTROLADOR
-            ================================================== -->
-
-            <section class="card controller-card">
-
-                <div class="card-heading">
-
-                    <div>
-
-                        <span class="step-number">
-                            01
-                        </span>
-
-                        <h2 id="form-title">
-                            Nuevo Controlador
-                        </h2>
-
+        {% if not is_read_only_account %}
+        <div class="admin-controller-modal" id="controller-form-modal" role="dialog" aria-modal="true" aria-labelledby="controller-form-title" hidden>
+            <div class="admin-controller-modal-dialog">
+                <section class="admin-panel-card admin-form-panel">
+                    <div class="admin-card-heading">
+                        <div class="admin-card-title admin-controller-step-heading">
+                            <span class="admin-step-number">01</span>
+                            <div>
+                                <strong id="controller-form-title">Información del controlador</strong>
+                                <small>Datos principales del controlador.</small>
+                            </div>
+                        </div>
+                        <button class="admin-modal-close" type="button" data-controller-modal-close aria-label="Cerrar formulario">&times;</button>
                     </div>
 
-                    <span class="record-count">
-                        {{ module_name or 'Módulo ' ~ module_number }}
-                    </span>
-
-                </div>
-
-
-                <form
-                    id="controller-form"
-                    class="controller-form"
-                    method="post"
-                    action="{{ url_for('add_controller', module_number=module_number) }}"
-                >
-
-                    <!-- NOMBRE -->
-
-                    <label>
-
-                        Nombre Completo <span class="required-label-note">* Campo Obligatorio</span>
-
-                        <input
-                            id="name"
-                            name="nombre"
-                            autocomplete="name"
-                            pattern="[^\W\d_]+(?:\s+[^\W\d_]+)*"
-                            required
-                        >
-
-                    </label>
-
-
-                    <!-- CREDENCIAL -->
-
-                    <label>
-
-                        Credencial <span class="required-label-note">* Campo Obligatorio</span>
-
-                        <input
-                            id="credential"
-                            name="credencial"
-                            inputmode="numeric"
-                            pattern="[0-9]+"
-                            maxlength="20"
-                            required
-                        >
-
-                    </label>
-
-
-                    <!-- SEXO -->
-
-                    <label>
-
-                        Sexo <span class="required-label-note">* Campo Obligatorio</span>
-
-                        <select
-                            id="sex"
-                            name="sexo"
-                            required
-                        >
-
-                            <option value="">
-                                Selecciona
-                            </option>
-
-                            <option>
-                                Masculino
-                            </option>
-
-                            <option>
-                                Femenino
-                            </option>
-
-                            <option>
-                                Otro
-                            </option>
-
-                        </select>
-
-                    </label>
-
-
-                    <!-- MODULO -->
-
-                    <label>
-
-                        Módulo
-
-                        <input
-                            value="{{ module_number }}"
-                            disabled
-                        >
-
-                    </label>
-
-
-                    <!-- BOTONES -->
-
-                    <div class="form-actions">
-
-                        <button
-                            id="save-button"
-                            class="primary-button"
-                            type="submit"
-                        >
-                            Guardar Registro
-                        </button>
-
-                        <button
-                            id="cancel-button"
-                            class="secondary-button hidden"
-                            type="button"
-                        >
-                            Cancelar
-                        </button>
-
+                    <div class="admin-form-shell">
+                        <form id="controller-form" class="controller-form admin-controller-form" method="post" action="{{ url_for('add_controller', module_number=module_number) }}" data-admin-save-form data-admin-edit-guard="false" data-admin-save-field="credencial" data-admin-save-scope-field="mod1" data-admin-save-selector=".admin-controller-item[data-admin-save-row]" data-admin-save-label="Guardando controlador...">
+                            <input type="hidden" id="controller-id" name="controller_id" value="">
+                            <div class="admin-form-grid admin-controller-fields-grid">
+                                <label class="admin-route-field admin-controller-field controller-field-full-row">
+                                    Nombre completo <span aria-hidden="true">*</span>
+                                    <input id="name" name="nombre" autocomplete="name" pattern="[\p{L}]+(?:\s+[\p{L}]+)*" title="Escribe solo letras, acentos y espacios" required placeholder="Nombre del controlador">
+                                </label>
+                                <label class="admin-route-field admin-controller-field controller-field-full-row">
+                                    Credencial <span aria-hidden="true">*</span>
+                                    <input id="credential" name="credencial" inputmode="numeric" pattern="[0-9]{1,6}" maxlength="6" title="Escribe solo números, máximo 6 dígitos" required placeholder="Credencial del controlador">
+                                </label>
+                                <label class="admin-route-field admin-controller-field controller-field-full-row">
+                                    Género <span aria-hidden="true">*</span>
+                                    <select id="sex" name="sexo" required>
+                                        <option value="">Selecciona</option>
+                                        <option>Masculino</option>
+                                        <option>Femenino</option>
+                                        <option>Otro</option>
+                                    </select>
+                                </label>
+                                <label class="admin-route-field admin-controller-field admin-controller-module-field">
+                                    <div id="controller-module-display" class="admin-controller-module-display" aria-describedby="controller-module-help" role="status">
+                                        <span class="admin-controller-module-copy">
+                                            <strong data-controller-module-name>{{ module_name or 'Módulo ' ~ module_number }}</strong>
+                                            <small id="controller-module-help">Estatus de controlador en módulo</small>
+                                        </span>
+                                        <input id="controller-status-value" type="hidden" name="estado" value="Activo">
+                                        <span class="route-switch route-status-switch" title="Cambiar estatus del controlador">
+                                            <input id="controller-status-toggle" type="checkbox" checked>
+                                            <span class="route-status-badge">
+                                                <span class="route-status-dot"></span>
+                                                <span class="route-status-label route-status-active">Activa</span>
+                                                <span class="route-status-label route-status-inactive">Inactiva</span>
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <input id="controller-module-value" type="hidden" name="mod1" value="{{ module_number }}" required>
+                                </label>
+                            </div>
+                            <div class="admin-form-actions">
+                                <button id="cancel-button" class="admin-secondary-button" type="button" data-controller-modal-close>Cancelar</button>
+                                <button id="save-button" class="admin-primary-button" type="submit" data-controller-submit-label data-admin-edit-save>Guardar registro</button>
+                            </div>
+                        </form>
                     </div>
-
-                </form>
-
-            </section>
-
-
-
-            <!-- =================================================
-                 CONTROLADORES REGISTRADOS
-            ================================================== -->
-
-            <section class="card table-card">
-
-                <div class="card-heading">
-
-                    <div>
-
-                        <span class="step-number">
-                            02
-                        </span>
-
-                        <h2>
-                            Controladores registrados
-                        </h2>
-
-                    </div>
-
-                    <div class="controller-table-actions">
-                        <label class="controller-filter" for="controller-table-filter">
-                            <span class="controller-filter-label">Buscar</span>
-                            <span class="controller-filter-field">
-                                <input id="controller-table-filter" type="search" placeholder="Nombre o credencial" autocomplete="off">
-                                <button id="clear-controller-filter" class="controller-filter-clear" type="button" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" hidden>×</button>
-                            </span>
-                        </label>
-                        <span id="controller-record-count" class="record-count">
-                            {{ controllers|length }} registros
-                        </span>
-                    </div>
-
-                </div>
-
-
-                <!-- CONTENEDOR DE TABLA -->
-
-                <div class="table-container">
-
-                    <table>
-
-                        <thead>
-
-                            <tr>
-
-                                <th>
-                                    Nombre Completo
-                                </th>
-
-                                <th>
-                                    Credencial
-                                </th>
-
-                                <th>
-                                    Sexo
-                                </th>
-
-                                <th>
-                                    Acciones
-                                </th>
-
-                            </tr>
-
-                        </thead>
-
-
-                        <tbody>
-
-                        {% for item in controllers %}
-
-                            <tr data-id="{{ item.id }}">
-
-                                <td>
-                                    {{ item.nombre }}
-                                </td>
-
-                                <td>
-                                    {{ item.credencial }}
-                                </td>
-
-                                <td>
-                                    {{ item.sexo }}
-                                </td>
-
-                                <td class="actions-cell">
-
-                                    <button
-                                        class="edit-button"
-                                        type="button"
-                                        data-id="{{ item.id }}"
-                                        data-name="{{ item.nombre }}"
-                                        data-credential="{{ item.credencial }}"
-                                        data-sex="{{ item.sexo }}"
-                                    >
-                                        Editar
-                                    </button>
-
-
-                                    <button
-                                        class="delete-button"
-                                        type="button"
-                                        data-id="{{ item.id }}"
-                                    >
-                                        Eliminar
-                                    </button>
-
-                                </td>
-
-                            </tr>
-
-                        {% else %}
-
-                            <tr>
-
-                                <td
-                                    colspan="4"
-                                    class="empty-table"
-                                >
-                                    Aún no hay controladores.
-                                </td>
-
-                            </tr>
-
-                        {% endfor %}
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </section>
-
+                </section>
+            </div>
         </div>
-
+        {% endif %}
     </section>
 
 </main>
@@ -381,18 +340,39 @@
 <div
     id="loadingOverlay"
     class="loading-overlay"
+    data-admin-save-loader
 >
 
     <div class="loader"></div>
 
     <p id="loadingText">
-        Procesando...
+        <span data-admin-save-loader-label>Procesando...</span>
     </p>
 
 </div>
 
-<div id="controller-feedback" class="controller-feedback" role="status" aria-live="polite"></div>
+<div id="controller-feedback" class="controller-feedback{% if request.args.get('controller_action') in ['created', 'updated', 'status_active', 'status_inactive'] %} admin-alert-success{% endif %}" role="status" aria-live="polite"></div>
 
+{% if not is_read_only_account %}
+{% include 'admin/_delete_confirmation_modal.html' %}
+{% endif %}
+
+<div class="admin-history-drawer" data-controller-assignment-drawer hidden>
+    <button class="admin-history-drawer-backdrop" type="button" data-controller-assignment-close aria-label="Cerrar detalles de asignación"></button>
+    <aside class="admin-history-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="controller-assignment-drawer-title">
+        <header class="admin-history-drawer-heading">
+            <div>
+                <span>Rol mensual</span>
+                <h2 id="controller-assignment-drawer-title">Calendario de asignaciones</h2>
+            </div>
+            <button class="admin-history-drawer-close" type="button" data-controller-assignment-close aria-label="Cerrar detalles">&times;</button>
+        </header>
+        <div class="admin-history-drawer-body" data-controller-assignment-drawer-body aria-live="polite"></div>
+        <footer class="admin-history-drawer-footer">
+            <button class="admin-secondary-button" type="button" data-controller-assignment-close>Cerrar ventana</button>
+        </footer>
+    </aside>
+</div>
 
 
 <!-- =====================================================
@@ -414,8 +394,8 @@
 
 
     function showLoader(text = 'Procesando...') {
-
-        loadingText.textContent = text;
+        const label = loadingText.querySelector('[data-admin-save-loader-label]') || loadingText;
+        label.textContent = text;
 
         loadingOverlay.classList.add('show');
 
@@ -434,10 +414,11 @@
        VARIABLES ORIGINALES
     ====================================================== */
 
-    let id = null;
-
     const f =
         document.querySelector('#controller-form');
+
+    const controllerIdInput =
+        document.querySelector('#controller-id');
 
     const n =
         document.querySelector('#name');
@@ -448,6 +429,15 @@
     const s =
         document.querySelector('#sex');
 
+    const controllerStatusToggle =
+        document.querySelector('#controller-status-toggle');
+
+    const controllerStatusValue =
+        document.querySelector('#controller-status-value');
+
+    const controllerModuleCard =
+        document.querySelector('#controller-module-display');
+
     n?.addEventListener('input', () => {
         n.value = n.value.replace(/[^\p{L}\s]/gu, '');
     });
@@ -456,11 +446,56 @@
         c.value = c.value.replace(/\D/g, '');
     });
 
-    const x =
-        document.querySelector('#cancel-button');
-
     const feedback =
         document.querySelector('#controller-feedback');
+
+    const controllerModal =
+        document.querySelector('#controller-form-modal');
+
+    const controllerModalOpenButtons =
+        document.querySelectorAll('[data-controller-modal-open]');
+
+    const controllerModalCloseButtons =
+        document.querySelectorAll('[data-controller-modal-close]');
+
+    const controllerFormTitle =
+        document.querySelector('#controller-form-title');
+
+    const controllerSubmitButton =
+        document.querySelector('#save-button');
+
+    const controllerPageCount =
+        document.querySelector('[data-controller-page-count]');
+
+    const controllerToolbar =
+        document.querySelector('[data-controller-toolbar]');
+
+    const controllerTable =
+        document.querySelector('.admin-controller-table');
+
+    const controllerTableBody =
+        controllerTable?.querySelector('tbody');
+
+    const controllerTableColumnCount =
+        controllerTable?.querySelectorAll('thead th').length || 4;
+
+    const controllerBulkCheckboxes =
+        Array.from(controllerTable?.querySelectorAll('[data-controller-bulk-select]') || []);
+
+    const controllerSelectAll =
+        controllerTable?.querySelector('[data-controller-select-all]');
+
+    const controllerCancelSelectionButton =
+        document.querySelector('[data-controller-cancel-selection]');
+
+    const controllerBulkDeleteForm =
+        document.querySelector('[data-controller-bulk-delete-form]');
+
+    const controllerBulkDeleteInputs =
+        controllerBulkDeleteForm?.querySelector('[data-controller-bulk-delete-inputs]');
+
+    const controllerCreateOrDeleteButton =
+        document.querySelector('[data-controller-create-or-delete]');
 
     const controllerTableFilter =
         document.querySelector('#controller-table-filter');
@@ -468,8 +503,181 @@
     const clearControllerFilter =
         document.querySelector('#clear-controller-filter');
 
-    const controllerRecordCount =
-        document.querySelector('#controller-record-count');
+    const controllerFilter =
+        document.querySelector('[data-controller-filter]');
+
+    const controllerFilterToggle =
+        controllerFilter?.querySelector('[data-controller-filter-toggle]');
+
+    const controllerFilterPanel =
+        controllerFilter?.querySelector('[data-controller-filter-panel]');
+
+    const controllerFilterCount =
+        controllerFilter?.querySelector('[data-controller-filter-count]');
+
+    const controllerFilterOptions =
+        Array.from(controllerFilterPanel?.querySelectorAll('[data-controller-filter-option]') || []);
+
+    const controllerFilterClear =
+        controllerFilterPanel?.querySelector('[data-controller-filter-clear]');
+
+    const controllerPagination =
+        document.querySelector('[data-admin-pagination]');
+
+    const controllerPageSummary =
+        controllerPagination?.querySelector('[data-admin-pagination-summary]');
+
+    const controllerPageStatus =
+        controllerPagination?.querySelector('[data-admin-page-status]');
+
+    const previousPageButton =
+        controllerPagination?.querySelector('[data-admin-page-prev]');
+
+    const nextPageButton =
+        controllerPagination?.querySelector('[data-admin-page-next]');
+
+    const controllerPageSize = 10;
+
+    let currentControllerPage = 1;
+    const controllerActionMenuPlacements = new WeakMap();
+
+    function getControllerRows() {
+        return Array.from(document.querySelectorAll('.admin-controller-table tbody tr[data-id]'));
+    }
+
+    function updateControllerBulkSelection() {
+        const selected = controllerBulkCheckboxes.filter((checkbox) => checkbox.checked);
+        const selectionMode = selected.length > 0;
+        controllerTable?.classList.toggle('is-controller-selection-mode', selectionMode);
+        controllerToolbar?.classList.toggle('is-controller-selection-mode', selectionMode);
+        if (selectionMode) closeControllerActionMenus();
+
+        controllerBulkCheckboxes.forEach((checkbox) => {
+            const row = checkbox.closest('.admin-controller-item');
+            row?.classList.toggle('is-bulk-selected', checkbox.checked);
+            row?.querySelectorAll(
+                '.admin-controller-status [data-controller-status-toggle], .table-actions-toggle, .controller-action-option'
+            ).forEach((control) => {
+                control.disabled = selectionMode;
+            });
+        });
+
+        if (controllerSelectAll) {
+            const visible = controllerBulkCheckboxes.filter(
+                (checkbox) => !checkbox.closest('.admin-controller-item')?.hidden
+            );
+            const visibleSelected = visible.filter((checkbox) => checkbox.checked);
+            controllerSelectAll.checked = visible.length > 0 && visibleSelected.length === visible.length;
+            controllerSelectAll.indeterminate = visibleSelected.length > 0
+                && visibleSelected.length < visible.length;
+            controllerSelectAll.disabled = visible.length === 0;
+        }
+
+        if (controllerCancelSelectionButton) controllerCancelSelectionButton.hidden = !selectionMode;
+        if (controllerCreateOrDeleteButton) {
+            controllerCreateOrDeleteButton.textContent = selectionMode ? 'Eliminar registros' : 'Crear controlador';
+            controllerCreateOrDeleteButton.classList.toggle('is-bulk-delete', selectionMode);
+            controllerCreateOrDeleteButton.setAttribute(
+                'aria-label',
+                selectionMode ? 'Eliminar registros seleccionados' : 'Crear controlador'
+            );
+        }
+    }
+
+    function submitSelectedControllerDelete() {
+        if (!controllerBulkDeleteForm || !controllerBulkDeleteInputs) return;
+        const selected = controllerBulkCheckboxes.filter((checkbox) => checkbox.checked);
+        if (!selected.length) return;
+
+        controllerBulkDeleteInputs.replaceChildren();
+        selected.forEach((checkbox) => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'controller_ids';
+            input.value = checkbox.value;
+            controllerBulkDeleteInputs.appendChild(input);
+        });
+        controllerBulkDeleteForm.dataset.deleteMessage =
+            `Se eliminarán ${selected.length} controlador(es) seleccionado(s). Esta acción no se puede deshacer.`;
+        controllerBulkDeleteForm.requestSubmit();
+    }
+
+    function closeControllerActionMenus() {
+        document.querySelectorAll('.controller-row-actions').forEach((menu) => {
+            const placement = controllerActionMenuPlacements.get(menu);
+            const toggle = placement?.toggle
+                || menu.parentElement?.querySelector('.table-actions-toggle');
+            menu.hidden = true;
+            menu.classList.remove('is-floating');
+            menu.style.removeProperty('top');
+            menu.style.removeProperty('left');
+            toggle?.setAttribute('aria-expanded', 'false');
+
+            if (placement) {
+                if (placement.nextSibling?.parentNode === placement.parent) {
+                    placement.parent.insertBefore(menu, placement.nextSibling);
+                } else {
+                    placement.parent.appendChild(menu);
+                }
+                controllerActionMenuPlacements.delete(menu);
+            }
+        });
+    }
+
+    document.querySelectorAll('.table-actions-toggle').forEach((button) => {
+        button.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const menuId = button.getAttribute('aria-controls');
+            const menu = menuId ? document.getElementById(menuId) : null;
+            if (!menu) {
+                console.error('No se encontró el menú de acciones del controlador.');
+                return;
+            }
+
+            const shouldOpen = menu.hidden;
+            closeControllerActionMenus();
+            if (!shouldOpen) return;
+
+            const parent = menu.parentElement;
+            if (!parent) {
+                console.error('El menú de acciones del controlador no tiene un contenedor.');
+                return;
+            }
+            controllerActionMenuPlacements.set(menu, {
+                parent,
+                nextSibling: menu.nextSibling,
+                toggle: button
+            });
+
+            menu.classList.add('is-floating');
+            menu.style.top = '0px';
+            menu.style.left = '0px';
+            document.body.appendChild(menu);
+            menu.hidden = false;
+            const buttonBounds = button.getBoundingClientRect();
+            const menuBounds = menu.getBoundingClientRect();
+            const padding = 8;
+            const gap = 4;
+            const spaceBelow = window.innerHeight - buttonBounds.bottom - padding;
+            const spaceAbove = buttonBounds.top - padding;
+            const openAbove = spaceBelow < menuBounds.height + gap && spaceAbove > spaceBelow;
+            const top = openAbove
+                ? Math.max(padding, buttonBounds.top - menuBounds.height - gap)
+                : Math.min(buttonBounds.bottom + gap, window.innerHeight - menuBounds.height - padding);
+            const maxLeft = Math.max(padding, window.innerWidth - menuBounds.width - padding);
+            const left = Math.min(Math.max(padding, buttonBounds.left), maxLeft);
+
+            menu.style.top = `${top}px`;
+            menu.style.left = `${left}px`;
+            button.setAttribute('aria-expanded', 'true');
+            if (event.detail === 0) {
+                menu.querySelector('.controller-action-option')?.focus();
+            }
+        });
+    });
+
+    window.addEventListener('resize', closeControllerActionMenus);
+    window.addEventListener('scroll', closeControllerActionMenus, true);
 
     function normalizeControllerSearch(value) {
         return String(value ?? '')
@@ -479,31 +687,87 @@
             .trim();
     }
 
-    function filterControllerTable() {
-        const query = normalizeControllerSearch(controllerTableFilter?.value);
-        const rows = [...document.querySelectorAll('.table-container tbody tr[data-id]')];
-        let visibleCount = 0;
+    function updateControllerPagination(rows, matchingRows, resetPage) {
+        if (resetPage) currentControllerPage = 1;
+        const pageCount = Math.max(1, Math.ceil(matchingRows.length / controllerPageSize));
+        currentControllerPage = Math.min(currentControllerPage, pageCount);
+        const startIndex = (currentControllerPage - 1) * controllerPageSize;
+        const visibleRows = new Set(matchingRows.slice(startIndex, startIndex + controllerPageSize));
 
         rows.forEach((row) => {
-            const editButton = row.querySelector('.edit-button');
-            const name = editButton?.dataset.name || row.querySelector('td:nth-child(1)')?.textContent || '';
-            const credential = editButton?.dataset.credential || row.querySelector('td:nth-child(2)')?.textContent || '';
-            const matches = !query || normalizeControllerSearch(`${name} ${credential}`).includes(query);
-            row.hidden = !matches;
-            if (matches) visibleCount += 1;
+            row.hidden = controllerPagination ? !visibleRows.has(row) : row.dataset.controllerFilterMatch === 'false';
         });
 
-        document.querySelector('.table-container tbody .controller-filter-empty')?.remove();
-        if (query && rows.length && visibleCount === 0) {
-            document.querySelector('.table-container tbody').insertAdjacentHTML('beforeend', '<tr class="controller-filter-empty"><td colspan="4">No hay registros que coincidan con la búsqueda.</td></tr>');
+        if (controllerPageSummary) {
+            const firstVisible = matchingRows.length ? startIndex + 1 : 0;
+            const lastVisible = Math.min(startIndex + controllerPageSize, matchingRows.length);
+            controllerPageSummary.textContent = `Mostrando ${firstVisible}-${lastVisible} de ${matchingRows.length}`;
         }
+        if (controllerPageStatus) {
+            controllerPageStatus.textContent = `Página ${currentControllerPage} de ${pageCount}`;
+        }
+        if (previousPageButton) previousPageButton.disabled = currentControllerPage <= 1;
+        if (nextPageButton) nextPageButton.disabled = currentControllerPage >= pageCount;
+    }
+
+    function filterControllerTable(resetPage = true) {
+        const query = normalizeControllerSearch(controllerTableFilter?.value);
+        const tableBody = document.querySelector('.admin-controller-table tbody');
+        const rows = getControllerRows();
+        const selected = { assignment: [], gender: [], status: [] };
+
+        controllerFilterOptions.forEach((option) => {
+            if (option.checked) selected[option.dataset.controllerFilterOption].push(option.value);
+        });
+
+        const matchingRows = rows.filter((row) => {
+            const matchesQuery = !query || normalizeControllerSearch(row.textContent).includes(query);
+            const matchesAssignment = !selected.assignment.length
+                || selected.assignment.includes(row.dataset.controllerMonthlyAssignment);
+            const matchesGender = !selected.gender.length
+                || selected.gender.some((value) => normalizeControllerSearch(value) === normalizeControllerSearch(row.dataset.controllerGender));
+            const matchesStatus = !selected.status.length
+                || selected.status.includes(row.dataset.controllerStatus);
+            const matches = matchesQuery && matchesAssignment && matchesGender && matchesStatus;
+            row.dataset.controllerFilterMatch = String(matches);
+            return matches;
+        });
+
+        tableBody?.querySelector('.controller-filter-empty')?.remove();
+        if (rows.length) tableBody?.querySelector('.controller-empty-row')?.remove();
+        if (!rows.length && tableBody && !tableBody.querySelector('.controller-empty-row')) {
+            const row = document.createElement('tr');
+            row.className = 'controller-empty-row';
+            const cell = document.createElement('td');
+            cell.colSpan = controllerTableColumnCount;
+            cell.className = 'empty-state';
+            cell.textContent = 'Aún no hay controladores.';
+            row.appendChild(cell);
+            tableBody.appendChild(row);
+        }
+        if (tableBody && rows.length && !matchingRows.length) {
+            const row = document.createElement('tr');
+            row.className = 'controller-filter-empty';
+            const cell = document.createElement('td');
+            cell.colSpan = controllerTableColumnCount;
+            cell.textContent = 'No hay registros que coincidan con la búsqueda.';
+            row.appendChild(cell);
+            tableBody.appendChild(row);
+        }
+        if (controllerPagination) controllerPagination.hidden = rows.length === 0;
 
         if (clearControllerFilter) clearControllerFilter.hidden = !query;
-        if (controllerRecordCount) {
-            controllerRecordCount.textContent = query
-                ? `${visibleCount} de ${rows.length} registros`
-                : `${rows.length} ${rows.length === 1 ? 'registro' : 'registros'}`;
+        updateControllerPagination(rows, matchingRows, resetPage);
+        updateControllerBulkSelection();
+
+        const selectedCount = selected.assignment.length + selected.gender.length + selected.status.length;
+        if (controllerFilterCount) {
+            controllerFilterCount.textContent = String(selectedCount);
+            controllerFilterCount.hidden = selectedCount === 0;
         }
+        controllerFilterToggle?.classList.toggle('is-active', selectedCount > 0);
+
+        if (controllerPageCount) controllerPageCount.textContent = String(rows.length);
     }
 
     function showControllerFeedback(action, controllerId) {
@@ -512,9 +776,18 @@
             duplicate: 'Controlador ya registrado',
             updated: 'Controlador actualizado',
             deleted: 'Controlador eliminado',
+            bulk_deleted: 'Controladores eliminados',
+            bulk_delete_error: 'No se pudieron eliminar los controladores seleccionados.',
+            status_active: 'Estatus cambiado a activo',
+            status_inactive: 'Estatus cambiado a inactivo',
+            status_error: 'No se pudo cambiar el estatus del controlador.',
+            invalid_status: 'El estatus seleccionado no es válido.',
+            not_found: 'No se encontró el controlador para actualizar.',
             invalid: 'Revisa el nombre, credencial y sexo del controlador',
             error: 'No se pudo guardar el controlador. Revisa la conexión con la base de datos.',
         };
+        const successfulActions = new Set(['created', 'updated', 'deleted', 'bulk_deleted', 'status_active', 'status_inactive']);
+        const errorActions = new Set(['duplicate', 'invalid', 'error', 'bulk_delete_error', 'status_error', 'invalid_status', 'not_found']);
         const row = controllerId
             ? document.querySelector(`tr[data-id="${CSS.escape(String(controllerId))}"]`)
             : null;
@@ -536,9 +809,11 @@
                 '23514': 'Un dato no cumple las reglas de la base de datos.',
                 '22001': 'Uno de los datos excede la longitud permitida.',
             };
-            feedback.textContent = action === 'error'
-                ? `${errorMessages[errorCode] || 'No se pudo guardar el controlador.'} Diagnóstico: ${errorCode || 'sin código'}.`
+            feedback.textContent = action === 'error' || action === 'status_error' || action === 'bulk_delete_error'
+                ? `${errorMessages[errorCode] || (action === 'status_error' ? 'No se pudo cambiar el estatus del controlador.' : action === 'bulk_delete_error' ? 'No se pudieron eliminar los controladores seleccionados.' : 'No se pudo guardar el controlador.')} Diagnóstico: ${errorCode || 'sin código'}.`
                 : labels[action] || 'Operación completada';
+            feedback.classList.toggle('is-error', errorActions.has(action));
+            feedback.classList.toggle('is-success', successfulActions.has(action));
             feedback.classList.add('is-visible');
             window.setTimeout(() => feedback.classList.remove('is-visible'), 3200);
         }
@@ -550,61 +825,128 @@
 
 
 
-    /* =====================================================
-       EDITAR
-    ====================================================== */
+    function resetControllerFormForCreate() {
+        f?.reset();
+        if (controllerIdInput) controllerIdInput.value = '';
+        if (controllerStatusToggle) controllerStatusToggle.checked = true;
+        if (controllerStatusValue) controllerStatusValue.value = 'Activo';
+        controllerModuleCard?.classList.remove('is-inactive');
+        if (controllerFormTitle) controllerFormTitle.textContent = 'Información del controlador';
+        if (controllerSubmitButton) controllerSubmitButton.textContent = 'Guardar registro';
+        if (f) f.dataset.adminSaveLabel = 'Guardando controlador...';
+        document.dispatchEvent(new CustomEvent('admin-edit-form-reset', { detail: { form: f } }));
+    }
+
+    function closeControllerModal() {
+        if (!controllerModal) return;
+        controllerModal.hidden = true;
+        resetControllerFormForCreate();
+    }
+
+    controllerModalOpenButtons.forEach((button) => {
+        button.addEventListener('click', (event) => {
+            if (controllerBulkCheckboxes.some((checkbox) => checkbox.checked)) {
+                event.preventDefault();
+                submitSelectedControllerDelete();
+                return;
+            }
+            resetControllerFormForCreate();
+            if (controllerModal) controllerModal.hidden = false;
+            n?.focus();
+        });
+    });
+
+    controllerModalCloseButtons.forEach((button) => {
+        button.addEventListener('click', closeControllerModal);
+    });
+
+    controllerModal?.addEventListener('click', (event) => {
+        if (event.target === controllerModal) closeControllerModal();
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            const openActionToggle = document.querySelector('.table-actions-toggle[aria-expanded="true"]');
+            if (openActionToggle) {
+                closeControllerActionMenus();
+                openActionToggle.focus();
+            }
+            if (controllerModal && !controllerModal.hidden) {
+                closeControllerModal();
+            }
+        }
+    });
 
     document
         .querySelectorAll('.edit-button')
-        .forEach((b) => {
+        .forEach((button) => {
+            button.addEventListener('click', () => {
+                closeControllerActionMenus();
+                n.value = button.dataset.name;
+                c.value = button.dataset.credential;
+                s.value = button.dataset.sex;
 
-            b.onclick = () => {
-
-                id = b.dataset.id;
-
-                n.value =
-                    b.dataset.name;
-
-                c.value =
-                    b.dataset.credential;
-
-                s.value =
-                    b.dataset.sex;
-
-
-                document
-                    .querySelector('#form-title')
-                    .textContent =
-                    'Actualizar Controlador';
-
-
-                document
-                    .querySelector('#save-button')
-                    .textContent =
-                    'Actualizar Datos';
-
-
-                x.classList.remove('hidden');
-
-
+                if (controllerFormTitle) controllerFormTitle.textContent = 'Edición del controlador';
+                if (controllerIdInput) controllerIdInput.value = button.dataset.id;
+                const active = button.dataset.active === 'true';
+                if (controllerStatusToggle) controllerStatusToggle.checked = active;
+                if (controllerStatusValue) controllerStatusValue.value = active ? 'Activo' : 'Inactivo';
+                controllerModuleCard?.classList.toggle('is-inactive', !active);
+                if (controllerSubmitButton) controllerSubmitButton.textContent = 'Actualizar controlador';
+                if (f) f.dataset.adminSaveLabel = 'Actualizando controlador...';
+                if (controllerModal) controllerModal.hidden = false;
+                document.dispatchEvent(new CustomEvent('admin-edit-form-ready', { detail: { form: f } }));
                 n.focus();
-
-            };
-
+            });
         });
 
+    controllerStatusToggle?.addEventListener('change', () => {
+        const active = controllerStatusToggle.checked;
+        if (controllerStatusValue) controllerStatusValue.value = active ? 'Activo' : 'Inactivo';
+        controllerModuleCard?.classList.toggle('is-inactive', !active);
+    });
 
+    document.querySelectorAll('.admin-controller-status form[data-admin-status-form]').forEach((form) => {
+        const toggle = form.querySelector('[data-controller-status-toggle]');
+        const statusInput = form.querySelector('input[name="estado"]');
+        toggle?.addEventListener('change', () => {
+            if (!statusInput) {
+                console.error('No se encontró el campo de estatus del controlador.');
+                return;
+            }
+            statusInput.value = toggle.checked ? 'Activo' : 'Inactivo';
+            form.requestSubmit();
+        });
+        form.addEventListener('submit', () => showLoader('Cambiando estatus'));
+    });
 
-    /* =====================================================
-       CANCELAR
-    ====================================================== */
+    controllerFilterToggle?.addEventListener('click', () => {
+        const expanded = controllerFilterToggle.getAttribute('aria-expanded') === 'true';
+        controllerFilterToggle.setAttribute('aria-expanded', String(!expanded));
+        if (controllerFilterPanel) controllerFilterPanel.hidden = expanded;
+    });
 
-    x?.addEventListener(
-        'click',
-        () => location.reload()
-    );
+    controllerFilterClear?.addEventListener('click', () => {
+        controllerFilterOptions.forEach((option) => { option.checked = false; });
+        filterControllerTable();
+    });
 
+    controllerFilterOptions.forEach((option) => {
+        option.addEventListener('change', () => filterControllerTable());
+    });
 
+    document.addEventListener('click', (event) => {
+        if (controllerFilter && !controllerFilter.contains(event.target)) {
+            if (controllerFilterPanel) controllerFilterPanel.hidden = true;
+            controllerFilterToggle?.setAttribute('aria-expanded', 'false');
+        }
+        if (
+            !event.target.closest?.('.admin-controller-actions-cell')
+            && !event.target.closest?.('.controller-row-actions')
+        ) {
+            closeControllerActionMenus();
+        }
+    });
 
     /* =====================================================
        ELIMINAR
@@ -615,6 +957,7 @@
         .forEach((b) => {
 
             b.onclick = async () => {
+                closeControllerActionMenus();
 
                 if (
                     confirm(
@@ -684,91 +1027,16 @@
 
     f?.addEventListener(
         'submit',
-        async (e) => {
-
-            if (!id) return;
-
-            e.preventDefault();
-
-
-            showLoader(
-                'Actualizando controlador...'
-            );
-
-
-            try {
-
-                const r =
-                    await fetch(
-                        '/api/controladores/' + id,
-                        {
-                            method: 'PUT',
-
-                            headers: {
-                                'Content-Type':
-                                    'application/json'
-                            },
-
-                            body: JSON.stringify({
-
-                                nombre:
-                                    n.value,
-
-                                credencial:
-                                    c.value,
-
-                                sexo:
-                                    s.value
-
-                            }),
-
-                        }
-                    );
-
-
-                if (r.ok) {
-                    const updated = await r.json();
-                    id = null;
-                    f.reset();
-                    document.querySelector('#form-title').textContent = 'Nuevo Controlador';
-                    document.querySelector('#save-button').textContent = 'Guardar Registro';
-                    x.classList.add('hidden');
-                    const row = document.querySelector(`tr[data-id="${CSS.escape(String(updated.id))}"]`);
-                    if (row) {
-                        row.querySelector('td:nth-child(1)').textContent = updated.nombre;
-                        row.querySelector('td:nth-child(2)').textContent = updated.credencial;
-                        row.querySelector('td:nth-child(3)').textContent = updated.sexo;
-                        const editButton = row.querySelector('.edit-button');
-                        if (editButton) {
-                            editButton.dataset.name = updated.nombre;
-                            editButton.dataset.credential = updated.credencial;
-                            editButton.dataset.sex = updated.sexo;
-                        }
-                    }
-                    filterControllerTable();
-                    hideLoader();
-                    showControllerFeedback('updated', updated.id);
-
-                } else {
-
-                    hideLoader();
-
-                    alert(
-                        'No se pudo actualizar el controlador.'
-                    );
-
-                }
-
-            } catch (error) {
-
-                hideLoader();
-
-                alert(
-                    'Ocurrió un error al actualizar el controlador.'
-                );
-
+        (event) => {
+            if (controllerIdInput?.value && controllerSubmitButton?.hidden) {
+                event.preventDefault();
+                return;
             }
-
+            const isEditing = Boolean(controllerIdInput?.value);
+            if (f) {
+                f.dataset.adminSaveLabel = isEditing ? 'Actualizando controlador...' : 'Guardando controlador...';
+            }
+            showLoader(isEditing ? 'Actualizando controlador...' : 'Guardando controlador...');
         }
     );
 
@@ -778,10 +1046,247 @@
         filterControllerTable();
         controllerTableFilter.focus();
     });
+    previousPageButton?.addEventListener('click', () => {
+        if (currentControllerPage <= 1) return;
+        currentControllerPage -= 1;
+        filterControllerTable(false);
+    });
+    nextPageButton?.addEventListener('click', () => {
+        currentControllerPage += 1;
+        filterControllerTable(false);
+    });
+    controllerBulkCheckboxes.forEach((checkbox) => {
+        checkbox.addEventListener('change', updateControllerBulkSelection);
+    });
+    controllerSelectAll?.addEventListener('change', () => {
+        controllerBulkCheckboxes.forEach((checkbox) => {
+            if (!checkbox.closest('.admin-controller-item')?.hidden) {
+                checkbox.checked = controllerSelectAll.checked;
+            }
+        });
+        updateControllerBulkSelection();
+    });
+    controllerCancelSelectionButton?.addEventListener('click', () => {
+        controllerBulkCheckboxes.forEach((checkbox) => { checkbox.checked = false; });
+        updateControllerBulkSelection();
+    });
+    controllerTableBody?.addEventListener('click', (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        const row = target?.closest('.admin-controller-item');
+        if (!target || !row) return;
+        if (
+            controllerTable?.classList.contains('is-controller-selection-mode')
+            && target.closest('.admin-controller-status, .admin-controller-actions')
+        ) return;
+        if (target.closest('button, input, select, textarea, a, label, form, .controller-row-actions')) return;
+
+        const checkbox = row.querySelector('[data-controller-bulk-select]');
+        if (!checkbox) return;
+        checkbox.checked = !checkbox.checked;
+        checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && controllerFilterPanel && !controllerFilterPanel.hidden) {
+            controllerFilterPanel.hidden = true;
+            controllerFilterToggle?.setAttribute('aria-expanded', 'false');
+            controllerFilterToggle?.focus();
+            return;
+        }
+        if (event.key === 'Escape' && controllerModal && !controllerModal.hidden) {
+            closeControllerModal();
+        }
+    });
+
+    const controllerAssignmentDrawer =
+        document.querySelector('[data-controller-assignment-drawer]');
+    const controllerAssignmentDrawerPanel =
+        controllerAssignmentDrawer?.querySelector('.admin-history-drawer-panel');
+    const controllerAssignmentDrawerBody =
+        controllerAssignmentDrawer?.querySelector('[data-controller-assignment-drawer-body]');
+    let activeAssignmentReturnFocus = null;
+    let assignmentDrawerCloseTimer;
+    let assignmentRequestVersion = 0;
+
+    function escapeControllerAssignmentHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        })[character]);
+    }
+
+    function renderControllerAssignmentCalendar(assignment) {
+        const month = Number(assignment.month);
+        const year = Number(assignment.year);
+        const firstWeekday = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+        const daysInMonth = new Date(year, month, 0).getDate();
+        const workDays = new Set((assignment.work_days || []).map(Number));
+        const restDays = new Set((assignment.rest_days || []).map(Number));
+        const dailyAssignments = assignment.daily_assignments || {};
+        const dailyDetails = assignment.daily_details || {};
+        const weekdayHeaders = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
+            .map((weekday) => `<span>${weekday}</span>`)
+            .join('');
+        const dayCells = Array.from({ length: firstWeekday }, () => (
+            '<div class="admin-history-role-day-blank" aria-hidden="true"></div>'
+        ));
+
+        for (let day = 1; day <= daysInMonth; day += 1) {
+            const dayKey = String(day);
+            const detail = dailyDetails[dayKey] || {};
+            const rawCode = detail.code || dailyAssignments[dayKey] || '';
+            const code = String(
+                rawCode
+                || (workDays.has(day)
+                    ? `${assignment.nomenclature || ''}${assignment.shift || ''}`
+                    : restDays.has(day) ? 'D' : '')
+            );
+            const statusClass = code.toUpperCase() === 'V'
+                ? 'is-vacation'
+                : restDays.has(day) || code.toUpperCase() === 'D'
+                    ? 'is-rest'
+                    : workDays.has(day)
+                        ? 'is-work'
+                        : code ? 'is-assigned' : '';
+            const detailLabel = [
+                detail.route,
+                detail.shift ? `Turno ${detail.shift}` : ''
+            ].filter(Boolean).join(' · ');
+            const title = `Día ${day}${code ? `: ${code}` : ''}${detailLabel ? ` · ${detailLabel}` : ''}`;
+            dayCells.push(
+                `<div class="admin-history-role-day${statusClass ? ` ${statusClass}` : ''}" title="${escapeControllerAssignmentHtml(title)}" aria-label="${escapeControllerAssignmentHtml(title)}"><span>${day}</span>${code ? `<small>${escapeControllerAssignmentHtml(code)}</small>` : ''}</div>`
+            );
+        }
+
+        const name = escapeControllerAssignmentHtml(assignment.name || 'Controlador');
+        const credential = escapeControllerAssignmentHtml(assignment.credential || '—');
+        const monthLabel = escapeControllerAssignmentHtml(assignment.month_label || `${month}/${year}`);
+        const weekdays = escapeControllerAssignmentHtml(assignment.work_days?.length || 0);
+        return `
+            <div class="admin-history-drawer-summary">
+                <div>
+                    <span class="history-action is-registro">Asignación mensual</span>
+                    <p>${name} · ${credential}</p>
+                </div>
+                <div class="admin-history-drawer-meta">
+                    <span>Días de trabajo</span>
+                    <strong>${weekdays}</strong>
+                </div>
+            </div>
+            <section class="controller-assignment-calendar-section">
+                <div class="admin-history-role-heading">
+                    <h3>Calendario de asignaciones</h3>
+                    <span class="admin-history-role-period">${monthLabel} ${year}</span>
+                </div>
+                <div class="admin-history-role-calendars is-single">
+                    <div class="admin-history-role-calendar is-static">
+                        <h4>${monthLabel} ${year}</h4>
+                        <div class="admin-history-role-weekdays">${weekdayHeaders}</div>
+                        <div class="admin-history-role-days">${dayCells.join('')}</div>
+                    </div>
+                </div>
+                <div class="admin-history-role-legend" aria-label="Leyenda del calendario">
+                    <span><i></i>Trabajo</span>
+                    <span><i class="is-rest"></i>Descanso</span>
+                    <span><i class="is-vacation"></i>Vacación</span>
+                    <span><i class="is-changed"></i>Otra asignación</span>
+                </div>
+            </section>`;
+    }
+
+    function closeControllerAssignmentDrawer() {
+        if (!controllerAssignmentDrawer || controllerAssignmentDrawer.hidden) return;
+        assignmentRequestVersion += 1;
+        controllerAssignmentDrawer.classList.remove('is-open');
+        document.body.classList.remove('history-drawer-open');
+        window.clearTimeout(assignmentDrawerCloseTimer);
+        assignmentDrawerCloseTimer = window.setTimeout(() => {
+            controllerAssignmentDrawer.hidden = true;
+            activeAssignmentReturnFocus?.focus();
+            activeAssignmentReturnFocus = null;
+        }, 320);
+    }
+
+    controllerAssignmentDrawer?.querySelectorAll('[data-controller-assignment-close]')
+        .forEach((button) => button.addEventListener('click', closeControllerAssignmentDrawer));
+
+    controllerAssignmentDrawerPanel?.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeControllerAssignmentDrawer();
+            return;
+        }
+        if (event.key !== 'Tab') return;
+        const focusableElements = Array.from(controllerAssignmentDrawerPanel.querySelectorAll(
+            'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        ));
+        if (!focusableElements.length) return;
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+        if (event.shiftKey && document.activeElement === firstElement) {
+            event.preventDefault();
+            lastElement.focus();
+        } else if (!event.shiftKey && document.activeElement === lastElement) {
+            event.preventDefault();
+            firstElement.focus();
+        }
+    });
+
+    document.querySelectorAll('[data-controller-assignment-detail]').forEach((button) => {
+        button.addEventListener('click', async (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!controllerAssignmentDrawer || !controllerAssignmentDrawerBody) {
+                console.error('No se encontró la ventana de detalles de asignación.');
+                return;
+            }
+
+            const menu = button.closest('.controller-row-actions');
+            const placement = menu ? controllerActionMenuPlacements.get(menu) : null;
+            activeAssignmentReturnFocus = placement?.toggle
+                || button.closest('.admin-controller-item')?.querySelector('.table-actions-toggle');
+            closeControllerActionMenus();
+            window.clearTimeout(assignmentDrawerCloseTimer);
+            const requestVersion = ++assignmentRequestVersion;
+            controllerAssignmentDrawerBody.innerHTML =
+                '<p class="controller-assignment-loading" role="status">Cargando calendario de asignaciones...</p>';
+            controllerAssignmentDrawer.hidden = false;
+            document.body.classList.add('history-drawer-open');
+            window.requestAnimationFrame(() => controllerAssignmentDrawer.classList.add('is-open'));
+            controllerAssignmentDrawer.querySelector('.admin-history-drawer-close')?.focus();
+
+            try {
+                const moduleNumber = encodeURIComponent(document.body.dataset.module || '');
+                const controllerId = encodeURIComponent(button.dataset.controllerId || '');
+                const response = await fetch(
+                    `/api/modulos/${moduleNumber}/controladores/${controllerId}/asignacion-actual`,
+                    { headers: { Accept: 'application/json' } }
+                );
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'No se pudo cargar el calendario.');
+                if (requestVersion !== assignmentRequestVersion) return;
+                controllerAssignmentDrawerBody.innerHTML = renderControllerAssignmentCalendar(result);
+            } catch (error) {
+                if (requestVersion !== assignmentRequestVersion) return;
+                const message = escapeControllerAssignmentHtml(
+                    error.message || 'No se pudo cargar el calendario de asignaciones.'
+                );
+                controllerAssignmentDrawerBody.innerHTML =
+                    `<p class="controller-assignment-message is-error" role="alert">${message}</p>`;
+            }
+        });
+    });
+
     filterControllerTable();
 
 </script>
 
 </body>
+<script src="{{ url_for('static', filename='required_field_feedback.js') }}"></script>
 <script src="{{ url_for('static', filename='sidebar.js') }}"></script>
+<script src="{{ url_for('static', filename='admin_save_feedback.js') }}"></script>
+{% if not is_read_only_account %}
+<script src="{{ url_for('static', filename='admin_delete_confirmation.js') }}"></script>
+{% endif %}
 </html>

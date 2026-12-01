@@ -35,7 +35,7 @@ body {
     margin: 0;
     background: var(--paper);
     color: var(--ink);
-    font-family: "Segoe UI", Arial, sans-serif;
+    font-family: var(--ui-font-family);
 }
 
 button, input, select { font: inherit; }
@@ -80,16 +80,6 @@ button, input, select { font: inherit; }
 
 
 
-.required-label-note {
-
-    color: var(--teal);
-
-    font-size: .62rem;
-
-    font-weight: 700;
-
-    letter-spacing: 0;
-}
 .sidebar h2 {
   margin: 0;
   color: var(--navy);
@@ -163,6 +153,7 @@ button, input, select { font: inherit; }
 ===================================================== */
 
 .content-header {
+    margin-bottom: 34px;
 
     display: flex;
 
@@ -174,8 +165,7 @@ button, input, select { font: inherit; }
 
     flex-wrap: wrap;
 
-    margin-bottom: 34px;
-
+    
 }
 
 
@@ -675,23 +665,10 @@ button, input, select { font: inherit; }
 }
 
 
-.primary-button:hover,
-
-.secondary-button:hover{
-
-    transform:
-        translateY(-2px);
-
-}
 
 
-.primary-button:hover {
 
-    box-shadow:
-        0 7px 18px
-        rgba(24,59,89,.18);
 
-}
 
 
 /* =====================================================
@@ -777,13 +754,13 @@ button, input, select { font: inherit; }
 
 }
 .table-card thead{
-      background: url(imagenes/fondo_panel_1.jpeg) center / cover no-repeat;
+     
 
 }
 
 
 .table-card thead th {
-          background: url(imagenes/fondo_panel_1.jpeg) center / cover no-repeat;
+          
 
 
     color: white;
@@ -822,10 +799,7 @@ button, input, select { font: inherit; }
 
 }   
 
-.table-container thead{
-      background: url("imagenes/fondo_panel_1.jpeg") center / cover no-repeat;
 
-}
 
 
 
@@ -1217,7 +1191,7 @@ button, input, select { font: inherit; }
 
 .portal-header h1 {
     color: var(--navy);
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: var(--ui-font-family);
     font-size: clamp(2.8rem, 7vw, 4.6rem);
     line-height: .92;
 }
@@ -1429,4 +1403,660 @@ button, input, select { font: inherit; }
 @keyframes controllerRowPulse {
     0%, 100% { box-shadow: inset 5px 0 0 transparent; }
     12%, 72% { box-shadow: inset 5px 0 0 #5cae45; }
+}
+
+body.module-page .admin-controller-page-content {
+    height: 100vh;
+    min-height: 100vh;
+    padding: 40px clamp(22px, 4vw, 60px);
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+body.module-page .admin-controller-content-header {
+   
+    align-items: center;
+    
+}
+
+body.module-page .admin-controller-content-header h1 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+}
+
+.admin-controller-header-count {
+    display: inline-flex;
+    min-width: 30px;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    font-size: .82rem;
+    font-weight: 800;
+}
+
+body.module-page .admin-controller-page-panel .admin-module-group-tabbed > .admin-controller-toolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(135px, 160px) max-content;
+}
+
+.controller-selection-actions {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+body.module-page .admin-controller-page-panel .admin-controller-toolbar .controller-selection-actions > .admin-route-cancel-selection,
+body.module-page .admin-controller-page-panel .admin-controller-toolbar .controller-selection-actions > .admin-create-controller-button {
+    width: auto;
+    min-width: 180px;
+    flex: 0 0 auto;
+}
+
+.controller-selection-actions > [hidden] {
+    display: none !important;
+}
+
+body.module-page .admin-controller-page-panel .admin-controller-selectable.is-controller-selection-mode thead .admin-controller-select-column {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+    vertical-align: middle;
+}
+
+body.module-page .admin-controller-page-panel .admin-controller-selectable.is-controller-selection-mode thead .admin-controller-select-column > input {
+    display: block;
+    margin: 0 auto;
+}
+
+body.module-page .admin-controller-page-panel .admin-controller-selectable th.admin-controller-select-column {
+    width: 42px;
+    min-width: 42px;
+}
+
+body.module-page .admin-controller-page-panel .admin-controller-table th.admin-controller-name-column,
+body.module-page .admin-controller-page-panel .admin-controller-table td.admin-controller-name {
+    width: 34%;
+    min-width: 280px;
+}
+
+body.module-page .admin-controller-page-panel .admin-controller-toolbar > .admin-route-cancel-selection[hidden],
+body.module-page .admin-controller-page-panel .admin-controller-toolbar > .admin-create-controller-button[hidden] {
+    display: none !important;
+}
+
+.admin-controller-select-column {
+    width: 42px;
+    min-width: 42px;
+    text-align: center !important;
+}
+
+body.module-page .admin-controller-page-panel .admin-controller-selectable:not(.is-controller-selection-mode) .admin-controller-select-column {
+    display: none !important;
+}
+
+body.module-page .admin-controller-page-panel .admin-controller-selectable.is-controller-selection-mode .admin-controller-select-column {
+    display: table-cell !important;
+}
+
+.admin-controller-selectable tbody .admin-controller-item {
+    cursor: pointer;
+}
+
+.admin-controller-actions {
+    width: 62px;
+    min-width: 62px;
+    text-align: center;
+}
+
+.admin-controller-actions-cell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.admin-controller-actions-cell .table-actions-toggle {
+    display: inline-flex;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 26px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #68756c;
+    cursor: pointer;
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+.admin-controller-actions-cell .table-actions-toggle:hover,
+.admin-controller-actions-cell .table-actions-toggle[aria-expanded="true"] {
+    background: #edf2eb;
+    color: var(--admin-teal, #4f8d24);
+}
+
+.admin-controller-actions-cell .table-actions-toggle:focus-visible {
+    outline: 2px solid var(--admin-teal, #4f8d24);
+    outline-offset: 2px;
+}
+
+.admin-controller-selectable.is-controller-selection-mode .admin-controller-status .route-switch {
+    cursor: not-allowed;
+    opacity: .65;
+    pointer-events: none;
+}
+
+.admin-controller-selectable.is-controller-selection-mode .admin-controller-actions-cell .table-actions-toggle:disabled {
+    background: transparent;
+    color: #a0a9a0;
+    cursor: not-allowed;
+}
+
+.controller-row-actions {
+    display: grid;
+    width: 176px;
+    gap: 0;
+    margin: 0;
+    padding: 6px 0;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 10px 15px -3px rgba(15, 23, 42, .1), 0 4px 6px -4px rgba(15, 23, 42, .1);
+    text-align: left;
+}
+
+.controller-row-actions.is-floating {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1001;
+}
+
+.controller-row-actions[hidden] {
+    display: none !important;
+}
+
+.controller-row-actions .controller-action-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 36px;
+    margin: 0;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 0;
+    border-color: transparent;
+    background: transparent;
+    color: #1E293B;
+    cursor: pointer;
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: 20px;
+    text-align: left;
+    transform: none;
+    box-shadow: none;
+    transition: background-color .15s ease;
+}
+
+.controller-row-actions .controller-action-icon {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    color: #94A3B8;
+}
+
+.controller-row-actions .controller-action-option:not(.delete-button):hover:not(:disabled) {
+    border-color: transparent;
+    background: #F8FAFC;
+    transform: none;
+    box-shadow: none;
+}
+
+.controller-row-actions .controller-action-divider {
+    margin: 6px 0;
+    border-top: 1px solid #E2E8F0;
+}
+
+.controller-row-actions .delete-button {
+    color: #EF4444;
+}
+
+.controller-row-actions .delete-button .controller-action-icon {
+    color: #EF4444;
+}
+
+.controller-row-actions .delete-button:hover:not(:disabled) {
+    border-color: transparent;
+    background: #FEF2F2;
+    transform: none;
+    box-shadow: none;
+}
+
+.controller-row-actions .controller-action-option:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.controller-row-actions .controller-action-option:focus-visible {
+    outline: 2px solid #91a28e;
+    outline-offset: -2px;
+}
+
+.controller-assignment-loading,
+.controller-assignment-message {
+    margin: 0;
+    padding: 14px;
+    border: 1px solid #e3e9e1;
+    border-radius: 10px;
+    color: #59665a;
+    background: #f8faf7;
+    font-size: .84rem;
+    line-height: 1.5;
+}
+
+.controller-assignment-message.is-error {
+    border-color: #f2c5c5;
+    color: #a12626;
+    background: #fff6f6;
+}
+
+.controller-assignment-calendar-section {
+    display: grid;
+    gap: 12px;
+}
+
+.controller-assignment-calendar-section .admin-history-role-heading {
+    align-items: center;
+}
+
+.controller-assignment-calendar-section .admin-history-role-heading h3 {
+    margin-bottom: 0;
+}
+
+.controller-assignment-calendar-section .admin-history-role-calendar {
+    padding: 12px 10px;
+}
+
+.controller-assignment-calendar-section .admin-history-role-day {
+    min-height: 44px;
+}
+
+.controller-assignment-calendar-section .admin-history-role-day > span {
+    font-size: .65rem;
+}
+
+.controller-assignment-calendar-section .admin-history-role-day > small {
+    font-size: .58rem;
+}
+
+.controller-feedback.is-error {
+    border-color: #dc3545;
+    background: #b02a37;
+}
+
+body.module-page .admin-route-pagination[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 760px) {
+    body.module-page .admin-controller-page-panel .admin-module-group-tabbed > .admin-controller-toolbar {
+        grid-template-columns: minmax(0, 1fr) minmax(140px, 190px);
+    }
+
+    body.module-page .admin-controller-page-panel .admin-controller-toolbar > .admin-controller-search {
+        grid-column: 1 / -1;
+    }
+
+    body.module-page .admin-controller-page-panel .admin-controller-toolbar > [data-controller-filter] {
+        grid-row: 2;
+        grid-column: 1;
+    }
+
+    body.module-page .admin-controller-page-panel .admin-controller-toolbar > .controller-selection-actions {
+        grid-row: 2;
+        grid-column: 2;
+    }
+
+    .controller-selection-actions {
+        gap: 6px;
+    }
+
+    body.module-page .admin-controller-page-panel .admin-controller-toolbar .controller-selection-actions > .admin-route-cancel-selection,
+    body.module-page .admin-controller-page-panel .admin-controller-toolbar .controller-selection-actions > .admin-create-controller-button {
+        width: auto;
+        min-width: 0;
+        flex: 1 1 0;
+        padding-right: 5px;
+        padding-left: 5px;
+        font-size: .66rem;
+        line-height: 1.1;
+        white-space: normal;
+    }
+
+    body.module-page .admin-controller-page-panel .admin-controller-selectable.is-controller-selection-mode thead .admin-controller-select-column {
+        padding-top: 9px !important;
+        padding-bottom: 9px !important;
+    }
+}
+
+@media (max-width: 460px) {
+    body.module-page .admin-controller-page-panel .admin-module-group-tabbed > .admin-controller-toolbar {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.module-page .admin-controller-page-panel .admin-controller-toolbar > .admin-controller-search,
+    body.module-page .admin-controller-page-panel .admin-controller-toolbar > [data-controller-filter],
+    body.module-page .admin-controller-page-panel .admin-controller-toolbar > .controller-selection-actions {
+        grid-row: auto;
+        grid-column: 1;
+    }
+}
+
+body.module-page {
+    --controller-ui-font-family: var(--ui-font-family);
+    --controller-type-xs: var(--ui-font-xs);
+    --controller-type-sm: var(--ui-font-sm);
+    --controller-type-md: var(--ui-font-md);
+    --controller-type-lg: var(--ui-font-lg);
+    --controller-type-title: var(--ui-font-title);
+}
+
+body.module-page .admin-controller-page-content,
+body.module-page .admin-controller-page-content *,
+body.module-page .controller-row-actions,
+body.module-page .controller-row-actions *,
+body.module-page .admin-controller-delete-modal,
+body.module-page .admin-controller-delete-modal *,
+body.module-page [data-controller-assignment-drawer],
+body.module-page [data-controller-assignment-drawer] *,
+body.module-page #loadingOverlay,
+body.module-page #loadingOverlay *,
+body.module-page .controller-feedback {
+    font-family: var(--controller-ui-font-family) !important;
+}
+
+body.module-page .admin-controller-page-content {
+    font-size: var(--controller-type-sm);
+}
+
+body.module-page .admin-controller-page-content > .content-header .eyebrow {
+    font-size: var(--controller-type-xs);
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+body.module-page .admin-controller-page-content > .content-header h1 {
+    font-size: var(--controller-type-title);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+body.module-page .admin-controller-page-content > .content-header .subtitle {
+    font-size: var(--controller-type-sm);
+    font-weight: 400;
+}
+
+body.module-page .admin-controller-page-content > .content-header .connection {
+    font-size: var(--controller-type-xs);
+    font-weight: 500;
+}
+
+body.module-page .admin-controller-page-panel .admin-controller-module-header {
+    font-size: var(--controller-type-md);
+    font-weight: 600;
+}
+
+body.module-page .admin-controller-page-panel .controller-filter-label {
+    font-size: var(--controller-type-xs);
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+body.module-page .admin-controller-page-panel .controller-filter-field input {
+    font-size: var(--controller-type-sm);
+    font-weight: 400;
+}
+
+body.module-page .admin-controller-page-panel .admin-route-filter-button,
+body.module-page .admin-controller-page-panel .controller-selection-actions > button,
+body.module-page .admin-controller-page-panel .admin-create-controller-button {
+    font-size: var(--controller-type-sm);
+    font-weight: 500;
+}
+
+body.module-page .admin-controller-page-panel .controller-filter-clear {
+    font-size: var(--controller-type-lg);
+    font-weight: 400;
+}
+
+body.module-page .admin-controller-page-panel .admin-route-filter-count {
+    font-size: var(--controller-type-xs);
+    font-weight: 500;
+}
+
+body.module-page .admin-controller-page-panel .admin-route-filter-heading strong {
+    font-size: var(--controller-type-sm);
+    font-weight: 600;
+}
+
+body.module-page .admin-controller-page-panel .admin-route-filter-heading button {
+    font-size: var(--controller-type-xs);
+    font-weight: 500;
+}
+
+body.module-page .admin-controller-page-panel .admin-route-filter-category summary {
+    font-size: var(--controller-type-xs);
+    font-weight: 600;
+}
+
+body.module-page .admin-controller-page-panel .admin-route-filter-options label {
+    font-size: var(--controller-type-sm);
+    font-weight: 400;
+}
+
+body.module-page .admin-controller-page-panel .admin-controller-table,
+body.module-page .admin-controller-page-panel .admin-controller-table th,
+body.module-page .admin-controller-page-panel .admin-controller-table td {
+    font-family: var(--controller-ui-font-family) !important;
+}
+
+body.module-page .admin-controller-page-panel .admin-controller-table th {
+    font-size: var(--controller-type-xs);
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+body.module-page .admin-controller-page-panel .admin-controller-table td {
+    font-size: var(--controller-type-sm);
+    font-weight: 400;
+}
+
+body.module-page .admin-controller-page-panel .admin-controller-table .admin-controller-name strong {
+    font-size: var(--controller-type-sm);
+    font-weight: 600;
+}
+
+body.module-page .admin-controller-page-panel .admin-controller-table .admin-controller-credential span,
+body.module-page .admin-controller-page-panel .admin-controller-table .admin-controller-gender span {
+    font-size: var(--controller-type-sm);
+    font-weight: 400;
+}
+
+body.module-page .admin-controller-page-panel .admin-controller-table .admin-controller-name .admin-controller-monthly-assignment-badge {
+    font-size: 11px;
+    font-weight: 700;
+}
+
+body.module-page .admin-controller-page-panel .admin-controller-status .route-status-badge,
+body.module-page .admin-controller-page-panel .admin-controller-status .route-status-readonly {
+    font-size: var(--controller-type-xs);
+    font-weight: 500;
+}
+
+body.module-page .admin-controller-page-panel .admin-controller-actions-cell .table-actions-toggle {
+    font-size: var(--controller-type-lg);
+    font-weight: 400;
+}
+
+body.module-page .admin-controller-page-panel .admin-route-pagination {
+    font-size: var(--controller-type-xs);
+    font-weight: 500;
+}
+
+body.module-page .admin-controller-page-panel .admin-route-pagination button {
+    font-family: var(--controller-ui-font-family) !important;
+    font-size: var(--controller-type-xs);
+    font-weight: 500;
+}
+
+body.module-page .admin-controller-page-panel .empty-state {
+    font-size: var(--controller-type-sm);
+    font-weight: 400;
+}
+
+body.module-page .controller-row-actions {
+    font-size: var(--controller-type-sm);
+}
+
+body.module-page .controller-row-actions .controller-action-option {
+    font-family: var(--controller-ui-font-family) !important;
+    font-size: var(--controller-type-sm);
+    font-weight: 500;
+}
+
+body.module-page #controller-form-modal .admin-controller-step-heading strong,
+body.module-page #controller-form-modal .admin-card-title h2 {
+    font-size: var(--controller-type-lg);
+    font-weight: 600;
+}
+
+body.module-page #controller-form-modal .admin-controller-step-heading small {
+    font-size: var(--controller-type-sm);
+    font-weight: 400;
+}
+
+body.module-page #controller-form-modal .admin-step-number {
+    font-size: var(--controller-type-xs);
+    font-weight: 600;
+}
+
+body.module-page #controller-form-modal .admin-controller-form label {
+    font-size: var(--controller-type-sm);
+    font-weight: 500;
+}
+
+body.module-page #controller-form-modal .admin-controller-form input,
+body.module-page #controller-form-modal .admin-controller-form select {
+    font-family: var(--controller-ui-font-family) !important;
+    font-size: var(--controller-type-sm);
+    font-weight: 400;
+}
+
+body.module-page #controller-form-modal .admin-controller-module-copy strong {
+    font-size: var(--controller-type-sm);
+    font-weight: 600;
+}
+
+body.module-page #controller-form-modal .admin-controller-module-copy small {
+    font-size: var(--controller-type-xs);
+    font-weight: 400;
+}
+
+body.module-page #controller-form-modal .route-status-badge {
+    font-size: var(--controller-type-xs);
+    font-weight: 500;
+}
+
+body.module-page #controller-form-modal .admin-form-actions button,
+body.module-page .admin-controller-delete-actions button,
+body.module-page .admin-history-drawer-footer button {
+    font-size: var(--controller-type-sm);
+    font-weight: 500;
+}
+
+body.module-page #controller-form-modal .admin-modal-close,
+body.module-page [data-controller-assignment-drawer] .admin-history-drawer-close {
+    font-size: 22px;
+    font-weight: 400;
+}
+
+body.module-page .admin-controller-delete-dialog h2 {
+    font-size: var(--controller-type-lg);
+    font-weight: 600;
+}
+
+body.module-page .admin-controller-delete-dialog p,
+body.module-page .controller-feedback,
+body.module-page #loadingOverlay p {
+    font-size: var(--controller-type-sm);
+    font-weight: 400;
+}
+
+body.module-page [data-controller-assignment-drawer] .admin-history-drawer-heading > div > span,
+body.module-page [data-controller-assignment-drawer] .admin-history-role-period,
+body.module-page [data-controller-assignment-drawer] .admin-history-role-legend {
+    font-size: var(--controller-type-xs);
+    font-weight: 500;
+}
+
+body.module-page [data-controller-assignment-drawer] .admin-history-role-legend span,
+body.module-page [data-controller-assignment-drawer] .admin-history-drawer-meta span {
+    font-size: var(--controller-type-xs);
+    font-weight: 500;
+}
+
+body.module-page [data-controller-assignment-drawer] .admin-history-drawer-summary .history-action {
+    font-size: var(--controller-type-xs);
+    font-weight: 600;
+}
+
+body.module-page [data-controller-assignment-drawer] .admin-history-drawer-meta strong {
+    font-size: var(--controller-type-sm);
+    font-weight: 600;
+}
+
+body.module-page [data-controller-assignment-drawer] .admin-history-drawer-heading h2 {
+    font-size: var(--controller-type-lg);
+    font-weight: 600;
+}
+
+body.module-page [data-controller-assignment-drawer] .admin-history-drawer-summary p {
+    font-size: var(--controller-type-sm);
+    font-weight: 600;
+}
+
+body.module-page [data-controller-assignment-drawer] .admin-history-role-heading h3 {
+    font-size: var(--controller-type-md);
+    font-weight: 600;
+}
+
+body.module-page [data-controller-assignment-drawer] .admin-history-role-calendar h4 {
+    font-size: var(--controller-type-sm);
+    font-weight: 600;
+}
+
+body.module-page [data-controller-assignment-drawer] .admin-history-role-weekdays span,
+body.module-page [data-controller-assignment-drawer] .admin-history-role-day > span {
+    font-size: var(--controller-type-xs);
+    font-weight: 600;
+}
+
+body.module-page [data-controller-assignment-drawer] .admin-history-role-day > small {
+    font-size: 10px;
+    font-weight: 500;
 }

@@ -27,7 +27,7 @@
 .primary-button, .secondary-button{
     flex: 1;
     color: white;
-    background: var(--role-primary);
+    
     border: 0;
     padding: 11px 15px;
     cursor: pointer;
@@ -96,20 +96,13 @@
 }
 
 
-.primary-button:hover,
 
-.secondary-button:hover{
-
-    transform:
-        translateY(-2px);
-
-}
 
 body {
     margin: 0;
     background: var(--paper);
     color: var(--ink);
-    font-family: "Segoe UI", Arial, sans-serif;
+    font-family: var(--ui-font-family);
 }
 
 button, input, select { font: inherit; }
@@ -367,7 +360,7 @@ button, input, select { font: inherit; }
 .code-conflict-dialog[hidden] { display: none; }
 .code-conflict-dialog { position: fixed; z-index: 1100; inset: 0; display: grid; place-items: center; padding: 16px; }
 .code-conflict-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, .38); backdrop-filter: blur(2px); }
-.code-conflict-modal { position: relative; z-index: 1; display: flex; width: min(540px, 100%); max-height: calc(100vh - 32px); flex-direction: column; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 24px; background: #fff; box-shadow: 0 24px 60px rgba(15, 23, 42, .24); }
+.code-conflict-modal { position: relative; z-index: 1; display: flex; width: min(540px, 100%); max-height: calc(100vh - 32px); flex-direction: column; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 15px; background: #fff; box-shadow: 0 24px 60px rgba(15, 23, 42, .24); }
 .code-conflict-content { display: grid; gap: 19px; min-height: 0; overflow-y: auto; padding: 25px 27px 26px; }
 .code-conflict-header h2 { margin: 0; color: #0f172a; font-size: 1.3rem; font-weight: 750; letter-spacing: -.025em; line-height: 1.25; }
 .code-conflict-header p { margin: 6px 0 0; color: #64748b; font-size: .84rem; line-height: 1.45; }
@@ -384,8 +377,25 @@ button, input, select { font: inherit; }
 .code-conflict-avatar.is-incoming { border: 1px solid #bbf7d0; background: #f0fdf4; color: #3a6b22; }
 .code-conflict-person-copy { display: grid; min-width: 0; gap: 3px; }
 .code-conflict-person-copy strong { overflow: hidden; color: #0f172a; font-size: .88rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
-.code-conflict-person-copy small { color: #64748b; font-family: var(--font-mono, monospace); font-size: .7rem; line-height: 1.2; }
-.code-conflict-code-day { position: absolute; z-index: 2; top: 50%; left: 50%; display: flex; width: 62px; height: 62px; flex-direction: column; align-items: center; justify-content: center; border-radius: 17px; background: #fef3c7; box-shadow: 0 0 0 4px #fff, 0 5px 12px rgba(15, 23, 42, .15); color: #92400e; transform: translate(-50%, -50%); }
+.code-conflict-person-copy small { color: #64748b; font-family: var(--ui-font-family); font-size: .7rem; line-height: 1.2; }
+.code-conflict-code-day { 
+    position: absolute; 
+    z-index: 2; 
+    top: 50%; 
+    left: 50%; 
+    display: flex; 
+    width: 62px; 
+    height: 62px; 
+    flex-direction: 
+    column; align-items: 
+    center; justify-content: 
+    center; border-radius: 15px;
+    border: 1px solid; 
+    background: #fef3c7; 
+    
+    color: #92400e; 
+    transform: translate(-50%, -50%); }
+
 .code-conflict-code-day strong { font-size: 1rem; font-weight: 800; line-height: 1; }
 .code-conflict-code-day > span { margin-top: 5px; font-size: .55rem; font-weight: 800; letter-spacing: .04em; line-height: 1; text-transform: uppercase; }
 .code-conflict-options { display: grid; gap: 9px; min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -401,7 +411,7 @@ button, input, select { font: inherit; }
 .code-conflict-option-copy small { color: #64748b; font-size: .72rem; line-height: 1.45; }
 .code-conflict-option-badge.is-transfer { border-color: #e2e8f0; background: #f1f5f9; color: #526174; }
 .code-conflict-impact { display: flex; align-items: flex-start; gap: 11px; padding: 13px 15px; border: 1px solid #fde68a; border-radius: 16px; background: #fffbeb; }
-.code-conflict-impact-icon { display: grid; flex: 0 0 19px; width: 19px; height: 19px; place-items: center; margin-top: 1px; border: 1px solid #d97706; border-radius: 50%; color: #d97706; font-family: Georgia, serif; font-size: .72rem; font-weight: 700; }
+.code-conflict-impact-icon { display: grid; flex: 0 0 19px; width: 19px; height: 19px; place-items: center; margin-top: 1px; border: 1px solid #d97706; border-radius: 50%; color: #d97706; font-family: var(--ui-font-family); font-size: .72rem; font-weight: 700; }
 .code-conflict-impact p { margin: 0; color: #92400e; font-size: .72rem; line-height: 1.5; }
 .code-conflict-impact p strong { font-weight: 800; }
 .code-conflict-actions { display: flex; flex: 0 0 auto; justify-content: flex-end; gap: 9px; padding: 16px 27px; border-top: 1px solid #f1f5f9; background: #f8fafc; }
@@ -449,9 +459,9 @@ body.schedule-assignment-modal-open { overflow: hidden; }
   .code-conflict-actions button { min-height: 38px; padding: 8px 12px; }
   .code-conflict-actions .primary-button-accept { min-width: 0; }
 }
-#schedule-table td.table-duplicate { position: relative; background: #fff5d8; box-shadow: inset 0 0 0 2px #d69520; }
+#schedule-table td.table-duplicate { position: relative; background: #fff5d8; }
 .duplicate-marker { display: inline-grid; width: 15px; height: 15px; place-items: center; margin-left: 4px; border-radius: 50%; color: #fff; background: #9a6200; font-size: .65rem; font-weight: 800; line-height: 1; vertical-align: middle; }
-#calendar .day.duplicate-day { position: relative; border-color: #d69520; box-shadow: inset 0 0 0 2px #d69520; }
+#calendar .day.duplicate-day { position: relative; border-color: #d69520; }
 #calendar .day.duplicate-day::after { position: absolute; top: 3px; right: 4px; display: grid; width: 15px; height: 15px; place-items: center; border-radius: 50%; color: #fff; background: #9a6200; content: "!"; font-size: .65rem; font-weight: 800; }
 .schedule-grid { display: grid; grid-template-columns: 360px minmax(420px, 1.25fr); gap: 20px; align-items: stretch; }
 .schedule-form-card, .calendar-card, .schedule-table-card { padding: 24px; }
@@ -459,12 +469,20 @@ body.schedule-assignment-modal-open { overflow: hidden; }
 .schedule-form-card .card-heading { align-items: center; }
 .schedule-form-card form { display: grid; min-width: 0; gap: 15px; }
 .schedule-form-card label { display: grid; gap: 7px; color: var(--muted); font-size: .7rem; font-weight: 700; text-transform: none; letter-spacing: .08em; }
-.required-label-note { color: var(--teal); font-size: .62rem; font-weight: 700; letter-spacing: 0; }
 .schedule-form-card input, .schedule-form-card select { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.schedule-select-field { position: relative; display: block; width: 100%; }
+.schedule-form-card .schedule-select-field > select { padding-right: 42px; appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: none; }
+.schedule-select-chevron { position: absolute; top: 50%; right: 14px; display: grid; width: 18px; height: 18px; place-items: center; color: var(--admin-muted, var(--muted)); pointer-events: none; transform: translateY(-50%); }
+.schedule-select-chevron svg { display: block; width: 100%; height: 100%; }
 .combo-field { position: relative; display: block; width: 100%; }
-.combo-field::before { position: absolute; top: 50%; left: 14px; z-index: 1; color: var(--teal); content: "⌕"; font-size: 1.35rem; font-weight: 700; line-height: 1; pointer-events: none; transform: translateY(-54%); }
 .combo-field input { padding-right: 42px; padding-left: 40px; }
-.combo-field-icon { position: absolute; top: 50%; right: 14px; display: grid; width: 18px; height: 18px; place-items: center; color: var(--muted); font-size: .95rem; font-weight: 800; line-height: 1; pointer-events: none; transform: translateY(-52%); }
+.combo-field-search-icon { position: absolute; top: 50%; left: 14px; z-index: 1; display: grid; width: 18px; height: 18px; place-items: center; color: var(--teal); pointer-events: none; transform: translateY(-50%); }
+.combo-field-search-icon svg { display: block; width: 100%; height: 100%; }
+.combo-field-clear { position: absolute; top: 50%; right: 9px; z-index: 2; display: grid; width: 28px; height: 28px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; transform: translateY(-50%); }
+.combo-field-clear[hidden] { display: none; }
+.combo-field-clear svg { display: block; width: 18px; height: 18px; }
+.combo-field-clear:hover { background: rgba(37, 49, 41, .08); color: var(--ink); }
+.combo-field-clear:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
 .combo-menu { position: absolute; top: calc(100% + 8px); right: 0; left: 0; z-index: 8; display: grid; max-height: 260px; overflow-y: auto; padding: 7px; border: 1px solid var(--line); border-radius: 14px; background: #fff; box-shadow: 0 18px 35px rgba(37, 49, 41, .16); }
 .combo-menu[hidden] { display: none; }
 .combo-option { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 52px; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); cursor: pointer; text-align: left; transition: background .18s ease, transform .18s ease; }
@@ -478,7 +496,8 @@ body.schedule-assignment-modal-open { overflow: hidden; }
 #controller-search { border-color: #d2d8d1; border-radius: 15px; background: #fff; box-shadow: 0 7px 18px rgba(37, 49, 41, .07); transition: border-color .2s ease, box-shadow .2s ease, background .2s ease, transform .2s ease; }
 #controller-search:hover { border-color: #b8c5bb; transform: translateY(-1px); }
 #controller-search:focus { border-color: var(--teal); outline: none; background: #fff; box-shadow: 0 0 0 4px rgba(15, 159, 145, .12), 0 10px 22px rgba(37, 49, 41, .1); transform: translateY(-1px); }
-#controller-search::-webkit-search-cancel-button { width: 14px; height: 14px; margin-right: 4px; cursor: pointer; }
+#controller-search::-webkit-search-cancel-button { appearance: none; -webkit-appearance: none; display: none; }
+#controller-search::-ms-clear { display: none; width: 0; height: 0; }
 .display-value-field { min-height: 39px; border-color: transparent !important; border-radius: 0 !important; background: #f3f8f7 !important; color: var(--role-primary); font-weight: 800; box-shadow: inset 0 -2px 0 var(--teal-soft); cursor: default; pointer-events: none; user-select: none; }
 .display-value-field:focus { border-color: transparent !important; outline: none; box-shadow: inset 0 -2px 0 var(--teal); }
 select.display-value-field { appearance: none; background-image: none !important; }
@@ -795,7 +814,7 @@ button,
 /* Activo */
 
 .mode-button.is-active{
-    background: url("imagenes/fondo_panel_1.jpeg") center / cover no-repeat;
+    
     border-color:#9fca7d;
     color:#ffff;
     box-shadow: inset 0 -3px 0 #72ad3a;
@@ -815,7 +834,7 @@ button,
 }
 
 .mode-button.special-mode.is-active{
-    background: url("imagenes/fondo_panel_1.jpeg") center / cover no-repeat;
+    
     border-color:#9fca7d;
     color:#ffff;
     box-shadow: inset 0 -3px 0 #72ad3a;
@@ -1047,7 +1066,7 @@ button,
 .schedule-table-container th { 
     position: sticky; 
     top: 0; 
-    background: url(imagenes/fondo_panel_1.jpeg) center center / cover no-repeat;
+    
 ; 
     color: white; }
     
@@ -1061,7 +1080,7 @@ button,
      
 .schedule-table-container th:first-child { 
     z-index: 2; 
-    background: url(imagenes/fondo_panel_1.jpeg) center center / cover no-repeat;
+  
  }
 
 .name-cell strong, .name-cell small { 
@@ -1192,8 +1211,8 @@ button,
     font-weight: 500;
     text-align: left;
 }
-.admin-role-controller-cell .table-row-actions,
-.admin-embedded-role .table-row-actions.is-floating {
+.admin-role-controller-cell .table-row-actions:not(.controller-row-actions),
+.admin-embedded-role .table-row-actions.is-floating:not(.controller-row-actions) {
     position: absolute;
     top: calc(100% - 1px);
     left: 0;
@@ -1220,10 +1239,10 @@ button,
 .admin-embedded-role .table-row-actions.is-floating[hidden] {
     display: none;
 }
-.admin-role-controller-cell .table-row-actions .table-update-button,
-.admin-role-controller-cell .table-row-actions .table-delete-button,
-.admin-embedded-role .table-row-actions.is-floating .table-update-button,
-.admin-embedded-role .table-row-actions.is-floating .table-delete-button {
+.admin-role-controller-cell .table-row-actions:not(.controller-row-actions) .table-update-button,
+.admin-role-controller-cell .table-row-actions:not(.controller-row-actions) .table-delete-button,
+.admin-embedded-role .table-row-actions.is-floating:not(.controller-row-actions) .table-update-button,
+.admin-embedded-role .table-row-actions.is-floating:not(.controller-row-actions) .table-delete-button {
     width: 100%;
     min-height: 30px;
     margin: 0;
@@ -1236,27 +1255,27 @@ button,
     font-weight: 700;
     text-align: left;
 }
-.admin-role-controller-cell .table-row-actions .table-update-button:not(:disabled):hover,
-.admin-embedded-role .table-row-actions.is-floating .table-update-button:not(:disabled):hover {
+.admin-role-controller-cell .table-row-actions:not(.controller-row-actions) .table-update-button:not(:disabled):hover,
+.admin-embedded-role .table-row-actions.is-floating:not(.controller-row-actions) .table-update-button:not(:disabled):hover {
     border-color: #e7ad22;
     background: #e7ad22;
     color: #fff;
 }
-.admin-role-controller-cell .table-row-actions .table-delete-button:not(:disabled):hover,
-.admin-embedded-role .table-row-actions.is-floating .table-delete-button:not(:disabled):hover {
+.admin-role-controller-cell .table-row-actions:not(.controller-row-actions) .table-delete-button:not(:disabled):hover,
+.admin-embedded-role .table-row-actions.is-floating:not(.controller-row-actions) .table-delete-button:not(:disabled):hover {
     border-color: #dc2626;
     background: #dc2626;
     color: #fff;
 }
-.admin-role-controller-cell .table-row-actions .table-update-button:focus-visible,
-.admin-role-controller-cell .table-row-actions .table-delete-button:focus-visible,
-.admin-embedded-role .table-row-actions.is-floating .table-update-button:focus-visible,
-.admin-embedded-role .table-row-actions.is-floating .table-delete-button:focus-visible {
+.admin-role-controller-cell .table-row-actions:not(.controller-row-actions) .table-update-button:focus-visible,
+.admin-role-controller-cell .table-row-actions:not(.controller-row-actions) .table-delete-button:focus-visible,
+.admin-embedded-role .table-row-actions.is-floating:not(.controller-row-actions) .table-update-button:focus-visible,
+.admin-embedded-role .table-row-actions.is-floating:not(.controller-row-actions) .table-delete-button:focus-visible {
     outline: 2px solid #91a28e;
     outline-offset: 2px;
 }
-.admin-role-controller-cell .table-row-actions button:disabled,
-.admin-embedded-role .table-row-actions.is-floating button:disabled {
+.admin-role-controller-cell .table-row-actions:not(.controller-row-actions) button:disabled,
+.admin-embedded-role .table-row-actions.is-floating:not(.controller-row-actions) button:disabled {
     color: #8b948b;
     background: #f5f6f4;
     cursor: not-allowed;
@@ -1324,7 +1343,7 @@ button,
     outline-offset: 2px;
 }
 
-.admin-embedded-role #schedule-assignment-modal[hidden] { display: none; }
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal[hidden] { display: none; }
 .admin-embedded-role #schedule-assignment-modal {
     position: fixed;
     inset: 0;
@@ -1369,7 +1388,7 @@ button,
     border: 1px solid var(--admin-line, #e2e7e1);
     background: #fff;
 }
-.admin-embedded-role #schedule-assignment-modal .admin-card-heading {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .admin-card-heading {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
@@ -1379,19 +1398,19 @@ button,
     padding: 0 0 10px;
     border-bottom: 1px solid var(--admin-line, #e2e7e1);
 }
-.admin-embedded-role #schedule-assignment-modal .admin-card-title {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .admin-card-title {
     display: flex;
     min-width: 0;
     align-items: center;
     gap: 10px;
 }
-.admin-embedded-role #schedule-assignment-modal .admin-card-title h2 {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .admin-card-title h2 {
     margin: 0;
     color: var(--admin-ink, var(--role-primary));
     font-size: 1.15rem;
     line-height: 1.25;
 }
-.admin-embedded-role #schedule-assignment-modal .admin-step-number {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .admin-step-number {
     display: inline-flex;
     flex: 0 0 30px;
     width: 30px;
@@ -1399,12 +1418,14 @@ button,
     align-items: center;
     justify-content: center;
     border-radius: 6px;
-    background: var(--admin-ink, var(--role-primary));
-    color: #fff;
+    --tw-bg-opacity: 1;
+    background-color: rgb(238 245 230 / var(--tw-bg-opacity, 1));
+    --tw-text-opacity: 1;
+    color: rgb(104 168 59 / var(--tw-text-opacity, 1));
     font-size: .75rem;
     font-weight: 800;
 }
-.admin-embedded-role #schedule-assignment-modal .admin-modal-close {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .admin-modal-close {
     display: inline-flex;
     flex: 0 0 36px;
     width: 36px;
@@ -1418,11 +1439,11 @@ button,
     font-size: 1.35rem;
     cursor: pointer;
 }
-.admin-embedded-role #schedule-assignment-modal .admin-modal-close:hover {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .admin-modal-close:hover {
     border-color: var(--admin-teal, var(--teal));
     color: var(--admin-teal, var(--teal));
 }
-.admin-embedded-role #schedule-assignment-modal .schedule-assignment-shell {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .schedule-assignment-shell {
     flex: 1 1 auto;
     min-height: 0;
     margin-top: 8px;
@@ -1433,14 +1454,14 @@ button,
     width: min(1360px, 100%);
     padding: 14px;
 }
-.admin-embedded-role #schedule-assignment-modal .schedule-grid {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .schedule-grid {
     display: grid;
     grid-template-columns: minmax(300px, .84fr) minmax(0, 1.16fr);
     align-items: start;
     gap: 12px;
 }
-.admin-embedded-role #schedule-assignment-modal .schedule-form-card,
-.admin-embedded-role #schedule-assignment-modal .calendar-card {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .schedule-form-card,
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .calendar-card {
     min-height: 0;
     padding: 14px;
     border: 1px solid var(--admin-line, #e2e7e1);
@@ -1448,22 +1469,22 @@ button,
     background: #fff;
     box-shadow: none;
 }
-.admin-embedded-role #schedule-assignment-modal .schedule-form-card .card-heading,
-.admin-embedded-role #schedule-assignment-modal .calendar-card .card-heading {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .schedule-form-card .card-heading,
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .calendar-card .card-heading {
     margin-bottom: 8px;
 }
-.admin-embedded-role #schedule-assignment-modal .schedule-form-card form {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .schedule-form-card form {
     gap: 9px;
 }
-.admin-embedded-role #schedule-assignment-modal .schedule-form-card label {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .schedule-form-card label {
     gap: 3px;
     color: var(--admin-ink, var(--role-primary));
     font-size: .68rem;
     letter-spacing: 0;
     text-transform: none;
 }
-.admin-embedded-role #schedule-assignment-modal .schedule-form-card input,
-.admin-embedded-role #schedule-assignment-modal .schedule-form-card select {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .schedule-form-card input,
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .schedule-form-card select {
     min-height: 34px;
     border: 1px solid #c8d1d7;
     border-radius: 5px;
@@ -1471,36 +1492,36 @@ button,
     box-shadow: none;
     font-size: .72rem;
 }
-.admin-embedded-role #schedule-assignment-modal .schedule-form-card input:focus,
-.admin-embedded-role #schedule-assignment-modal .schedule-form-card select:focus {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .schedule-form-card input:focus,
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .schedule-form-card select:focus {
     border-color: var(--admin-teal, var(--teal));
     box-shadow: 0 0 0 2px var(--admin-teal-soft, rgba(114, 173, 58, .16));
 }
-.admin-embedded-role #schedule-assignment-modal .admin-primary-button {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .admin-primary-button {
     border: 0;
     background: var(--admin-teal, #4f8d24);
     color: #fff;
     font-weight: 700;
 }
-.admin-embedded-role #schedule-assignment-modal .admin-secondary-button {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .admin-secondary-button {
     border: 1px solid var(--admin-line, #e2e7e1);
     background: #fff;
     color: var(--admin-ink, #46534a);
     font-weight: 700;
 }
-.admin-embedded-role #schedule-assignment-modal .schedule-assignment-actions {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .schedule-assignment-actions {
     flex: 0 0 auto;
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: 12px;
     margin-top: 12px;
 }
-.admin-embedded-role #schedule-assignment-modal .schedule-assignment-actions .primary-button[hidden] { display: none !important; }
-.admin-embedded-role #schedule-assignment-modal .schedule-assignment-actions button {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .schedule-assignment-actions .primary-button[hidden] { display: none !important; }
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .schedule-assignment-actions button {
     width: auto;
     min-width: 120px;
 }
-.admin-embedded-role #schedule-assignment-modal .calendar-clear-button {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .calendar-clear-button {
     flex: 0 0 auto;
     width: auto;
     min-width: 76px;
@@ -1509,47 +1530,47 @@ button,
     border-radius: 6px;
     font-size: .68rem;
 }
-.admin-embedded-role #schedule-assignment-modal .calendar-panel,
-.admin-embedded-role #schedule-assignment-modal .routes-panel,
-.admin-embedded-role #schedule-assignment-modal .turnos-panel {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .calendar-panel,
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .routes-panel,
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .turnos-panel {
     min-height: 0;
     height: auto;
 }
-.admin-embedded-role #schedule-assignment-modal .calendar-tabs {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .calendar-tabs {
     gap: 8px;
     margin-bottom: 8px;
 }
-.admin-embedded-role #schedule-assignment-modal .calendar-tab {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .calendar-tab {
     min-height: 32px;
     padding: 6px 4px 8px;
     font-size: .64rem;
 }
-.admin-embedded-role #schedule-assignment-modal .calendar-modes {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .calendar-modes {
     grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
     gap: 5px;
     padding: 0;
     margin-bottom: 6px;
 }
-.admin-embedded-role #schedule-assignment-modal .mode-button {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .mode-button {
     min-height: 32px;
     padding: 0 6px;
     font-size: .64rem;
 }
-.admin-embedded-role #schedule-assignment-modal .mini-calendar {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .mini-calendar {
     gap: 3px;
     padding: 0;
 }
-.admin-embedded-role #schedule-assignment-modal .day {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .day {
     min-height: clamp(26px, 4vh, 36px);
     border-radius: 6px;
 }
-.admin-embedded-role #schedule-assignment-modal .weekday {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .weekday {
     font-size: .62rem;
 }
-.admin-embedded-role #schedule-assignment-modal .day small {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .day small {
     margin-top: 2px;
 }
-.admin-embedded-role #schedule-assignment-modal .selection-summary {
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .selection-summary {
     gap: 8px;
     margin-top: 6px;
     padding-top: 6px;
@@ -1557,7 +1578,7 @@ button,
 }
 
 @media (max-width: 900px) {
-    .admin-embedded-role #schedule-assignment-modal .schedule-grid {
+    :is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .schedule-grid {
         grid-template-columns: minmax(0, 1fr);
     }
 }
@@ -1569,8 +1590,8 @@ button,
     .admin-embedded-role #schedule-assignment-modal .schedule-assignment-panel {
         padding: 10px;
     }
-    .admin-embedded-role #schedule-assignment-modal .schedule-form-card,
-    .admin-embedded-role #schedule-assignment-modal .calendar-card {
+    :is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .schedule-form-card,
+    :is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .calendar-card {
         padding: 10px;
     }
 }
@@ -1601,4 +1622,1336 @@ button,
 .table-update-button,
 .table-delete-button {
     min-height: 34px;
+}
+
+body.schedule-modal-mode {
+    --admin-ink: #253129;
+    --admin-line: #e2e7e1;
+    --admin-muted: #657166;
+    --admin-teal: #4f8d24;
+    --admin-teal-soft: rgba(114, 173, 58, .14);
+}
+
+.schedule-modal-mode .schedule-table-month-toolbar {
+    gap: 16px;
+    margin: 0 0 16px;
+    padding: 0 0 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.schedule-modal-mode .schedule-table-month-toolbar .month-controls {
+    display: inline-flex;
+    flex: 0 1 auto;
+    max-width: 100%;
+    min-height: 35px;
+    align-items: center;
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid #e2e7e1;
+    border-radius: 10px;
+    background: #fff;
+    color: #46534a;
+}
+
+.schedule-modal-mode .schedule-table-month-toolbar .month-controls button {
+    display: inline-flex;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 33px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: #fff;
+    color: #657166;
+    cursor: pointer;
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+.schedule-modal-mode .schedule-table-month-toolbar .month-controls button:not(:disabled):hover {
+    background: #f3f5f2;
+    color: #202a23;
+}
+
+.schedule-modal-mode .schedule-table-month-toolbar .month-controls strong {
+    flex: 1 1 auto;
+    min-width: clamp(88px, 10vw, 112px);
+    padding: 0 8px;
+    color: #46534a;
+    font-size: .66rem;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.schedule-modal-mode .schedule-table-month-toolbar .toolbar-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
+}
+
+.schedule-modal-mode .schedule-table-month-toolbar .record-count {
+    color: #657166;
+    font-size: .74rem;
+    white-space: nowrap;
+}
+
+.schedule-modal-mode .schedule-table-month-toolbar .button-excel,
+.schedule-modal-mode .schedule-table-month-toolbar .button-subir {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: .74rem;
+}
+
+.schedule-modal-mode .schedule-table-month-toolbar .module-brand-logo-subir {
+    width: 16px;
+    height: 16px;
+    margin-left: 7px;
+    object-fit: contain;
+    vertical-align: middle;
+}
+
+.schedule-modal-mode .admin-role-schedule-toolbar {
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) minmax(160px, 190px) auto;
+    align-items: end;
+    gap: 12px;
+    margin: 0 0 14px;
+}
+
+.schedule-modal-mode .admin-role-schedule-toolbar .admin-controller-search {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+    color: #657166;
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.schedule-modal-mode .admin-role-schedule-toolbar .controller-filter-label {
+    display: block;
+    margin-bottom: 0;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+}
+
+.schedule-modal-mode .admin-role-schedule-toolbar .controller-filter-field {
+    position: relative;
+    display: block;
+    height: 42px;
+}
+
+.schedule-modal-mode .admin-role-schedule-toolbar .controller-filter-field input,
+.schedule-modal-mode .admin-role-schedule-toolbar .admin-controller-filter select {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #e2e7e1;
+    border-radius: 10px;
+    background-color: #fff;
+    color: #253129;
+    font: inherit;
+    font-size: .78rem;
+    outline: none;
+}
+
+.schedule-modal-mode .admin-role-schedule-toolbar .controller-filter-field input {
+    padding-right: 34px;
+    padding-left: 36px;
+    background-image: url("imagenes/icons/busqueda.png");
+    background-position: 13px center;
+    background-repeat: no-repeat;
+    background-size: 12px 12px;
+}
+
+.schedule-modal-mode .admin-role-schedule-toolbar .admin-controller-filter {
+    display: block;
+    min-width: 0;
+}
+
+.schedule-modal-mode .admin-role-schedule-toolbar .admin-controller-filter select {
+    padding-left: 36px;
+    background-image: url("imagenes/icons/filtro-de-barras.png");
+    background-position: 15px center;
+    background-repeat: no-repeat;
+    background-size: 13px 13px;
+    cursor: pointer;
+}
+
+.schedule-modal-mode .admin-role-schedule-toolbar .controller-filter-field input:focus,
+.schedule-modal-mode .admin-role-schedule-toolbar .admin-controller-filter select:focus {
+    border-color: #72ad3a;
+    box-shadow: 0 0 0 3px rgba(114, 173, 58, .14);
+}
+
+.schedule-modal-mode .admin-role-schedule-toolbar .controller-filter-clear {
+    position: absolute;
+    top: 50%;
+    right: 5px;
+    display: grid;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #657166;
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+    transform: translateY(-50%);
+}
+
+.schedule-modal-mode .admin-role-schedule-toolbar .controller-filter-clear:hover {
+    background: rgba(114, 173, 58, .14);
+    color: #4f8d24;
+}
+
+.schedule-modal-mode .admin-role-schedule-toolbar .controller-filter-clear[hidden] {
+    display: none;
+}
+
+.schedule-modal-mode .admin-role-schedule-toolbar .admin-create-controller-button {
+    display: inline-flex;
+    width: auto;
+    min-width: 174px;
+    height: 42px;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: #4f8d24;
+    color: #fff;
+    cursor: pointer;
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.schedule-modal-mode .admin-role-schedule-toolbar .admin-create-controller-button:hover {
+    background: #447a1e;
+}
+
+.schedule-modal-mode .admin-role-schedule-toolbar .schedule-assignment-open::before {
+    display: none;
+}
+
+.schedule-modal-mode .admin-role-schedule-toolbar .admin-role-assignment-plus-icon {
+    display: block;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+
+.schedule-modal-mode .admin-role-schedule-toolbar .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-assignment-panel {
+    padding: 18px;
+    border-radius: 8px;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .admin-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .admin-primary-button,
+.schedule-modal-mode #schedule-assignment-modal .admin-secondary-button {
+    display: inline-flex;
+    height: 40px;
+    min-width: 120px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .admin-secondary-button {
+    border: 1px solid #e2e7e1;
+    background: #fff;
+    color: #46534a;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .admin-primary-button {
+    border: 0;
+    background: #4f8d24;
+    color: #fff;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .admin-primary-button:hover {
+    background: #447a1e;
+}
+
+@media (max-width: 760px) {
+    .schedule-modal-mode .admin-role-schedule-toolbar {
+        grid-template-columns: minmax(0, 1fr) minmax(145px, .75fr);
+    }
+
+    .schedule-modal-mode .admin-role-schedule-toolbar .admin-create-controller-button {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .schedule-modal-mode .schedule-table-month-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .schedule-modal-mode .schedule-table-month-toolbar .toolbar-actions {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 460px) {
+    .schedule-modal-mode .admin-role-schedule-toolbar {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .schedule-modal-mode .admin-role-schedule-toolbar .admin-create-controller-button {
+        grid-column: 1;
+    }
+}
+
+@media (max-width: 760px) {
+    .schedule-modal-mode #schedule-assignment-modal .schedule-assignment-panel {
+        padding: 10px;
+    }
+}
+
+.schedule-modal-mode #schedule-assignment-modal.schedule-assignment-drawer[hidden] {
+    display: none !important;
+}
+
+.schedule-modal-mode #schedule-assignment-modal.schedule-assignment-drawer {
+    position: fixed;
+    z-index: 1002;
+    inset: 0;
+    display: flex;
+    justify-content: flex-end;
+    overflow: hidden;
+    padding: 0;
+    color: var(--admin-ink, #26352a);
+    background: transparent;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .admin-history-drawer-backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: rgba(18, 30, 21, .3);
+    opacity: 0;
+    transition: opacity .25s ease;
+    cursor: default;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-assignment-drawer-panel {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: min(1100px, 100vw);
+    max-width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    flex-direction: column;
+    overflow: hidden;
+    border-left: 1px solid var(--admin-line, rgba(37, 49, 41, .12));
+    background: #fff;
+    box-shadow: var(--admin-shadow, -16px 0 40px rgba(25, 45, 28, .14));
+    transform: translateX(100%);
+    transition: transform .3s cubic-bezier(.16, 1, .3, 1);
+}
+
+.schedule-modal-mode #schedule-assignment-modal.is-open .admin-history-drawer-backdrop {
+    opacity: 1;
+}
+
+.schedule-modal-mode #schedule-assignment-modal.is-open .schedule-assignment-drawer-panel {
+    transform: translateX(0);
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-assignment-close {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--admin-line, rgba(37, 49, 41, .12));
+    border-radius: 9px;
+    color: var(--admin-ink, #253129);
+    background: #fff;
+    font-size: var(--ui-font-md, 16px);
+    line-height: 1;
+    cursor: pointer;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-assignment-close:hover {
+    border-color: var(--brand-green, #72ad3a);
+    background: var(--brand-soft, #edf5e7);
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-assignment-drawer-body {
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: auto;
+    padding: 15px 20px 20px;
+    background: #fff;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-grid {
+    grid-template-columns: minmax(100px, .65fr) minmax(0, 1.18fr);
+    align-items: stretch;
+    gap: 18px;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-form-card,
+.schedule-modal-mode #schedule-assignment-modal .calendar-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    animation: none;
+    padding: 18px;
+    border: 1px solid #e3e9e1;
+    border-radius: 11px;
+    background: #fff;
+    
+}
+
+
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-form-card form {
+    margin-top: 15px;
+    flex: 1 1 auto;
+    align-content: start;
+    gap: 14px;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-form-card label {
+    gap: 7px;
+    color: var(--admin-ink, #253129);
+    font-size: var(--ui-font-sm, 14px);
+    letter-spacing: 0;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-form-card input,
+.schedule-modal-mode #schedule-assignment-modal .schedule-form-card select {
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid rgba(37, 49, 41, .14);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .88);
+    color: var(--admin-ink, #253129);
+    outline: none;
+    transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+:is(.admin-embedded-role, .schedule-modal-mode) #schedule-assignment-modal .schedule-form-card .schedule-select-field > select {
+    padding-right: 42px;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: none;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-form-card input:focus,
+.schedule-modal-mode #schedule-assignment-modal .schedule-form-card select:focus {
+    border-color: var(--brand-green, #68a83b);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(104, 168, 59, .14);
+}
+
+.schedule-modal-mode #schedule-assignment-modal #controller-search {
+    padding-right: 42px;
+    padding-left: 40px;
+}
+
+#controller-credential.controller-credential-display {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    padding: 0 14px;
+    border: 1px solid transparent !important;
+    border-radius: 12px !important;
+    background: rgba(237, 245, 231, .72) !important;
+    box-shadow: none;
+    color: var(--brand-green-dark, #346532);
+    cursor: default;
+    pointer-events: none;
+    font-size: var(--ui-font-sm, 14px) !important;
+    font-weight: 600 !important;
+    line-height: 1.3;
+}
+
+#controller-credential.controller-credential-display.is-empty {
+    background: #f3f4f6 !important;
+    color: var(--admin-muted, #64748b);
+    font-weight: 600 !important;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #route-select:not(:disabled),
+.schedule-modal-mode #schedule-assignment-modal #shift-select:not(:disabled) {
+    cursor: pointer;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #route-select:disabled,
+.schedule-modal-mode #schedule-assignment-modal #shift-select:disabled {
+    cursor: not-allowed;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .code-preview {
+    min-height: 44px;
+    align-items: center;
+    padding: 12px 14px;
+    border: 1px solid #e3ebdf;
+    border-radius: 12px;
+    background: #f7faf4;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .code-preview strong {
+    color: #3d5e18;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-form-card .card-heading,
+.schedule-modal-mode #schedule-assignment-modal .calendar-card .card-heading {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e8ede7;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-assignment-shell {
+    margin: 0;
+    overflow: visible;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-assignment-drawer-footer {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    padding: 14px 24px;
+    border-top: 1px solid var(--admin-line, rgba(37, 49, 41, .12));
+    background: var(--admin-soft, #f8faf7);
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-assignment-actions {
+    width: 100%;
+    margin-top: 0;
+    display: grid;
+    grid-template-columns: minmax(120px, auto) minmax(0, 1fr);
+    gap: 12px;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-assignment-actions button {
+    min-width: 132px;
+    min-height: 44px;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .admin-secondary-button {
+    border-color: var(--admin-line, rgba(37, 49, 41, .12));
+    color: var(--admin-ink, #253129);
+}
+
+.schedule-modal-mode #schedule-assignment-modal .admin-secondary-button:hover {
+    background: var(--admin-soft, #f4f7f2);
+}
+
+.schedule-modal-mode #schedule-assignment-modal .admin-primary-button {
+    background: #68a83b;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .admin-primary-button:hover {
+    background: #589230;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar-modes.schedule-calendar-mode-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0;
+    margin: 0;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-mode-chips {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar-modes .schedule-mode-chip {
+    display: inline-flex;
+    width: auto;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    background: #fff;
+    color: #475569;
+    font-size: var(--ui-font-xs, 12px);
+    font-weight: 600;
+    letter-spacing: 0;
+    white-space: nowrap;
+    box-shadow: none;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar-modes .schedule-mode-chip:hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    transform: none;
+    box-shadow: none;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar-modes .schedule-mode-chip.is-active {
+    border-color: #68a83b;
+    background: #68a83b;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(104, 168, 59, .2);
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-mode-chip-dot,
+.schedule-modal-mode #schedule-assignment-modal .schedule-calendar-legend i {
+    display: inline-block;
+    flex: 0 0 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #68a83b;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-mode-chip-dot.is-module {
+    background: #10b981;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-mode-chip-dot.is-rest,
+.schedule-modal-mode #schedule-assignment-modal .schedule-calendar-legend .is-rest {
+    background: #94a3b8;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-mode-chip-dot.is-vacation,
+.schedule-modal-mode #schedule-assignment-modal .schedule-calendar-legend .is-vacation {
+    background: #0ea5e9;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar-modes .schedule-mode-chip.is-active .schedule-mode-chip-dot {
+    background: #fff;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker {
+    position: relative;
+    flex: 1 1 230px;
+    min-width: 170px;
+    max-width: 260px;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker-toggle {
+    display: flex;
+    width: 100%;
+    min-height: 34px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 11px;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    background: #f8fafc;
+    color: #475569;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker-toggle:hover,
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker-toggle[aria-expanded="true"] {
+    border-color: #cbd5e1;
+    background: #f1f5f9;
+    box-shadow: none;
+    transform: none;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker-toggle.is-active {
+    border-color: #1f2937;
+    background: #1f2937;
+    color: #fff;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker-toggle:focus-visible {
+    outline: 2px solid rgba(104, 168, 59, .45);
+    outline-offset: 2px;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker-code {
+    color: var(--admin-muted, #617064);
+    font-size: var(--ui-font-xs, 12px);
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker-toggle.is-active .calendar-mode-picker-code {
+    color: rgba(255, 255, 255, .72);
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker-chevron {
+    display: inline-flex;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    color: currentColor;
+    line-height: 0;
+    transition: transform .16s ease;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker-chevron svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker-toggle[aria-expanded="true"] .calendar-mode-picker-chevron {
+    transform: rotate(180deg);
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker-menu[hidden] {
+    display: none !important;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 20;
+    display: flex;
+    width: min(340px, calc(100vw - 32px));
+    max-height: min(360px, calc(100dvh - 180px));
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid #dfe7df;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 14px 32px rgba(37, 49, 41, .18);
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker-search-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar-mode-picker-search {
+    width: 100%;
+    min-height: 36px;
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: var(--admin-ink, #253129);
+    outline: none;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar-mode-picker-search:focus {
+    border-color: #68a83b;
+    box-shadow: 0 0 0 2px rgba(104, 168, 59, .14);
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker-options {
+    display: grid;
+    min-height: 0;
+    gap: 2px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 3px;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option[hidden] {
+    display: none !important;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto 22px;
+    min-height: 40px;
+    align-items: center;
+    justify-content: stretch;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #fff;
+    color: #344435;
+    cursor: pointer;
+    text-align: left;
+    transition: background .14s ease, color .14s ease;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option:hover,
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option:focus-visible {
+    border-color: transparent;
+    outline: none;
+    background: #f7faf4;
+    box-shadow: none;
+    color: #3d5e18;
+    transform: none;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option.is-active {
+    border-color: transparent;
+    background: #eef5e6;
+    box-shadow: none;
+    color: #3d5e18;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #68a83b;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option-dot.is-rest {
+    background: #94a3b8;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option-dot.is-vacation {
+    background: #0ea5e9;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option-dot.is-module {
+    background: #10b981;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option-dot.is-rest-change {
+    background: #f59e0b;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option-dot.is-festive {
+    background: #8b5cf6;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option-dot.is-absence {
+    background: #f43f5e;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option-dot.is-incapacity {
+    background: #f97316;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option-dot.is-sefi {
+    background: #14b8a6;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option-dot.is-special {
+    background: #f59e0b;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option-code {
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: var(--ui-font-xs, 12px);
+    font-weight: 600;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option[data-mode-tone="module"] .calendar-mode-option-code {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option[data-mode-tone="rest-change"] .calendar-mode-option-code {
+    background: #fffbeb;
+    color: #b45309;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option[data-mode-tone="festive"] .calendar-mode-option-code {
+    background: #f5f3ff;
+    color: #6d28d9;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option[data-mode-tone="absence"] .calendar-mode-option-code {
+    background: #fff1f2;
+    color: #be123c;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option[data-mode-tone="incapacity"] .calendar-mode-option-code {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option[data-mode-tone="sefi"] .calendar-mode-option-code {
+    background: #f0fdfa;
+    color: #0f766e;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-option-order {
+    color: #94a3b8;
+    font-size: var(--ui-font-xs, 12px);
+    text-align: right;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker-empty {
+    margin: 0;
+    padding: 10px 8px;
+    color: #64748b;
+    font-size: var(--ui-font-xs, 12px);
+    text-align: center;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker-empty[hidden] {
+    display: none;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar-modes .schedule-calendar-erase {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: #64748b;
+    font-size: var(--ui-font-xs, 12px);
+    font-weight: 500;
+    white-space: nowrap;
+    box-shadow: none;
+    margin-left: auto;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar-modes .schedule-calendar-erase svg,
+.schedule-modal-mode #schedule-assignment-modal .calendar-undo-button svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar-modes .schedule-calendar-erase:hover,
+.schedule-modal-mode #schedule-assignment-modal #calendar-modes .schedule-calendar-erase.is-active {
+    border-color: #fee2e2;
+    background: #fef2f2;
+    color: #b91c1c;
+    box-shadow: none;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-undo-button {
+    display: inline-flex;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+    color: #64748b;
+    font-size: var(--ui-font-xs, 12px);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-undo-button:disabled {
+    opacity: .48;
+    cursor: not-allowed;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .calendar-undo-button:not(:disabled):hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-calendar-heading-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-calendar-heading-actions .schedule-assignment-close {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 8px;
+    font-size: 18px;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-mode-extra-controls {
+    display: flex;
+    flex: 1 0 100%;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-calendar-summary {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-left: auto;
+    color: #8793a6;
+    font-size: var(--ui-font-xs, 12px);
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-calendar-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.schedule-modal-mode #schedule-assignment-modal .schedule-calendar-legend .is-special {
+    background: #f59e0b;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day:not(.blank) {
+    min-height: 48px;
+    border-color: transparent;
+    border-radius: 11px;
+    background: #f8fafc;
+    color: #111827;
+    font-size: var(--ui-font-sm, 14px);
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day:not(.blank):hover:not(:disabled) {
+    border-color: #dbe5d6;
+    background: #f1f5f9;
+    transform: translateY(-1px);
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.work {
+    border-color: #9cc177 !important;
+    background: #eef5e6 !important;
+    color: #3d5e18 !important;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.work small {
+    color: #3d5e18 !important;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.rest {
+    border-color: #e2e8f0 !important;
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.rest small {
+    color: #64748b !important;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.vacation {
+    border-color: #bae6fd !important;
+    background: #f0f9ff !important;
+    color: #075985 !important;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.vacation small {
+    color: #0369a1 !important;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-module {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-module small {
+    color: #047857;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-rest-change {
+    border-color: #fcd34d;
+    background: #fffbeb;
+    color: #b45309;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-rest-change small {
+    color: #b45309;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-festive {
+    border-color: #c4b5fd;
+    background: #f5f3ff;
+    color: #6d28d9;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-festive small {
+    color: #6d28d9;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-absence {
+    border-color: #fda4af;
+    background: #fff1f2;
+    color: #be123c;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-absence small {
+    color: #be123c;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-incapacity {
+    border-color: #fdba74;
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-incapacity small {
+    color: #c2410c;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-sefi {
+    border-color: #99f6e4;
+    background: #f0fdfa;
+    color: #0f766e;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-sefi small {
+    color: #0f766e;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-rest {
+    border-color: #cbd5e1;
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-rest small {
+    color: #64748b;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-vacation {
+    border-color: #bae6fd;
+    background: #f0f9ff;
+    color: #075985;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-vacation small {
+    color: #0369a1;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-special {
+    border-color: #fcd34d;
+    background: #fffbeb;
+    color: #b45309;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.special-special small {
+    color: #b45309;
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.editing-day {
+    border: 2px solid #d99a00;
+    background: #fff1c2;
+    color: #704b00;
+    box-shadow: 0 0 0 2px rgba(217, 154, 0, .2);
+}
+
+.schedule-modal-mode #schedule-assignment-modal #calendar .day.editing-day small {
+    color: #936200;
+    font-weight: 800;
+}
+
+.schedule-modal-mode.calendar-is-dragging #schedule-assignment-modal #calendar .day:not(.blank) {
+    cursor: crosshair;
+}
+
+@media (max-width: 820px) {
+    .schedule-modal-mode #schedule-assignment-modal .schedule-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .schedule-modal-mode #schedule-assignment-modal #calendar-modes.schedule-calendar-mode-controls {
+        align-items: stretch;
+    }
+
+    .schedule-modal-mode #schedule-assignment-modal .schedule-mode-chips {
+        flex-basis: 100%;
+    }
+
+    .schedule-modal-mode #schedule-assignment-modal .calendar-mode-picker {
+        flex: 1 1 190px;
+    }
+
+    .schedule-modal-mode #schedule-assignment-modal .schedule-mode-extra-controls .schedule-calendar-erase {
+        width: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .schedule-modal-mode #schedule-assignment-modal .schedule-assignment-actions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .schedule-modal-mode #schedule-assignment-modal .schedule-assignment-actions button {
+        width: 100%;
+    }
+
+    .schedule-modal-mode #schedule-assignment-modal .schedule-calendar-heading-actions {
+        gap: 5px;
+    }
+}
+
+@media (max-width: 760px) {
+    .schedule-modal-mode #schedule-assignment-modal .schedule-assignment-drawer-body {
+        padding: 12px;
+    }
+
+    .schedule-modal-mode #schedule-assignment-modal .schedule-assignment-drawer-footer {
+        padding: 12px 16px;
+    }
+
+    .schedule-modal-mode #schedule-assignment-modal .schedule-form-card,
+    .schedule-modal-mode #schedule-assignment-modal .calendar-card {
+        height: auto;
+        padding: 12px;
+    }
+}
+
+@media (min-width: 821px) and (min-height: 760px) {
+    .schedule-modal-mode #schedule-assignment-modal .schedule-assignment-drawer-body {
+        display: flex;
+        overflow: hidden;
+        padding: 14px 18px;
+    }
+
+    .schedule-modal-mode #schedule-assignment-modal .schedule-grid {
+        flex: 1 1 auto;
+        height: 100%;
+        min-height: 0;
+        gap: 14px;
+    }
+
+    .schedule-modal-mode #schedule-assignment-modal .schedule-form-card,
+    .schedule-modal-mode #schedule-assignment-modal .calendar-card {
+        height: 100%;
+        min-height: 0;
+        padding: 16px;
+    }
+
+    .schedule-modal-mode #schedule-assignment-modal .schedule-form-card form {
+        gap: 10px;
+    }
+
+    .schedule-modal-mode #schedule-assignment-modal .schedule-form-card label {
+        gap: 5px;
+    }
+
+    .schedule-modal-mode #schedule-assignment-modal #calendar {
+        gap: 6px;
+    }
+
+    .schedule-modal-mode #schedule-assignment-modal #calendar .day:not(.blank) {
+        min-height: 44px;
+    }
+
+    .schedule-modal-mode #schedule-assignment-modal .schedule-calendar-summary {
+        gap: 8px;
+        margin-top: 12px;
+        padding-top: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .schedule-modal-mode #schedule-assignment-modal .admin-history-drawer-backdrop,
+    .schedule-modal-mode #schedule-assignment-modal .schedule-assignment-drawer-panel {
+        transition-duration: .01ms;
+    }
+}
+
+.schedule-name-cell-actions {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 30px;
+    align-items: center;
+    gap: 4px;
+}
+
+.schedule-name-cell-actions .person-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.schedule-name-cell-actions .person-button {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.schedule-name-cell-actions .table-actions-toggle {
+    flex: 0 0 24px;
+}
+
+.schedule-name-cell-actions .table-row-actions {
+    position: absolute;
+    top: calc(100% - 1px);
+    right: 0;
+    z-index: 5;
 }

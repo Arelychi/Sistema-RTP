@@ -1082,7 +1082,11 @@ def create_controller(controller: dict) -> dict:
     return dict(zip(("id", "nombre", "credencial", "sexo", "mod1", "active"), row))
 
 
-def update_controller(controller_id: int, payload: dict) -> dict | None:
+def update_controller(
+    controller_id: int,
+    payload: dict,
+    module_scope: int | None = None,
+) -> dict | None:
     nombre = normalize_display_text(payload.get("nombre"))
     sexo = normalize_display_text(payload.get("sexo"))
     with get_connection() as connection:
@@ -1091,10 +1095,19 @@ def update_controller(controller_id: int, payload: dict) -> dict | None:
                 """
                 UPDATE catalogos.controladores
                 SET nombre = %s, credencial = %s, sexo = %s, mod1 = %s, active = %s
-                WHERE id = %s
+                WHERE id = %s AND (%s::smallint IS NULL OR mod1 = %s)
                 RETURNING id, nombre, credencial, sexo, mod1, active
                 """,
-                (nombre, payload["credencial"], sexo, payload.get("mod1", 1), payload.get("active", True), controller_id),
+                (
+                    nombre,
+                    payload["credencial"],
+                    sexo,
+                    payload.get("mod1", 1),
+                    payload.get("active", True),
+                    controller_id,
+                    module_scope,
+                    module_scope,
+                ),
             )
             row = cursor.fetchone()
             if row is None:
@@ -1503,12 +1516,21 @@ def refresh_analysis_tables(
         connection.commit()
 
 
-def update_controller_status(controller_id: int, active: bool) -> dict | None:
+def update_controller_status(
+    controller_id: int,
+    active: bool,
+    module_scope: int | None = None,
+) -> dict | None:
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
-                "UPDATE catalogos.controladores SET active = %s WHERE id = %s RETURNING id, active",
-                (active, controller_id),
+                """
+                UPDATE catalogos.controladores
+                SET active = %s
+                WHERE id = %s AND (%s::smallint IS NULL OR mod1 = %s)
+                RETURNING id, active
+                """,
+                (active, controller_id, module_scope, module_scope),
             )
             row = cursor.fetchone()
             if row is None:
@@ -1560,10 +1582,16 @@ def set_monthly_role_activation(module_number: int, month: int, year: int, activ
     return result
 
 
-def delete_controller(controller_id: int) -> bool:
+def delete_controller(controller_id: int, module_scope: int | None = None) -> bool:
     with get_connection() as connection:
         with connection.cursor() as cursor:
-            cursor.execute("DELETE FROM catalogos.controladores WHERE id = %s", (controller_id,))
+            cursor.execute(
+                """
+                DELETE FROM catalogos.controladores
+                WHERE id = %s AND (%s::smallint IS NULL OR mod1 = %s)
+                """,
+                (controller_id, module_scope, module_scope),
+            )
             deleted = cursor.rowcount > 0
         connection.commit()
     return deleted
@@ -2233,14 +2261,17 @@ def fetch_routes(module_number: int) -> list[dict]:
                   SELECT r.id, r.nomenclatura, r.ruta, r.origen, r.destino, r.servicio,
                       r.estado, r.mod1, r.tipos, tr.descripcion AS tipos_descripcion, FALSE AS is_external,
                       COALESCE((
-                          SELECT json_agg(json_build_object('id', m.id, 'nombre', m.nombre) ORDER BY m.id)
+                          SELECT json_agg(
+                              json_build_object(
+                                  'id', m.id,
+                                  'nombre', m.nombre,
+                                  'estado', CASE WHEN m.id = r.mod1 THEN r.estado ELSE shared.estado END
+                              ) ORDER BY m.id
+                          )
                           FROM catalogos.modulos AS m
-                          WHERE m.id = r.mod1
-                             OR EXISTS (
-                                 SELECT 1
-                                 FROM catalogos.modulo_ruta AS shared
-                                 WHERE shared.ruta_id = r.id AND shared.modulo_id = m.id
-                             )
+                          LEFT JOIN catalogos.modulo_ruta AS shared
+                              ON shared.ruta_id = r.id AND shared.modulo_id = m.id
+                          WHERE m.id = r.mod1 OR shared.id IS NOT NULL
                       ), '[]'::json) AS shared_modules
                   FROM catalogos.rutas AS r
                   LEFT JOIN catalogos.tipos_rutas AS tr ON tr.id = r.tipos
@@ -2250,14 +2281,17 @@ def fetch_routes(module_number: int) -> list[dict]:
                       r.origen, r.destino, r.servicio, mr.estado, r.mod1, r.tipos, tr.descripcion AS tipos_descripcion,
                       TRUE AS is_external,
                       COALESCE((
-                          SELECT json_agg(json_build_object('id', m.id, 'nombre', m.nombre) ORDER BY m.id)
+                          SELECT json_agg(
+                              json_build_object(
+                                  'id', m.id,
+                                  'nombre', m.nombre,
+                                  'estado', CASE WHEN m.id = r.mod1 THEN r.estado ELSE shared.estado END
+                              ) ORDER BY m.id
+                          )
                           FROM catalogos.modulos AS m
-                          WHERE m.id = r.mod1
-                             OR EXISTS (
-                                 SELECT 1
-                                 FROM catalogos.modulo_ruta AS shared
-                                 WHERE shared.ruta_id = r.id AND shared.modulo_id = m.id
-                             )
+                          LEFT JOIN catalogos.modulo_ruta AS shared
+                              ON shared.ruta_id = r.id AND shared.modulo_id = m.id
+                          WHERE m.id = r.mod1 OR shared.id IS NOT NULL
                       ), '[]'::json) AS shared_modules
                   FROM catalogos.rutas AS r
                   JOIN catalogos.modulo_ruta AS mr ON mr.ruta_id = r.id
@@ -3187,6 +3221,53 @@ def delete_catalog_item(table: str, item_id: int) -> bool:
             deleted = cursor.rowcount > 0
         connection.commit()
     return deleted
+
+
+def delete_catalog_items_by_ids(table: str, item_ids: list[int]) -> list[dict]:
+    catalogs = {
+        "tipos_rutas": (
+            "catalogos.tipos_rutas",
+            ("id", "descripcion", "activo"),
+        ),
+        "estados_especiales": (
+            "catalogos.estados_especiales",
+            ("id", "codigo", "descripcion", "categoria", "activo"),
+        ),
+        "servicio": (
+            "catalogos.servicio",
+            ("id", "nombre", "activo"),
+        ),
+    }
+    catalog = catalogs.get(table)
+    if catalog is None:
+        raise ValueError("Catálogo no válido para eliminación masiva.")
+
+    unique_ids = list(dict.fromkeys(item_ids))
+    if not unique_ids:
+        raise ValueError("Selecciona al menos un registro.")
+
+    table_name, columns = catalog
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                f"SELECT {', '.join(columns)} FROM {table_name} "
+                "WHERE id = ANY(%s) ORDER BY id FOR UPDATE",
+                (unique_ids,),
+            )
+            rows = cursor.fetchall()
+            items = [_catalog_item(columns, row) for row in rows]
+            if {item["id"] for item in items} != set(unique_ids):
+                raise ValueError("Uno de los registros seleccionados ya no está disponible.")
+
+            cursor.execute(
+                f"DELETE FROM {table_name} WHERE id = ANY(%s) RETURNING id",
+                (unique_ids,),
+            )
+            deleted_ids = {row[0] for row in cursor.fetchall()}
+            if deleted_ids != set(unique_ids):
+                raise ValueError("No se pudieron eliminar todos los registros seleccionados.")
+        connection.commit()
+    return items
 
 
 def delete_turnos_by_ids(turno_ids: list[int]) -> list[int]:

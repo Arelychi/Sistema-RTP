@@ -7,6 +7,9 @@
   <title>Rol mensual | Administrador</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='rol_de_controladores.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='admin/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='table_row_actions.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='tipografia_sistema.css') }}">
+  <script src="{{ url_for('static', filename='admin_table_interactions.js') }}" defer></script>
 </head>
 <body
   class="admin-page-body module-page admin-embedded-role admin-role-standalone"
@@ -23,13 +26,13 @@
       <div class="admin-sidebar-brand">
         <img class="admin-brand-logo" src="{{ url_for('static', filename='imagenes/logo_blanco_1.png') }}" alt="Logo RTP">
         <h2>Administrador</h2>
-        <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Cerrar menú lateral" aria-expanded="true" title="Cerrar menú lateral"><span data-sidebar-icon aria-hidden="true">‹</span></button>
+        <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Cerrar menú lateral" aria-expanded="true" title="Cerrar menú lateral"><span data-sidebar-icon aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.70711 9.71069C5.31658 10.1012 5.31658 10.7344 5.70711 11.1249L10.5993 16.0123C11.3805 16.7927 12.6463 16.7924 13.4271 16.0117L18.3174 11.1213C18.708 10.7308 18.708 10.0976 18.3174 9.70708C17.9269 9.31655 17.2937 9.31655 16.9032 9.70708L12.7176 13.8927C12.3271 14.2833 11.6939 14.2832 11.3034 13.8927L7.12132 9.71069C6.7308 9.32016 6.09763 9.32016 5.70711 9.71069Z"></path></svg></span></button>
       </div>
       {% include 'admin/_sidebar_nav.html' %}
       <div class="admin-sidebar-module">
         
         <form method="post" action="{{ url_for('logout') }}">
-          <button type="submit"><span class="logout-icon" aria-hidden="true">↪</span><span>Cerrar sesión</span></button>
+          <button type="submit"><span class="logout-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 4.7708L3 3.2708V20.7294L12 19.2294V17.0001C12 16.1717 12.6716 15.5001 13.5 15.5001C14.3284 15.5001 15 16.1717 15 17.0001V19.653C15 20.8751 14.1165 21.9181 12.911 22.119L2.911 23.7856C2.77517 23.8083 2.6377 23.8196 2.5 23.8196C1.11929 23.8196 0 22.7004 0 21.3196V2.68057C0 2.54286 0.0113771 2.4054 0.0340152 2.26957C0.261003 0.907643 1.54907 -0.0124066 2.911 0.214581L12.911 1.88125C14.1165 2.08216 15 3.12513 15 4.34723V7.00011C15 7.82853 14.3284 8.50011 13.5 8.50011C12.6716 8.50011 12 7.82853 12 7.00011V4.7708ZM18.8787 13.5001H7C6.17157 13.5001 5.5 12.8285 5.5 12.0001C5.5 11.1717 6.17157 10.5001 7 10.5001H18.8787L18.4393 10.0608C17.8536 9.47498 17.8536 8.52523 18.4393 7.93945C19.0251 7.35366 19.9749 7.35366 20.5607 7.93945L23.5607 10.9394C24.1464 11.5252 24.1464 12.475 23.5607 13.0608L20.5607 16.0608C19.9749 16.6466 19.0251 16.6466 18.4393 16.0608C17.8536 15.475 17.8536 14.5252 18.4393 13.9394L18.8787 13.5001Z"></path></svg></span><span>Cerrar sesión</span></button>
         </form>
       </div>
     </aside>
@@ -76,9 +79,9 @@
       <section id="special-status-section" class="admin-role-page-section admin-special-status-section" {% if not show_special_statuses %}hidden{% endif %}>
         <div class="admin-content-grid admin-route-content-grid admin-special-status-content">
           <section class="admin-panel-card admin-registry-panel admin-route-panel">
-          <div class="admin-module-group admin-module-group-tabbed">
+          <div class="admin-module-group admin-module-group-tabbed" data-admin-catalog-selection data-catalog-singular="estado especial">
             <div class="admin-module-header"><span><img class="admin-module-logo" src="{{ url_for('static', filename='imagenes/logo verde.png') }}" alt="">Estados especiales registrados</span></div>
-            <div class="admin-controller-toolbar admin-special-state-toolbar" data-admin-toolbar role="search">
+            <div class="admin-controller-toolbar admin-special-state-toolbar" data-admin-toolbar data-catalog-toolbar role="search">
               <label class="controller-filter admin-controller-search">
                 <span class="controller-filter-label">Buscar</span>
                 <span class="controller-filter-field">
@@ -94,17 +97,22 @@
                   <option value="Inactivo">Inactivos</option>
                 </select>
               </label>
-              <button class="admin-primary-button admin-create-controller-button" type="button" data-special-state-modal-open>
+              <button class="admin-route-cancel-selection" type="button" data-catalog-cancel-selection hidden>Cancelar selección</button>
+              <button class="admin-primary-button admin-create-controller-button" type="button" data-special-state-modal-open data-catalog-create-or-delete data-catalog-create-label="Crear estado especial">
                 Crear estado especial
               </button>
             </div>
+            <form method="post" action="{{ url_for('admin_delete_selected_catalog_items', catalog='estados-especiales') }}" data-catalog-bulk-delete-form data-delete-confirm-form data-delete-kind="estados especiales seleccionados" data-delete-name="estados especiales seleccionados" hidden>
+              <div data-catalog-bulk-delete-inputs></div>
+            </form>
             {% if estados_especiales %}
               <div class="admin-route-table-wrap">
-                <table class="admin-route-table">
-                  <thead><tr><th>Código</th><th>Descripción</th><th>Categoría</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <table class="admin-route-table" data-catalog-selectable>
+                  <thead><tr><th class="admin-catalog-select-column"><input type="checkbox" data-catalog-select-all aria-label="Seleccionar todos los estados especiales visibles"></th><th>Código</th><th>Descripción</th><th>Categoría</th><th class="admin-table-status-heading">Estado</th><th class="admin-table-actions-heading">Acciones</th></tr></thead>
                   <tbody>
                     {% for estado in estados_especiales %}
                       <tr data-admin-filter-row data-admin-save-row="{{ estado.codigo }}" data-admin-save-codigo="{{ estado.codigo }}" data-admin-status-row-key="special-state-{{ estado.id }}" data-filter-status="{{ 'Activo' if estado.activo else 'Inactivo' }}">
+                        <td class="admin-catalog-select-column"><input type="checkbox" data-catalog-bulk-select data-row-selection-checkbox value="{{ estado.id }}" aria-label="Seleccionar estado especial {{ estado.codigo }}"></td>
                         <td>{{ estado.codigo }}</td>
                         <td>{{ estado.descripcion }}</td>
                         <td>{{ estado.categoria|title }}</td>
@@ -122,16 +130,22 @@
                           </form>
                         </td>
                         <td class="admin-controller-actions">
-                          <a class="admin-edit-button" href="{{ url_for('admin_monthly_role_page', edit_estado_id=estado.id) }}" aria-label="Editar estado especial {{ estado.codigo }}" title="Editar estado especial">
-                            <img class="admin-controller-action-icon" src="{{ url_for('static', filename='imagenes/icons/lapiz.png') }}" alt="">
-                            <span class="sr-only">Editar</span>
-                          </a>
-                          <form method="post" action="{{ url_for('admin_delete_estado_especial', estado_id=estado.id) }}" data-delete-confirm-form data-delete-kind="estado especial" data-delete-name="{{ estado.codigo }} — {{ estado.descripcion }}">
-                            <button class="admin-delete-button" type="submit" aria-label="Eliminar estado especial {{ estado.codigo }}" title="Eliminar estado especial">
-                              <img class="admin-controller-action-icon" src="{{ url_for('static', filename='imagenes/icons/eliminar.png') }}" alt="">
-                              <span class="sr-only">Eliminar</span>
-                            </button>
-                          </form>
+                          <div class="admin-controller-actions-cell">
+                            <button class="table-actions-toggle" type="button" data-table-actions-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Acciones para estado especial {{ estado.codigo }}" title="Mostrar acciones"><span aria-hidden="true">⋮</span></button>
+                            <div class="controller-row-actions" data-table-actions-menu role="menu" aria-label="Acciones para estado especial {{ estado.codigo }}" hidden>
+                              <a class="controller-action-option" role="menuitem" href="{{ url_for('admin_monthly_role_page', edit_estado_id=estado.id) }}" aria-label="Editar estado especial {{ estado.codigo }}">
+                                <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+                                <span>Editar</span>
+                              </a>
+                              <div class="controller-action-divider" role="separator" aria-hidden="true"></div>
+                              <form method="post" action="{{ url_for('admin_delete_estado_especial', estado_id=estado.id) }}" data-delete-confirm-form data-delete-kind="estado especial" data-delete-name="{{ estado.codigo }} — {{ estado.descripcion }}">
+                                <button class="controller-action-option delete-button" type="submit" role="menuitem" aria-label="Eliminar estado especial {{ estado.codigo }}">
+                                  <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+                                  <span>Eliminar</span>
+                                </button>
+                              </form>
+                            </div>
+                          </div>
                         </td>
                       </tr>
                     {% endfor %}
@@ -163,13 +177,13 @@
             <input type="hidden" name="catalog" value="estados_especiales">
             {% if editing_estado_especial %}<input type="hidden" name="estado_id" value="{{ editing_estado_especial.id }}">{% endif %}
             <div class="admin-form-grid admin-special-state-fields-grid">
-              <label>Código <span class="required-label-note">* Campo Obligatorio</span>
+              <label>Código <span aria-hidden="true">*</span>
                 <input name="codigo" value="{{ editing_estado_especial.codigo if editing_estado_especial else '' }}" maxlength="40" required placeholder="V">
               </label>
-              <label>Descripción <span class="required-label-note">* Campo Obligatorio</span>
+              <label>Descripción <span aria-hidden="true">*</span>
                 <input name="descripcion" value="{{ editing_estado_especial.descripcion if editing_estado_especial else '' }}" required placeholder="Vacaciones">
               </label>
-              <label>Categoría <span class="required-label-note">* Campo Obligatorio</span>
+              <label>Categoría <span aria-hidden="true">*</span>
                 <select name="categoria" required>
                   <option value="trabajo" {% if editing_estado_especial and editing_estado_especial.categoria == 'trabajo' %}selected{% endif %}>Trabajo</option>
                   <option value="descanso" {% if editing_estado_especial and editing_estado_especial.categoria == 'descanso' %}selected{% endif %}>Descanso</option>
@@ -278,10 +292,7 @@
       <footer class="code-conflict-actions">
         <button class="secondary-button-cancel" type="button" data-conflict-cancel>Cancelar</button>
         <button class="primary-button-accept" type="button" data-conflict-accept>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z"></path>
-            <path d="M19 14v6m3-3h-6"></path>
-          </svg>
+          
           <span>Aplicar decisión</span>
         </button>
       </footer>

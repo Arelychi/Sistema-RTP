@@ -6,6 +6,9 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='tipografia.css') }}">
   <title>Rutas | Administrador</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='admin/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='table_row_actions.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='tipografia_sistema.css') }}">
+  <script src="{{ url_for('static', filename='admin_table_interactions.js') }}" defer></script>
 </head>
 <body class="admin-page-body admin-routes-page">
   <main class="admin-dashboard-layout">
@@ -13,7 +16,7 @@
       <div class="admin-sidebar-brand">
         <img class="admin-brand-logo" src="{{ url_for('static', filename='imagenes/logo_blanco_1.png') }}" alt="Logo RTP">
         <h2>Administrador</h2>
-        <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Cerrar menú lateral" aria-expanded="true" title="Cerrar menú lateral"><span data-sidebar-icon aria-hidden="true">‹</span></button>
+        <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Cerrar menú lateral" aria-expanded="true" title="Cerrar menú lateral"><span data-sidebar-icon aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.70711 9.71069C5.31658 10.1012 5.31658 10.7344 5.70711 11.1249L10.5993 16.0123C11.3805 16.7927 12.6463 16.7924 13.4271 16.0117L18.3174 11.1213C18.708 10.7308 18.708 10.0976 18.3174 9.70708C17.9269 9.31655 17.2937 9.31655 16.9032 9.70708L12.7176 13.8927C12.3271 14.2833 11.6939 14.2832 11.3034 13.8927L7.12132 9.71069C6.7308 9.32016 6.09763 9.32016 5.70711 9.71069Z"></path></svg></span></button>
       </div>
 
       {% include 'admin/_sidebar_nav.html' %}
@@ -21,7 +24,7 @@
       <div class="admin-sidebar-module">
         
         <form method="post" action="{{ url_for('logout') }}">
-          <button type="submit"><span class="logout-icon" aria-hidden="true">↪</span><span>Cerrar sesión</span></button>
+          <button type="submit"><span class="logout-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 4.7708L3 3.2708V20.7294L12 19.2294V17.0001C12 16.1717 12.6716 15.5001 13.5 15.5001C14.3284 15.5001 15 16.1717 15 17.0001V19.653C15 20.8751 14.1165 21.9181 12.911 22.119L2.911 23.7856C2.77517 23.8083 2.6377 23.8196 2.5 23.8196C1.11929 23.8196 0 22.7004 0 21.3196V2.68057C0 2.54286 0.0113771 2.4054 0.0340152 2.26957C0.261003 0.907643 1.54907 -0.0124066 2.911 0.214581L12.911 1.88125C14.1165 2.08216 15 3.12513 15 4.34723V7.00011C15 7.82853 14.3284 8.50011 13.5 8.50011C12.6716 8.50011 12 7.82853 12 7.00011V4.7708ZM18.8787 13.5001H7C6.17157 13.5001 5.5 12.8285 5.5 12.0001C5.5 11.1717 6.17157 10.5001 7 10.5001H18.8787L18.4393 10.0608C17.8536 9.47498 17.8536 8.52523 18.4393 7.93945C19.0251 7.35366 19.9749 7.35366 20.5607 7.93945L23.5607 10.9394C24.1464 11.5252 24.1464 12.475 23.5607 13.0608L20.5607 16.0608C19.9749 16.6466 19.0251 16.6466 18.4393 16.0608C17.8536 15.475 17.8536 14.5252 18.4393 13.9394L18.8787 13.5001Z"></path></svg></span><span>Cerrar sesión</span></button>
         </form>
       </div>
     </aside>
@@ -80,7 +83,7 @@
                   <form method="post" action="{{ url_for('admin_create_tipo_ruta') }}" class="controller-form admin-controller-form" data-admin-save-form data-admin-edit-guard="{{ 'true' if editing_tipo_ruta else 'false' }}" data-admin-save-field="descripcion" data-admin-save-selector="#tipos-rutas-form-panel [data-admin-save-row]" data-admin-save-label="{{ 'Actualizando tipo de ruta...' if editing_tipo_ruta else 'Guardando tipo de ruta...' }}">
                     <input type="hidden" name="catalog_tab" value="tipos">
                     {% if editing_tipo_ruta %}<input type="hidden" name="tipo_id" value="{{ editing_tipo_ruta.id }}">{% endif %}
-                    <label>Tipo <span class="required-label-note">* Campo Obligatorio</span>
+                    <label>Tipo <span aria-hidden="true">*</span>
                       <input name="descripcion" value="{{ editing_tipo_ruta.descripcion if editing_tipo_ruta else '' }}" pattern="[\p{L}]+(?:\s+[\p{L}]+)*" title="Escribe solo letras y espacios" data-admin-letters-only required required placeholder="Nombre del tipo de ruta">
                     </label>
                     
@@ -93,10 +96,10 @@
               </section>
             </div>
           </div>
-          <div class="admin-module-group admin-module-group-tabbed">
+          <div class="admin-module-group admin-module-group-tabbed" data-admin-catalog-selection data-catalog-singular="tipo de ruta">
             <div class="admin-module-header"><span><img class="admin-module-logo" src="{{ url_for('static', filename='imagenes/logo verde.png') }}" alt="">Tipos registrados</span></div>
             
-            <div class="admin-controller-toolbar" data-admin-toolbar role="search">
+            <div class="admin-controller-toolbar" data-admin-toolbar data-catalog-toolbar role="search">
               <label class="controller-filter admin-controller-search">
                 <span class="controller-filter-label">Buscar</span>
                 <span class="controller-filter-field">
@@ -105,16 +108,23 @@
                 </span>
               </label>
               {% if not is_read_only_account %}
-              <button class="admin-primary-button admin-create-controller-button" type="button" data-catalog-modal-open="tipo-ruta-form-modal">Crear tipo</button>
+              <button class="admin-route-cancel-selection" type="button" data-catalog-cancel-selection hidden>Cancelar selección</button>
+              <button class="admin-primary-button admin-create-controller-button" type="button" data-catalog-modal-open="tipo-ruta-form-modal" data-catalog-create-or-delete data-catalog-create-label="Crear tipo">Crear tipo</button>
               {% endif %}
             </div>
+            {% if not is_read_only_account %}
+            <form method="post" action="{{ url_for('admin_delete_selected_catalog_items', catalog='tipos-rutas') }}" data-catalog-bulk-delete-form data-delete-confirm-form data-delete-kind="tipos de ruta seleccionados" data-delete-name="tipos de ruta seleccionados" hidden>
+              <div data-catalog-bulk-delete-inputs></div>
+            </form>
+            {% endif %}
             {% if tipos_rutas %}
               <div class="admin-route-table-wrap">
-                <table class="admin-route-table">
-                  <thead><tr><th>Descripción</th><th>Estatus</th><th>Acciones</th></tr></thead>
+                <table class="admin-route-table" data-catalog-selectable>
+                  <thead><tr>{% if not is_read_only_account %}<th class="admin-catalog-select-column"><input type="checkbox" data-catalog-select-all aria-label="Seleccionar todos los tipos de ruta visibles"></th>{% endif %}<th>Descripción</th><th class="admin-table-status-heading">Estatus</th><th class="admin-table-actions-heading">Acciones</th></tr></thead>
                   <tbody>
                     {% for tipo_ruta in tipos_rutas %}
                       <tr data-admin-filter-row data-admin-save-row="{{ tipo_ruta.descripcion }}" data-admin-status-row-key="route-type-{{ tipo_ruta.id }}" data-filter-status="{{ 'Activo' if tipo_ruta.activo else 'Inactivo' }}">
+                        {% if not is_read_only_account %}<td class="admin-catalog-select-column"><input type="checkbox" data-catalog-bulk-select data-row-selection-checkbox value="{{ tipo_ruta.id }}" aria-label="Seleccionar tipo {{ tipo_ruta.descripcion }}"></td>{% endif %}
                         <td>{{ tipo_ruta.descripcion }}</td>
                         <td class="admin-controller-status">
                           {% if is_read_only_account %}
@@ -135,16 +145,26 @@
                           {% endif %}
                         </td>
                         <td class="admin-controller-actions">
-                          <a class="admin-edit-button" href="{{ url_for('admin_routes_page', edit_tipo_id=tipo_ruta.id, catalog_tab='tipos') }}" aria-label="Editar tipo de ruta {{ tipo_ruta.descripcion }}" title="Editar tipo de ruta">
-                            <img class="admin-controller-action-icon" src="{{ url_for('static', filename='imagenes/icons/lapiz.png') }}" alt="">
-                            <span class="sr-only">Editar</span>
-                          </a>
-                          <form method="post" action="{{ url_for('admin_delete_tipo_ruta', tipo_id=tipo_ruta.id) }}" data-delete-confirm-form data-delete-kind="tipo de ruta" data-delete-name="{{ tipo_ruta.descripcion }}">
-                            <button class="admin-delete-button" type="submit" aria-label="Eliminar tipo de ruta {{ tipo_ruta.descripcion }}" title="Eliminar tipo de ruta">
-                              <img class="admin-controller-action-icon" src="{{ url_for('static', filename='imagenes/icons/eliminar.png') }}" alt="">
-                              <span class="sr-only">Eliminar</span>
-                            </button>
-                          </form>
+                          {% if not is_read_only_account %}
+                          <div class="admin-controller-actions-cell">
+                            <button class="table-actions-toggle" type="button" data-table-actions-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Acciones para tipo {{ tipo_ruta.descripcion }}" title="Mostrar acciones"><span aria-hidden="true">⋮</span></button>
+                            <div class="controller-row-actions" data-table-actions-menu role="menu" aria-label="Acciones para tipo {{ tipo_ruta.descripcion }}" hidden>
+
+                              <form method="post" action="{{ url_for('admin_delete_tipo_ruta', tipo_id=tipo_ruta.id) }}" data-delete-confirm-form data-delete-kind="tipo de ruta" data-delete-name="{{ tipo_ruta.descripcion }}">
+                                <button class="controller-action-option delete-button" type="submit" role="menuitem" aria-label="Eliminar tipo de ruta {{ tipo_ruta.descripcion }}">
+                                  <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+                                  <span>Eliminar</span>
+                                </button>
+                              </form>
+                              <a class="controller-action-option" role="menuitem" href="{{ url_for('admin_routes_page', edit_tipo_id=tipo_ruta.id, catalog_tab='tipos') }}" aria-label="Editar tipo de ruta {{ tipo_ruta.descripcion }}">
+                                <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+                                <span>Editar</span>
+                              </a>
+                              
+                              
+                            </div>
+                          </div>
+                          {% endif %}
                         </td>
                       </tr>
                     {% endfor %}
@@ -172,7 +192,7 @@
                     <input type="hidden" name="catalog" value="servicio">
                     <input type="hidden" name="catalog_tab" value="servicios">
                     {% if editing_servicio %}<input type="hidden" name="servicio_id" value="{{ editing_servicio.id }}">{% endif %}
-                    <label>Servicio <span class="required-label-note">* Campo Obligatorio</span>
+                    <label>Servicio <span aria-hidden="true">*</span>
                       <input name="nombre" value="{{ editing_servicio.nombre if editing_servicio else '' }}" maxlength="160" pattern="[\p{L}]+(?:\s+[\p{L}]+)*" title="Escribe solo letras y espacios" data-admin-letters-only required placeholder="Nombre del servicio">
                     </label>
                     
@@ -186,9 +206,9 @@
             </div>
           </div>
 
-          <div class="admin-module-group admin-module-group-tabbed">
+          <div class="admin-module-group admin-module-group-tabbed" data-admin-catalog-selection data-catalog-singular="servicio">
             <div class="admin-module-header"><span><img class="admin-module-logo" src="{{ url_for('static', filename='imagenes/logo verde.png') }}" alt="">Servicios registrados</span></div>
-            <div class="admin-controller-toolbar" data-admin-toolbar role="search">
+            <div class="admin-controller-toolbar" data-admin-toolbar data-catalog-toolbar role="search">
               <label class="controller-filter admin-controller-search">
                 <span class="controller-filter-label">Buscar</span>
                 <span class="controller-filter-field">
@@ -197,16 +217,23 @@
                 </span>
               </label>
               {% if not is_read_only_account %}
-              <button class="admin-primary-button admin-create-controller-button" type="button" data-catalog-modal-open="servicio-form-modal">Crear servicio</button>
+              <button class="admin-route-cancel-selection" type="button" data-catalog-cancel-selection hidden>Cancelar selección</button>
+              <button class="admin-primary-button admin-create-controller-button" type="button" data-catalog-modal-open="servicio-form-modal" data-catalog-create-or-delete data-catalog-create-label="Crear servicio">Crear servicio</button>
               {% endif %}
             </div>
+            {% if not is_read_only_account %}
+            <form method="post" action="{{ url_for('admin_delete_selected_catalog_items', catalog='servicios') }}" data-catalog-bulk-delete-form data-delete-confirm-form data-delete-kind="servicios seleccionados" data-delete-name="servicios seleccionados" hidden>
+              <div data-catalog-bulk-delete-inputs></div>
+            </form>
+            {% endif %}
             {% if servicios %}
               <div class="admin-route-table-wrap">
-                <table class="admin-route-table">
-                  <thead><tr><th>Nombre</th><th>Estatus</th><th>Acciones</th></tr></thead>
+                <table class="admin-route-table" data-catalog-selectable>
+                  <thead><tr>{% if not is_read_only_account %}<th class="admin-catalog-select-column"><input type="checkbox" data-catalog-select-all aria-label="Seleccionar todos los servicios visibles"></th>{% endif %}<th>Nombre</th><th class="admin-table-status-heading">Estatus</th><th class="admin-table-actions-heading">Acciones</th></tr></thead>
                   <tbody>
                     {% for servicio in servicios %}
                       <tr data-admin-filter-row data-admin-save-row="{{ servicio.nombre }}" data-admin-status-row-key="service-{{ servicio.id }}" data-filter-status="{{ 'Activo' if servicio.activo else 'Inactivo' }}">
+                        {% if not is_read_only_account %}<td class="admin-catalog-select-column"><input type="checkbox" data-catalog-bulk-select data-row-selection-checkbox value="{{ servicio.id }}" aria-label="Seleccionar servicio {{ servicio.nombre }}"></td>{% endif %}
                         <td>{{ servicio.nombre }}</td>
                         <td class="admin-controller-status">
                           {% if is_read_only_account %}
@@ -227,16 +254,24 @@
                           {% endif %}
                         </td>
                         <td class="admin-controller-actions">
-                          <a class="admin-edit-button" href="{{ url_for('admin_routes_page', edit_servicio_id=servicio.id, catalog_tab='servicios') }}" aria-label="Editar servicio {{ servicio.nombre }}" title="Editar servicio">
-                            <img class="admin-controller-action-icon" src="{{ url_for('static', filename='imagenes/icons/lapiz.png') }}" alt="">
-                            <span class="sr-only">Editar</span>
-                          </a>
-                          <form method="post" action="{{ url_for('admin_delete_servicio', servicio_id=servicio.id) }}" data-delete-confirm-form data-delete-kind="servicio" data-delete-name="{{ servicio.nombre }}">
-                            <button class="admin-delete-button" type="submit" aria-label="Eliminar servicio {{ servicio.nombre }}" title="Eliminar servicio">
-                              <img class="admin-controller-action-icon" src="{{ url_for('static', filename='imagenes/icons/eliminar.png') }}" alt="">
-                              <span class="sr-only">Eliminar</span>
-                            </button>
-                          </form>
+                          {% if not is_read_only_account %}
+                          <div class="admin-controller-actions-cell">
+                            <button class="table-actions-toggle" type="button" data-table-actions-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Acciones para servicio {{ servicio.nombre }}" title="Mostrar acciones"><span aria-hidden="true">⋮</span></button>
+                            <div class="controller-row-actions" data-table-actions-menu role="menu" aria-label="Acciones para servicio {{ servicio.nombre }}" hidden>
+                              <a class="controller-action-option" role="menuitem" href="{{ url_for('admin_routes_page', edit_servicio_id=servicio.id, catalog_tab='servicios') }}" aria-label="Editar servicio {{ servicio.nombre }}">
+                                <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+                                <span>Editar</span>
+                              </a>
+                              
+                              <form method="post" action="{{ url_for('admin_delete_servicio', servicio_id=servicio.id) }}" data-delete-confirm-form data-delete-kind="servicio" data-delete-name="{{ servicio.nombre }}">
+                                <button class="controller-action-option delete-button" type="submit" role="menuitem" aria-label="Eliminar servicio {{ servicio.nombre }}">
+                                  <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+                                  <span>Eliminar</span>
+                                </button>
+                              </form>
+                            </div>
+                          </div>
+                          {% endif %}
                         </td>
                       </tr>
                     {% endfor %}
@@ -286,11 +321,11 @@
               <div class="admin-route-step is-active" data-route-step="1">
               <div class="admin-form-grid admin-route-basic-fields">
                 <label class="admin-route-field admin-route-field-route">
-                  Ruta <span class="required-label-note">* Campo Obligatorio</span>
+                  Ruta <span aria-hidden="true">*</span>
                   <input name="ruta" value="{{ editing_route.ruta if editing_route else '' }}" required required placeholder="Nombre de la ruta">
                 </label>
                 <label class="admin-route-field admin-route-field-types">
-                  Tipos <span class="required-label-note">* Campo Obligatorio</span>
+                  Tipos <span aria-hidden="true">*</span>
                   <select name="tipos">
                     <option value="">Sin tipo</option>
                     {% for tipo_ruta in tipos_rutas %}
@@ -300,17 +335,17 @@
                 </label>
           
                 <label class="admin-route-field admin-route-field-origin">
-                  Origen <span class="required-label-note">* Campo Obligatorio</span>
+                  Origen <span aria-hidden="true">*</span>
                   <input name="origen" value="{{ editing_route.origen if editing_route else '' }}" required required placeholder="Nombre del origen">
                 </label>
 
                 <label class="admin-route-field admin-route-field-destination">
-                  Destino <span class="required-label-note">* Campo Obligatorio</span>
+                  Destino <span aria-hidden="true">*</span>
                   <input name="destino" value="{{ editing_route.destino if editing_route else '' }}" required required placeholder="Nombre del destino">
                 </label>
 
                 <label class="admin-route-field admin-route-field-service">
-                  Servicio <span class="required-label-note">* Campo Obligatorio</span>
+                  Servicio <span aria-hidden="true">*</span>
                   <select name="servicio" required>
                     <option value="">Selecciona un servicio</option>
                     {% for servicio in servicios %}
@@ -330,7 +365,7 @@
                 
                 <div class="admin-shared-modules-field admin-route-field-module">
                   
-                  <label for="route-module-menu">Módulos <span class="required-label-note">* Campo Obligatorio</span>                  
+                  <label for="route-module-menu">Módulos <span aria-hidden="true">*</span>                  
                   </label>
                   <div class="admin-route-module-picker admin-route-turno-like-picker admin-route-module-table-picker" data-route-module-picker>
                     <input id="route-primary-module" type="hidden" name="mod1" value="{{ editing_route.mod1 if editing_route else (modules[0].id if modules else '') }}" required>
@@ -551,23 +586,21 @@
                               <input type="checkbox" data-route-select-all aria-label="Seleccionar todas las rutas visibles">
                             </th>
                             {% endif %}
-                            <th>Nomenclatura</th>
+                            <th>NOM</th>
                             <th>Ruta</th>
                             <th>Origen</th>
                             <th>Destino</th>
-                            <th>Servicio</th>
-                            <th>Tipos</th>
-                            <th>Estatus</th>
-                            <th>Acciones</th>
+                            <th class="admin-table-status-heading">Estatus</th>
+                            <th class="admin-table-actions-heading">Acciones</th>
                           </tr>
                         </thead>
                         <tbody>
                           {% for route in group.routes %}
-                            <tr data-admin-filter-row data-admin-save-ruta="{{ route.ruta }}" data-admin-save-origen="{{ route.origen }}" data-admin-save-destino="{{ route.destino }}" data-admin-save-row="{{ route.ruta }}" data-admin-status-row-key="route-{{ route.id }}-module-{{ group.module_number }}" data-admin-status-module="{{ group.module_number }}" data-route-id="{{ route.id }}" data-route-module="{{ route.mod1 }}" data-route-name="{{ route.ruta }}" data-route-shared-modules='{{ route.shared_modules|default([], true)|tojson }}' data-route-original="{{ 'false' if route.is_external else 'true' }}" data-filter-status="{{ route.estado }}" data-filter-shared="{{ 'Compartidas' if route.is_external else 'Originales' }}" data-filter-service="{{ route.servicio }}" data-filter-route-type="{{ route.tipos_descripcion or 'Sin tipo' }}">
+                            <tr data-admin-filter-row data-admin-save-ruta="{{ route.ruta }}" data-admin-save-origen="{{ route.origen }}" data-admin-save-destino="{{ route.destino }}" data-admin-save-row="{{ route.ruta }}" data-admin-status-row-key="route-{{ route.id }}-module-{{ group.module_number }}" data-admin-status-module="{{ group.module_number }}" data-route-id="{{ route.id }}" data-route-module="{{ route.mod1 }}" data-route-name="{{ route.ruta }}" data-route-shared-modules='{{ route.shared_modules|default([], true)|tojson }}' data-route-original="{{ 'false' if route.is_external else 'true' }}" data-filter-status="{{ route.estado }}" data-filter-shared="{{ 'Compartidas' if route.is_external else 'Originales' }}" data-filter-service="{{ route.servicio }}" data-filter-route-type="{{ route.tipos_descripcion or 'Sin tipo' }}" data-route-detail-key="{{ group.module_number }}-{{ route.id }}">
                               {% if not is_read_only_account %}
                               <td class="admin-route-select-column">
                                 <label class="admin-route-select-control" title="Seleccionar ruta para eliminar">
-                                  <input type="checkbox" data-route-bulk-select value="{{ route.id }}" aria-label="Seleccionar {{ route.ruta }} para eliminar">
+                                  <input type="checkbox" data-route-bulk-select data-row-selection-checkbox value="{{ route.id }}" aria-label="Seleccionar {{ route.ruta }} para eliminar">
                                 </label>
                               </td>
                               {% endif %}
@@ -580,8 +613,6 @@
                               <td>{{ route.ruta }}</td>
                               <td>{{ route.origen }}</td>
                               <td>{{ route.destino }}</td>
-                              <td>{{ route.servicio }}</td>
-                              <td>{{ route.tipos_descripcion or 'Sin tipo' }}</td>
                               <td class="admin-controller-status">
                                 {% if is_read_only_account %}
                                   <span class="route-status-readonly">
@@ -616,24 +647,32 @@
                               </td>
                               <td class="admin-controller-actions">
                                 {% if not is_read_only_account %}
-                                  <div class="admin-route-actions-layout">
-                                    <div class="admin-route-individual-actions" data-route-individual-actions>
+                                  <div class="admin-controller-actions-cell">
+                                    <button class="table-actions-toggle" type="button" data-table-actions-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Acciones para {{ route.ruta }}" title="Mostrar acciones"><span aria-hidden="true">⋮</span></button>
+                                    <div class="controller-row-actions" data-table-actions-menu role="menu" aria-label="Acciones para {{ route.ruta }}" hidden>
+                                      <button class="controller-action-option" type="button" role="menuitem" data-route-details-open data-route-detail-key="{{ group.module_number }}-{{ route.id }}" aria-label="Detalles de la ruta {{ route.ruta }}" aria-haspopup="dialog" aria-controls="admin-route-detail-drawer">
+                                        <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                                        <span>Detalles</span>
+                                      </button>
+                                      
                                       {% if not route.is_external %}
-                                        <a class="admin-edit-button" data-admin-edit-trigger href="{{ url_for('admin_routes_page', edit_id=route.id) }}" aria-label="Editar ruta {{ route.ruta }}" title="Editar ruta">
-                                          <img class="admin-controller-action-icon" src="{{ url_for('static', filename='imagenes/icons/lapiz.png') }}" alt="">
-                                          <span class="sr-only">Editar</span>
+                                        <a class="controller-action-option" role="menuitem" data-admin-edit-trigger href="{{ url_for('admin_routes_page', edit_id=route.id) }}" aria-label="Editar ruta {{ route.ruta }}">
+                                          <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+                                          <span>Editar</span>
                                         </a>
+                                        
                                         <form method="post" action="{{ url_for('admin_delete_route', route_id=route.id) }}" data-delete-confirm-form data-delete-kind="ruta" data-delete-name="{{ route.ruta }}">
-                                          <button class="admin-delete-button" type="submit" aria-label="Eliminar ruta {{ route.ruta }}" title="Eliminar ruta">
-                                            <img class="admin-controller-action-icon" src="{{ url_for('static', filename='imagenes/icons/eliminar.png') }}" alt="">
-                                            <span class="sr-only">Eliminar</span>
+                                          <button class="controller-action-option delete-button" type="submit" role="menuitem" aria-label="Eliminar ruta {{ route.ruta }}">
+                                            <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+                                            <span>Eliminar</span>
                                           </button>
                                         </form>
                                       {% else %}
                                         <form method="post" action="{{ url_for('admin_unlink_shared_route', route_id=route.id, module_number=group.module_number) }}" data-delete-confirm-form data-delete-kind="vinculación de ruta" data-delete-name="{{ route.ruta }}" data-delete-message="La ruta {{ route.ruta }} dejará de estar compartida con este módulo.">
-                                          <button class="admin-unlink-button" type="submit">Desvincular</
-                                      
-                                            button>
+                                          <button class="controller-action-option delete-button" type="submit" role="menuitem" aria-label="Desvincular ruta {{ route.ruta }}">
+                                            <svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+                                            <span>Desvincular</span>
+                                          </button>
                                         </form>
                                       {% endif %}
                                     </div>
@@ -665,10 +704,21 @@
       </section>
     </div>
   </main>
-  <div class="admin-route-sharing-tooltip" id="route-sharing-tooltip" data-route-sharing-tooltip role="tooltip" hidden>
-    <strong data-route-sharing-tooltip-route></strong>
-    <span>Compartida con:</span>
-    <ul data-route-sharing-tooltip-modules></ul>
+  <div class="admin-history-drawer" id="admin-route-detail-drawer" data-admin-route-detail-drawer hidden>
+    <button class="admin-history-drawer-backdrop" type="button" data-route-detail-close aria-label="Cerrar detalles de ruta"></button>
+    <aside class="admin-history-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="admin-route-detail-title">
+      <header class="admin-history-drawer-heading">
+        <div>
+          <span>Detalle de ruta</span>
+          <h2 id="admin-route-detail-title">Información de la ruta</h2>
+        </div>
+        <button class="admin-history-drawer-close" type="button" data-route-detail-close aria-label="Cerrar detalles de ruta">&times;</button>
+      </header>
+      <div class="admin-history-drawer-body" data-admin-route-detail-body></div>
+      <footer class="admin-history-drawer-footer">
+        <button class="admin-secondary-button" type="button" data-route-detail-close>Cerrar ventana</button>
+      </footer>
+    </aside>
   </div>
   {% include 'admin/_delete_confirmation_modal.html' %}
   {% include 'admin/_save_feedback.html' %}
@@ -709,73 +759,168 @@
       const routeLinkSearch = routeLinkModal?.querySelector('[data-route-link-search]');
       const routeLinkSubmit = routeLinkModal?.querySelector('[data-route-link-submit]');
       const routeLinkError = routeLinkModal?.querySelector('[data-route-link-error]');
-      const routeSharingTooltip = document.querySelector('[data-route-sharing-tooltip]');
-      const routeSharingTooltipRoute = routeSharingTooltip?.querySelector('[data-route-sharing-tooltip-route]');
-      const routeSharingTooltipModules = routeSharingTooltip?.querySelector('[data-route-sharing-tooltip-modules]');
+      const routeDetailDrawer = document.querySelector('[data-admin-route-detail-drawer]');
+      const routeDetailDrawerPanel = routeDetailDrawer?.querySelector('.admin-history-drawer-panel');
+      const routeDetailDrawerBody = routeDetailDrawer?.querySelector('[data-admin-route-detail-body]');
       const selectedRoutes = new Map();
       let routeLinkSourceModule = '';
-      function hideRouteSharingTooltip() {
-        if (!routeSharingTooltip) return;
-        routeSharingTooltip.hidden = true;
+      let activeRouteDetailFocusTarget = null;
+      let routeDetailCloseTimer = null;
+
+      function appendRouteDetailRow(tableBody, label, value) {
+        const row = document.createElement('tr');
+        const labelCell = document.createElement('th');
+        labelCell.scope = 'row';
+        labelCell.textContent = label;
+        const valueCell = document.createElement('td');
+        valueCell.colSpan = 2;
+        if (typeof value === 'string') valueCell.textContent = value;
+        else valueCell.appendChild(value);
+        row.append(labelCell, valueCell);
+        tableBody.appendChild(row);
       }
-      function showRouteSharingTooltip(row) {
-        if (!routeSharingTooltip || !routeSharingTooltipRoute || !routeSharingTooltipModules) return;
-        let sharedModules;
+
+      function openRouteDetailDrawer(button) {
+        const detailKey = button.dataset.routeDetailKey;
+        const row = Array.from(document.querySelectorAll('#routes-section tr[data-route-detail-key]'))
+          .find((candidate) => candidate.dataset.routeDetailKey === detailKey);
+        if (!row || !routeDetailDrawer || !routeDetailDrawerBody) {
+          console.error('No se pudo encontrar la ruta para mostrar sus detalles.');
+          return;
+        }
+
+        let sharedModules = [];
+        let sharedModulesError = false;
         try {
-          sharedModules = JSON.parse(row.dataset.routeSharedModules || '[]');
+          sharedModules = JSON.parse(row.dataset.routeSharedModules);
+          if (!Array.isArray(sharedModules)) {
+            throw new TypeError('La lista de módulos compartidos no es un arreglo.');
+          }
         } catch (error) {
           console.error('No se pudieron leer los módulos compartidos de la ruta.', error);
-          return;
+          sharedModulesError = true;
         }
-        if (!Array.isArray(sharedModules)) {
-          console.error('La lista de módulos compartidos de la ruta no tiene un formato válido.');
-          return;
-        }
-        const sourceModuleId = String(row.dataset.routeModule || '');
-        const targetModules = sharedModules.filter(function (module) {
-          return module && String(module.id) !== sourceModuleId && typeof module.nombre === 'string';
-        });
-        routeSharingTooltipRoute.textContent = row.dataset.routeName || 'Ruta';
-        routeSharingTooltipModules.replaceChildren();
-        if (targetModules.length) {
-          targetModules.forEach(function (module) {
-            const item = document.createElement('li');
-            item.textContent = `M${module.id} · ${module.nombre}`;
-            routeSharingTooltipModules.appendChild(item);
+
+        const isOriginal = row.dataset.routeOriginal === 'true';
+        const content = document.createElement('div');
+        content.className = 'admin-history-detail-content';
+        const summary = document.createElement('div');
+        summary.className = 'admin-history-drawer-summary';
+        const summaryText = document.createElement('div');
+        const routeKind = document.createElement('span');
+        routeKind.className = `history-action ${isOriginal ? 'is-registro' : 'is-agrego'}`;
+        routeKind.textContent = isOriginal ? 'Ruta original' : 'Ruta vinculada';
+        const routeName = document.createElement('p');
+        routeName.textContent = row.dataset.routeName || 'Ruta';
+        summaryText.append(routeKind, routeName);
+        summary.appendChild(summaryText);
+        content.appendChild(summary);
+
+        const details = document.createElement('section');
+        details.className = 'admin-history-drawer-section admin-history-drawer-meta';
+        const detailsHeading = document.createElement('h3');
+        detailsHeading.textContent = 'Ficha de la ruta';
+        const detailsTableWrap = document.createElement('div');
+        detailsTableWrap.className = 'admin-history-drawer-table-wrap';
+        const detailsTable = document.createElement('table');
+        detailsTable.className = 'admin-history-drawer-table';
+        const detailsColumns = document.createElement('colgroup');
+        ['admin-history-drawer-field-column', 'admin-history-drawer-status-column', 'admin-history-drawer-value-column']
+          .forEach((className) => {
+            const column = document.createElement('col');
+            column.className = className;
+            detailsColumns.appendChild(column);
           });
+        const detailsTableBody = document.createElement('tbody');
+        detailsTable.append(detailsColumns, detailsTableBody);
+        detailsTableWrap.appendChild(detailsTable);
+        details.append(detailsHeading, detailsTableWrap);
+        appendRouteDetailRow(detailsTableBody, 'Tipo', row.dataset.filterRouteType || 'Sin tipo');
+        appendRouteDetailRow(detailsTableBody, 'Servicio', row.dataset.filterService || 'Sin servicio');
+
+        const modulesContainer = document.createElement('div');
+        modulesContainer.className = 'admin-route-detail-modules';
+        if (sharedModulesError) {
+          modulesContainer.textContent = 'No se pudieron cargar los módulos compartidos.';
         } else {
-          const item = document.createElement('li');
-          item.textContent = 'No está compartida con otros módulos.';
-          routeSharingTooltipModules.appendChild(item);
+          const sourceModuleId = String(row.dataset.routeModule || '');
+          const targetModules = sharedModules.filter(function (module) {
+            return module && String(module.id) !== sourceModuleId && typeof module.nombre === 'string';
+          });
+          if (!targetModules.length) {
+            modulesContainer.textContent = 'No está compartida con otros módulos.';
+          } else {
+            const moduleList = document.createElement('ul');
+            moduleList.className = 'admin-route-detail-modules-list';
+            targetModules.forEach(function (module) {
+              const item = document.createElement('li');
+              const moduleName = document.createElement('span');
+              moduleName.className = 'admin-route-detail-module-name';
+              moduleName.textContent = `M${module.id} · ${module.nombre}`;
+              const moduleStatus = document.createElement('span');
+              moduleStatus.className = 'admin-route-detail-module-status';
+              moduleStatus.textContent = module.estado || 'Sin estatus';
+              if (module.estado === 'Activo') moduleStatus.classList.add('is-active');
+              else if (module.estado === 'Inactivo') moduleStatus.classList.add('is-inactive');
+              else moduleStatus.classList.add('is-unknown');
+              item.append(moduleName, moduleStatus);
+              moduleList.appendChild(item);
+            });
+            modulesContainer.appendChild(moduleList);
+          }
         }
-        routeSharingTooltip.hidden = false;
-        const rowBounds = row.getBoundingClientRect();
-        const tooltipBounds = routeSharingTooltip.getBoundingClientRect();
-        const margin = 12;
-        const left = Math.min(
-          Math.max(margin, rowBounds.left),
-          window.innerWidth - tooltipBounds.width - margin
-        );
-        let top = rowBounds.bottom + 8;
-        if (top + tooltipBounds.height > window.innerHeight - margin) {
-          top = Math.max(margin, rowBounds.top - tooltipBounds.height - 8);
-        }
-        routeSharingTooltip.style.left = `${left}px`;
-        routeSharingTooltip.style.top = `${top}px`;
+        appendRouteDetailRow(detailsTableBody, 'Módulos compartidos', modulesContainer);
+        content.appendChild(details);
+
+        window.clearTimeout(routeDetailCloseTimer);
+        activeRouteDetailFocusTarget = row.querySelector('[data-table-actions-toggle]');
+        routeDetailDrawerBody.replaceChildren(content);
+        routeDetailDrawer.hidden = false;
+        document.body.classList.add('history-drawer-open');
+        window.requestAnimationFrame(() => routeDetailDrawer.classList.add('is-open'));
+        routeDetailDrawer.querySelector('.admin-history-drawer-close')?.focus();
       }
-      document.querySelectorAll('#routes-section .admin-route-table tbody tr[data-route-id]').forEach(function (row) {
-        row.addEventListener('pointerenter', function () {
-          showRouteSharingTooltip(row);
-        });
-        row.addEventListener('pointerleave', hideRouteSharingTooltip);
-        row.addEventListener('focusin', function () {
-          showRouteSharingTooltip(row);
-        });
-        row.addEventListener('focusout', function (event) {
-          if (!row.contains(event.relatedTarget)) hideRouteSharingTooltip();
+
+      function closeRouteDetailDrawer() {
+        if (!routeDetailDrawer || routeDetailDrawer.hidden) return;
+        routeDetailDrawer.classList.remove('is-open');
+        document.body.classList.remove('history-drawer-open');
+        routeDetailCloseTimer = window.setTimeout(() => {
+          routeDetailDrawer.hidden = true;
+          activeRouteDetailFocusTarget?.focus();
+          activeRouteDetailFocusTarget = null;
+        }, 320);
+      }
+
+      document.querySelectorAll('[data-route-details-open]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          openRouteDetailDrawer(button);
         });
       });
-      window.addEventListener('scroll', hideRouteSharingTooltip, true);
+      routeDetailDrawer?.querySelectorAll('[data-route-detail-close]').forEach((button) => {
+        button.addEventListener('click', closeRouteDetailDrawer);
+      });
+      routeDetailDrawerPanel?.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          closeRouteDetailDrawer();
+          return;
+        }
+        if (event.key !== 'Tab') return;
+        const focusableElements = Array.from(routeDetailDrawerPanel.querySelectorAll(
+          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        ));
+        if (!focusableElements.length) return;
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+        if (event.shiftKey && document.activeElement === firstElement) {
+          event.preventDefault();
+          lastElement.focus();
+        } else if (!event.shiftKey && document.activeElement === lastElement) {
+          event.preventDefault();
+          firstElement.focus();
+        }
+      });
+
       function submitBulkDelete(modulePanel) {
         const form = modulePanel?.querySelector('[data-route-bulk-delete-form]');
         const inputs = form?.querySelector('[data-route-bulk-delete-inputs]');
@@ -844,9 +989,9 @@
           modulePanel.classList.toggle('is-route-selection-mode', selectionMode);
           checkboxes.forEach(function (checkbox) {
             const row = checkbox.closest('tr');
-            const individualActions = row?.querySelector('[data-route-individual-actions]');
             const statusAction = row?.querySelector('[data-route-status-action]');
-            if (individualActions) individualActions.hidden = selectionMode;
+            const actionToggle = row?.querySelector('[data-table-actions-toggle]');
+            if (actionToggle) actionToggle.disabled = selectionMode;
             const statusInput = statusAction?.querySelector('input[type="checkbox"]');
             if (statusInput) statusInput.disabled = selectionMode;
             row?.classList.toggle('is-bulk-selected', checkbox.checked);

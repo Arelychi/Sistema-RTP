@@ -11,7 +11,7 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--ink); background: var(--paper); font-family: "Segoe UI", Arial, sans-serif; }
+body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--ui-font-family); }
 button { font: inherit; }
 .app-layout { display: flex; min-height: 100vh; background: var(--paper); }
 
@@ -80,7 +80,7 @@ table { width: 100%; min-width: 760px; border-collapse: collapse; }
 th, td { padding: 13px 11px; border-bottom: 1px solid #e1e8eb; text-align: left; vertical-align: middle; }
 thead{ 
   color: #fff; 
-  background: url(imagenes/fondo_panel_1.jpeg) center / cover no-repeat;
+  
   font-size: .7rem; font-weight: 700; 
   letter-spacing: .06em; text-transform: none; }
 thead th:first-child { border-radius: 10px 0 0 0; }
@@ -115,4 +115,187 @@ tbody tr:hover { background: #f6fbfc; }
   .card { padding: 20px; border-radius: 17px; }
   .card-heading h2 { font-size: 1.1rem; }
   .calendar-tabs { flex-direction: column; }
+}
+
+.main-content,
+.admin-controller-content-grid {
+  min-width: 0;
+}
+
+.admin-module-group-tabbed > .admin-route-toolbar {
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 190px);
+}
+
+.admin-route-table .empty-table {
+  text-align: center;
+  white-space: normal;
+}
+
+body.module-page .admin-controller-page-panel,
+body.module-page .admin-controller-page-panel .admin-registry-contents,
+body.module-page .admin-controller-page-panel .admin-registry-content,
+body.module-page .admin-controller-page-panel .admin-module-group-tabbed,
+body.module-page .admin-controller-page-panel .admin-route-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+body.module-page .admin-controller-page-panel .admin-route-table-wrap {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+body.module-page .admin-module-routes-table {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  table-layout: fixed;
+}
+
+body.module-page .admin-module-routes-table th,
+body.module-page .admin-module-routes-table td {
+  min-width: 0;
+  max-width: none;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+body.module-page .admin-module-routes-table th:nth-child(1),
+body.module-page .admin-module-routes-table td:nth-child(1) {
+  width: 12%;
+}
+
+body.module-page .admin-module-routes-table th:nth-child(2),
+body.module-page .admin-module-routes-table td:nth-child(2) {
+  width: 16%;
+}
+
+body.module-page .admin-module-routes-table th:nth-child(3),
+body.module-page .admin-module-routes-table td:nth-child(3),
+body.module-page .admin-module-routes-table th:nth-child(4),
+body.module-page .admin-module-routes-table td:nth-child(4) {
+  width: 15%;
+}
+
+body.module-page .admin-module-routes-table th:nth-child(5),
+body.module-page .admin-module-routes-table td:nth-child(5) {
+  width: 11%;
+}
+
+body.module-page .admin-module-routes-table th:nth-child(6),
+body.module-page .admin-module-routes-table td:nth-child(6) {
+  width: 14%;
+}
+
+body.module-page .admin-module-routes-table th:nth-child(7),
+body.module-page .admin-module-routes-table td:nth-child(7) {
+  width: 17%;
+  min-width: 140px;
+  text-align: center;
+}
+
+.admin-history-route-details {
+  margin-top: 20px;
+}
+
+.admin-history-route-details h3 {
+  margin: 0 0 10px;
+  color: var(--admin-muted);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.admin-history-route-details-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+}
+
+.admin-history-route-details-table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  color: var(--admin-ink);
+  font-size: .8rem;
+}
+
+.admin-history-route-details-table th,
+.admin-history-route-details-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--admin-line);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.admin-history-route-details-table th {
+  color: var(--admin-muted);
+  background: #f1f4f6;
+  font-size: .68rem;
+  font-weight: 780;
+}
+
+.admin-history-route-details-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-history-route-status {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-history-route-status::before {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.admin-history-route-status.is-active {
+  border-color: #bbf7d0;
+  color: #15803d;
+  background: #ecfdf3;
+}
+
+.admin-history-route-status.is-inactive {
+  border-color: #fecaca;
+  color: #b91c1c;
+  background: #fef2f2;
+}
+
+@media (max-width: 700px) {
+  .admin-module-group-tabbed > .admin-route-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-route-toolbar .admin-controller-search,
+  .admin-route-toolbar .admin-route-filter {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 1100px) {
+  body.module-page .admin-module-routes-table {
+    min-width: 1000px;
+    table-layout: auto;
+  }
+
+  body.module-page .admin-module-routes-table th,
+  body.module-page .admin-module-routes-table td {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
 }

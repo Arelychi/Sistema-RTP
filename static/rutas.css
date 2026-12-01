@@ -30,7 +30,7 @@ body {
     margin: 0;
     background: var(--paper);
     color: var(--ink);
-    font-family: "Segoe UI", Arial, sans-serif;
+    font-family: var(--ui-font-family);
 }
 button, input, select { font: inherit; }
 .app-layout {
@@ -222,13 +222,6 @@ button, input, select { font: inherit; }
     font-weight: 700;
     letter-spacing: .09em;
     text-transform: none;
-}
-
-.required-label-note {
-    color: var(--teal);
-    font-size: .62rem;
-    font-weight: 700;
-    letter-spacing: 0;
 }
 
 .field input,
@@ -453,17 +446,8 @@ button, input, select { font: inherit; }
     background: #edf4f5;
 }
 
-.primary-button:hover,
-.secondary-button:hover,
-.edit-route:hover,
-.toggle-route:hover,
-.delete-route:hover {
-    transform: translateY(-2px);
-}
 
-.primary-button:hover {
-    box-shadow: 0 7px 18px rgba(24, 59, 89, 0.22);
-}
+
 
 .hidden {
     display: none !important;
@@ -730,9 +714,9 @@ button, input, select { font: inherit; }
     display: block !important;
     margin-top: 18px !important;
     color: var(--navy) !important;
-    font-family: "Segoe UI", Arial, sans-serif !important;
-    font-size: .95rem !important;
-    font-weight: 700 !important;
+    font-family: var(--ui-font-family);
+    font-size: var(--ui-font-sm);
+    font-weight: 500;
     text-align: center !important;
 }
 

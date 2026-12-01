@@ -6,11 +6,13 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='tipografia.css') }}">
   <title>Turnos</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='turnos.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='table_row_actions.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='tipografia_sistema.css') }}">
 </head>
 <body class="module-page catalog-page" data-module="{{ module_number }}">
   <main class="app-layout">
     <aside class="sidebar">
-      <div class="sidebar-brand"><img class="module-brand-logo" src="{{ url_for('static', filename='imagenes/logo_blanco_1.png') }}" alt="Logo RTP"><h2>Programación de Controladores</h2><button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Cerrar menú lateral" aria-expanded="true" title="Cerrar menú lateral"><span data-sidebar-icon aria-hidden="true">‹</span></button></div>
+      <div class="sidebar-brand"><img class="module-brand-logo" src="{{ url_for('static', filename='imagenes/logo_blanco_1.png') }}" alt="Logo RTP"><h2>Programación de Controladores</h2><button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Cerrar menú lateral" aria-expanded="true" title="Cerrar menú lateral"><span data-sidebar-icon aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.70711 9.71069C5.31658 10.1012 5.31658 10.7344 5.70711 11.1249L10.5993 16.0123C11.3805 16.7927 12.6463 16.7924 13.4271 16.0117L18.3174 11.1213C18.708 10.7308 18.708 10.0976 18.3174 9.70708C17.9269 9.31655 17.2937 9.31655 16.9032 9.70708L12.7176 13.8927C12.3271 14.2833 11.6939 14.2832 11.3034 13.8927L7.12132 9.71069C6.7308 9.32016 6.09763 9.32016 5.70711 9.71069Z"></path></svg></span></button></div>
       <nav>
       
         <a  href="{{ url_for('schedule_dashboard', module_number=module_number) }}">Programación de tiempo</a>
@@ -18,74 +20,238 @@
         <a href="{{ url_for('routes_dashboard', module_number=module_number) }}">Rutas</a>
         <a class="active" href="{{ url_for('more_dashboard', module_number=module_number) }}">Turnos</a>
       </nav>
-      <div class="sidebar-module"><form method="post" action="{{ url_for('logout') }}"><button type="submit"><span class="logout-icon" aria-hidden="true">↪</span><span>Cerrar sesión</span></button></form></div>
+      <div class="sidebar-module"><form method="post" action="{{ url_for('logout') }}"><button type="submit"><span class="logout-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 4.7708L3 3.2708V20.7294L12 19.2294V17.0001C12 16.1717 12.6716 15.5001 13.5 15.5001C14.3284 15.5001 15 16.1717 15 17.0001V19.653C15 20.8751 14.1165 21.9181 12.911 22.119L2.911 23.7856C2.77517 23.8083 2.6377 23.8196 2.5 23.8196C1.11929 23.8196 0 22.7004 0 21.3196V2.68057C0 2.54286 0.0113771 2.4054 0.0340152 2.26957C0.261003 0.907643 1.54907 -0.0124066 2.911 0.214581L12.911 1.88125C14.1165 2.08216 15 3.12513 15 4.34723V7.00011C15 7.82853 14.3284 8.50011 13.5 8.50011C12.6716 8.50011 12 7.82853 12 7.00011V4.7708ZM18.8787 13.5001H7C6.17157 13.5001 5.5 12.8285 5.5 12.0001C5.5 11.1717 6.17157 10.5001 7 10.5001H18.8787L18.4393 10.0608C17.8536 9.47498 17.8536 8.52523 18.4393 7.93945C19.0251 7.35366 19.9749 7.35366 20.5607 7.93945L23.5607 10.9394C24.1464 11.5252 24.1464 12.475 23.5607 13.0608L20.5607 16.0608C19.9749 16.6466 19.0251 16.6466 18.4393 16.0608C17.8536 15.475 17.8536 14.5252 18.4393 13.9394L18.8787 13.5001Z"></path></svg></span><span>Cerrar sesión</span></button></form></div>
     </aside>
 
     <section class="main-content">
       <header class="content-header">
-        <div><p class="eyebrow">Asignación</p><h1>Turnos</h1><p class="subtitle">{{ module_name or 'Módulo ' ~ module_number }} | {{ account.username }}</p></div>
-        <div class="connection is-online"><span class="connection-dot"></span>Conectado</div>
+        <div class="shift-page-heading">
+          <p class="eyebrow">Asignación</p>
+          <h1>Turnos</h1>
+          <div class="shift-page-context" aria-label="Módulo y usuario">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2m14 0V9a2 2 0 0 0-2-2M5 11V9a2 2 0 0 1 2-2m0 0V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2M7 7h10" />
+            </svg>
+            <span>{{ module_name or 'Módulo ' ~ module_number }}</span>
+            <span class="shift-context-divider" aria-hidden="true">|</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM5 21a7 7 0 0 1 14 0" />
+            </svg>
+            <span>{{ account.username }}</span>
+          </div>
+        </div>
+        <div class="connection is-online">
+          <span class="connection-indicator" aria-hidden="true">
+            <span class="connection-ping"></span>
+            <span class="connection-dot"></span>
+          </span>
+          <span class="connection-label">Conectado</span>
+        </div>
       </header>
 
-      <div class="catalog-grid shift-selection-grid">
-        <section class="card catalog-card">
-          <div class="card-heading"><div><span class="step-number">01</span><h2>Turnos disponibles</h2></div><span id="turnos-count" class="record-count">0 turnos</span></div>
-          <div id="turnos-options" class="shift-options" aria-live="polite"></div>
-          <p id="turnos-feedback" class="shift-history-feedback" role="status" aria-live="polite" hidden></p>
+      <div class="catalog-grid shift-assignment-grid">
+        <section class="card catalog-card shift-assignment-panel" aria-labelledby="available-shifts-title">
+          <div class="card-heading">
+            <div class="shift-panel-title"><span class="step-number">01</span><h2 id="available-shifts-title">Turnos disponibles</h2></div>
+            <div class="shift-panel-count">
+              <button id="select-all-shifts" class="shift-bulk-action is-primary" type="button">Agregar todos</button>
+              <span id="turnos-count" class="record-count shift-count">0</span>
+            </div>
+          </div>
+          <div class="shift-table-wrap">
+            <table class="shift-table" aria-label="Turnos disponibles">
+              <thead><tr><th>Turno</th><th>Horario</th><th>Horas</th><th>Acción</th></tr></thead>
+              <tbody id="turnos-options" aria-live="polite">
+                <tr><td colspan="4" class="empty-table">Cargando turnos...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </section>
 
-        <section class="card catalog-card">
-          <div class="card-heading"><div><span class="step-number">02</span><h2>Turnos elegidos</h2></div><span id="selected-count" class="record-count">0 turnos</span></div>
-          <div class="table-container"><table class="selected-shifts-table"><thead><tr><th>Turno</th><th>Inicio</th><th>Fin</th></tr></thead><tbody id="selected-turnos-body"></tbody></table></div>
+        <section class="card catalog-card shift-assignment-panel" aria-labelledby="assigned-shifts-title">
+          <div class="card-heading">
+            <div class="shift-panel-title"><span class="step-number">02</span><h2 id="assigned-shifts-title">Turnos asignados</h2></div>
+            <div class="shift-panel-count">
+              <button id="clear-selected-shifts" class="shift-bulk-action is-remove" type="button">Quitar todos</button>
+              <span id="selected-count" class="record-count shift-count">0</span>
+            </div>
+          </div>
+          <div class="shift-table-wrap">
+            <table class="shift-table" aria-label="Turnos asignados">
+              <thead><tr><th>Turno</th><th>Horario</th><th>Horas</th><th>Acción</th></tr></thead>
+              <tbody id="selected-turnos-body" aria-live="polite">
+                <tr><td colspan="4" class="empty-table">No hay turnos asignados.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="shift-hours-summary">
+            <span class="shift-hours-summary-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+              </svg>
+              <span>Carga horaria del módulo</span>
+            </span>
+            <span id="assigned-hours-total" class="shift-hours-summary-total" aria-live="polite">Total: 0h asignadas</span>
+          </div>
         </section>
       </div>
     </section>
   </main>
+  <p id="turnos-feedback" class="shift-history-feedback" role="status" aria-live="polite" aria-atomic="true" hidden>
+    <span class="shift-toast-dot" aria-hidden="true"></span>
+    <span data-shift-feedback-message></span>
+  </p>
 <script>
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[character]));
 let availableShifts = [];
 const storageKey = `selected-shifts-${document.body.dataset.module}`;
-const availableShiftsStorageKey = `available-shifts-${document.body.dataset.module}`;
-const storedAvailableShiftIds = localStorage.getItem(availableShiftsStorageKey);
 let selectedShiftIds = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]').map(String));
-let knownAvailableShiftIds = new Set(JSON.parse(storedAvailableShiftIds || '[]').map(String));
-let hasAvailabilityState = storedAvailableShiftIds !== null;
+const availableShiftsBody = document.getElementById('turnos-options');
+const assignedShiftsBody = document.getElementById('selected-turnos-body');
+const selectAllButton = document.getElementById('select-all-shifts');
+const clearSelectedButton = document.getElementById('clear-selected-shifts');
+const assignedHoursTotal = document.getElementById('assigned-hours-total');
+const pendingShiftIds = new Set();
+let isBulkUpdateInProgress = false;
+let hasRenderedShifts = false;
+let loadError = '';
+let feedbackDismissTimer = 0;
+let feedbackHideTimer = 0;
+
+function getMinutesFromTime(value) {
+  const [hours, minutes] = String(value || '').split(':').map(Number);
+  if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+    return null;
+  }
+  return hours * 60 + minutes;
+}
+
+function formatShiftHours(shift) {
+  const duration = getShiftDurationMinutes(shift);
+  return duration === null ? '—' : `${formatHourValue(duration)}h`;
+}
+
+function getShiftDurationMinutes(shift) {
+  const start = getMinutesFromTime(shift.hora_inicio);
+  const end = getMinutesFromTime(shift.hora_fin);
+  if (start === null || end === null) return null;
+  return (end - start + 1440) % 1440 || 1440;
+}
+
+function formatHourValue(minutes) {
+  const hours = minutes / 60;
+  return Number.isInteger(hours)
+    ? String(hours)
+    : String(Number(hours.toFixed(2))).replace('.', ',');
+}
+
+function renderShiftRows(shifts, action, emptyMessage, shouldAnimate) {
+  const animationClass = shouldAnimate ? ' animate-row' : '';
+  if (!shifts.length) {
+    const emptyIcon = action === 'add'
+      ? '<path d="m5 13 4 4L19 7"></path>'
+      : '<path d="M12 6v12M6 12h12"></path>';
+    const assignedHint = action === 'remove' && !loadError
+      ? '<small>Agrega turnos desde la lista de disponibles.</small>'
+      : '';
+    return `<tr class="shift-empty-row${animationClass}"><td colspan="4" class="empty-table">
+      <div class="shift-empty-state${loadError ? ' is-error' : ''}">
+        <span class="shift-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">${emptyIcon}</svg></span>
+        <span class="shift-empty-message">${escapeHtml(emptyMessage)}</span>
+        ${assignedHint}
+      </div>
+    </td></tr>`;
+  }
+  const isAdding = action === 'add';
+  return shifts.map((shift) => {
+    const shiftId = String(shift.id);
+    const isBusy = isBulkUpdateInProgress || pendingShiftIds.size > 0;
+    const label = isAdding ? 'Agregar' : 'Quitar';
+    const icon = isAdding ? '→' : '×';
+    return `<tr class="shift-table-row${animationClass}" data-shift-id="${escapeHtml(shiftId)}">
+      <td class="shift-name-cell"><strong>Turno ${escapeHtml(shift.numero)}</strong></td>
+      <td class="shift-time-cell">${escapeHtml(shift.hora_inicio)} - ${escapeHtml(shift.hora_fin)}</td>
+      <td class="shift-hours">${escapeHtml(formatShiftHours(shift))}</td>
+      <td class="shift-actions-cell">
+        <button class="shift-row-action${isAdding ? '' : ' is-remove'}" type="button" data-shift-action="${action}" data-shift-id="${escapeHtml(shiftId)}" aria-label="${label} turno ${escapeHtml(shift.numero)}"${isBusy ? ' disabled' : ''}>
+          <span>${label}</span><span aria-hidden="true">${icon}</span>
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function persistSelectedShifts() {
+  localStorage.setItem(storageKey, JSON.stringify([...selectedShiftIds]));
+}
+
 async function loadShifts() {
-  const response = await fetch('/api/catalogos/turnos');
+  const moduleNumber = document.body.dataset.module;
+  const response = await fetch(`/api/modulos/${encodeURIComponent(moduleNumber)}/turnos`);
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'No se pudieron cargar los turnos.');
+  if (!Array.isArray(data)) throw new Error('La respuesta de turnos no es válida.');
   availableShifts = data.filter((shift) => shift.activo);
   const availableShiftIds = new Set(availableShifts.map((shift) => String(shift.id)));
-  if (!hasAvailabilityState) {
-    selectedShiftIds = new Set(availableShiftIds);
-  } else {
-    availableShiftIds.forEach((id) => {
-      if (!knownAvailableShiftIds.has(id)) selectedShiftIds.add(id);
-    });
-  }
   selectedShiftIds = new Set([...selectedShiftIds].filter((id) => availableShiftIds.has(id)));
-  knownAvailableShiftIds = availableShiftIds;
-  localStorage.setItem(storageKey, JSON.stringify([...selectedShiftIds]));
-  localStorage.setItem(availableShiftsStorageKey, JSON.stringify([...knownAvailableShiftIds]));
-  hasAvailabilityState = true;
+  persistSelectedShifts();
+  loadError = '';
   renderShifts();
 }
+
 function renderShifts() {
-  document.getElementById('turnos-count').textContent = `${availableShifts.length} ${availableShifts.length === 1 ? 'turno' : 'turnos'}`;
-  document.getElementById('turnos-options').innerHTML = availableShifts.length ? availableShifts.map((shift) => {
-    const shiftId = String(shift.id);
-    return `<label class="shift-option"><input type="checkbox" data-shift-id="${shiftId}" ${selectedShiftIds.has(shiftId) ? 'checked' : ''}><span class="shift-checkmark" aria-hidden="true"></span><span class="shift-option-copy"><strong>Turno ${escapeHtml(shift.numero)}</strong><small>${escapeHtml(shift.hora_inicio)} - ${escapeHtml(shift.hora_fin)}</small></span></label>`;
-  }).join('') : '<p class="empty-table">No hay turnos disponibles.</p>';
-  const selected = availableShifts.filter((shift) => selectedShiftIds.has(String(shift.id)));
-  document.getElementById('selected-count').textContent = `${selected.length} ${selected.length === 1 ? 'turno' : 'turnos'}`;
-  document.getElementById('selected-turnos-body').innerHTML = selected.length ? selected.map((shift) => `<tr><td>Turno ${escapeHtml(shift.numero)}</td><td>${escapeHtml(shift.hora_inicio)}</td><td>${escapeHtml(shift.hora_fin)}</td></tr>`).join('') : '<tr><td colspan="3" class="empty-table">Selecciona uno o más turnos.</td></tr>';
+  const shouldAnimate = !hasRenderedShifts;
+  const available = availableShifts.filter((shift) => !selectedShiftIds.has(String(shift.id)));
+  const assigned = availableShifts.filter((shift) => selectedShiftIds.has(String(shift.id)));
+  document.getElementById('turnos-count').textContent = String(available.length);
+  document.getElementById('selected-count').textContent = String(assigned.length);
+  const assignedMinutes = assigned.reduce((total, shift) => {
+    const duration = getShiftDurationMinutes(shift);
+    return total + (duration === null ? 0 : duration);
+  }, 0);
+  assignedHoursTotal.textContent = `Total: ${formatHourValue(assignedMinutes)}h asignadas`;
+  availableShiftsBody.innerHTML = renderShiftRows(
+    available,
+    'add',
+    loadError || 'No hay turnos disponibles para agregar.',
+    shouldAnimate
+  );
+  assignedShiftsBody.innerHTML = renderShiftRows(
+    assigned,
+    'remove',
+    loadError || 'No hay turnos asignados.',
+    shouldAnimate
+  );
+  hasRenderedShifts = true;
+  const isBusy = isBulkUpdateInProgress || pendingShiftIds.size > 0;
+  selectAllButton.disabled = isBusy || available.length === 0;
+  clearSelectedButton.disabled = isBusy || assigned.length === 0;
 }
+
 function setShiftFeedback(message, isError = false) {
   const feedback = document.getElementById('turnos-feedback');
-  feedback.textContent = message;
-  feedback.hidden = !message;
+  const feedbackMessage = feedback.querySelector('[data-shift-feedback-message]');
+  window.clearTimeout(feedbackDismissTimer);
+  window.clearTimeout(feedbackHideTimer);
+  feedback.classList.remove('is-visible');
   feedback.classList.toggle('is-error', isError);
+  feedback.classList.toggle('is-neutral', !isError && /^(Quitaste|Se quitaron)\b/.test(message));
+  if (!message) {
+    feedbackMessage.textContent = '';
+    feedback.hidden = true;
+    return;
+  }
+  feedbackMessage.textContent = message;
+  feedback.hidden = false;
+  window.requestAnimationFrame(() => feedback.classList.add('is-visible'));
+  if (!/^(Registrando|Agregando|Quitando)\b/.test(message)) {
+    feedbackDismissTimer = window.setTimeout(() => {
+      feedback.classList.remove('is-visible');
+      feedbackHideTimer = window.setTimeout(() => { feedback.hidden = true; }, 220);
+    }, isError ? 5000 : 2400);
+  }
 }
+
 async function recordDiscardedShift(shiftId) {
   const response = await fetch(`/api/turnos/${encodeURIComponent(shiftId)}/descartar`, {
     method: 'POST',
@@ -102,44 +268,94 @@ async function recordAddedShift(shiftId) {
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || 'No se pudo registrar el turno agregado.');
 }
-document.getElementById('turnos-options').addEventListener('change', async (event) => {
-  const checkbox = event.target.closest('input[data-shift-id]');
-  if (!checkbox) return;
-  const shiftId = checkbox.dataset.shiftId;
-  if (checkbox.checked) {
-    const shift = availableShifts.find((item) => String(item.id) === shiftId);
-    checkbox.disabled = true;
-    setShiftFeedback('Registrando turno agregado...');
-    try {
+
+async function setShiftAssignment(shiftId, shouldAssign) {
+  if (isBulkUpdateInProgress || pendingShiftIds.size > 0) return;
+  const shift = availableShifts.find((item) => String(item.id) === shiftId);
+  if (!shift) return;
+  pendingShiftIds.add(shiftId);
+  setShiftFeedback(shouldAssign ? 'Registrando turno agregado...' : 'Registrando turno descartado...');
+  renderShifts();
+  try {
+    if (shouldAssign) {
       await recordAddedShift(shiftId);
       selectedShiftIds.add(shiftId);
-      localStorage.setItem(storageKey, JSON.stringify([...selectedShiftIds]));
-      renderShifts();
-      setShiftFeedback(`Agregaste el turno ${shift?.numero || ''}.`);
-    } catch (error) {
-      checkbox.checked = false;
-      checkbox.disabled = false;
-      setShiftFeedback(error.message, true);
+    } else {
+      await recordDiscardedShift(shiftId);
+      selectedShiftIds.delete(shiftId);
     }
-    return;
-  }
-  const shift = availableShifts.find((item) => String(item.id) === shiftId);
-  checkbox.disabled = true;
-  setShiftFeedback('Registrando turno descartado...');
-  try {
-    await recordDiscardedShift(shiftId);
-    selectedShiftIds.delete(shiftId);
-    localStorage.setItem(storageKey, JSON.stringify([...selectedShiftIds]));
-    renderShifts();
-    setShiftFeedback(`Descartaste el turno ${shift?.numero || ''}.`);
+    persistSelectedShifts();
+    setShiftFeedback(`${shouldAssign ? 'Agregaste' : 'Quitaste'} el turno ${shift.numero}.`);
   } catch (error) {
-    checkbox.checked = true;
-    checkbox.disabled = false;
     setShiftFeedback(error.message, true);
+  } finally {
+    pendingShiftIds.delete(shiftId);
+    renderShifts();
   }
+}
+
+async function updateManyShifts(shiftIds, shouldAssign) {
+  const ids = [...new Set(shiftIds.map(String))].filter((id) => (
+    shouldAssign ? !selectedShiftIds.has(id) : selectedShiftIds.has(id)
+  ));
+  if (isBulkUpdateInProgress || pendingShiftIds.size > 0 || ids.length === 0) return;
+  isBulkUpdateInProgress = true;
+  setShiftFeedback(shouldAssign ? `Agregando ${ids.length} turno(s)...` : `Quitando ${ids.length} turno(s)...`);
+  renderShifts();
+  let updatedCount = 0;
+  const failures = [];
+  for (const shiftId of ids) {
+    const shift = availableShifts.find((item) => String(item.id) === shiftId);
+    try {
+      if (shouldAssign) {
+        await recordAddedShift(shiftId);
+        selectedShiftIds.add(shiftId);
+      } else {
+        await recordDiscardedShift(shiftId);
+        selectedShiftIds.delete(shiftId);
+      }
+      persistSelectedShifts();
+      updatedCount += 1;
+    } catch (error) {
+      failures.push(`Turno ${shift?.numero || shiftId}: ${error.message}`);
+    }
+  }
+  isBulkUpdateInProgress = false;
+  renderShifts();
+  if (failures.length) {
+    const failureCount = failures.length;
+    const failureMessage = failureCount === 1
+      ? 'No se pudo completar 1 turno'
+      : `No se pudieron completar ${failureCount} turnos`;
+    setShiftFeedback(`${updatedCount} turno(s) actualizado(s). ${failureMessage}: ${failures[0]}`, true);
+  } else {
+    setShiftFeedback(`${shouldAssign ? 'Se agregaron' : 'Se quitaron'} ${updatedCount} turno(s).`);
+  }
+}
+
+function handleShiftAction(event) {
+  const button = event.target instanceof Element ? event.target.closest('button[data-shift-action]') : null;
+  if (!button) return;
+  setShiftAssignment(button.dataset.shiftId, button.dataset.shiftAction === 'add');
+}
+
+document.addEventListener('click', handleShiftAction);
+selectAllButton.addEventListener('click', () => {
+  const shiftsToAdd = availableShifts
+    .filter((shift) => !selectedShiftIds.has(String(shift.id)))
+    .map((shift) => String(shift.id));
+  updateManyShifts(shiftsToAdd, true);
 });
-loadShifts().catch((error) => { document.getElementById('turnos-options').innerHTML = `<p class="empty-table">${escapeHtml(error.message)}</p>`; });
+clearSelectedButton.addEventListener('click', () => {
+  updateManyShifts([...selectedShiftIds], false);
+});
+loadShifts().catch((error) => {
+  loadError = error.message || 'No se pudieron cargar los turnos.';
+  setShiftFeedback(loadError, true);
+  renderShifts();
+});
 </script>
 </body>
+<script src="{{ url_for('static', filename='required_field_feedback.js') }}"></script>
 <script src="{{ url_for('static', filename='sidebar.js') }}"></script>
 </html>

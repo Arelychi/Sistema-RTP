@@ -4,7 +4,7 @@ let moduleLoadVersion = 0;
 let initializedModuleNumber = '';
 let specialStatesLoaded = false;
 let specialStatesLoadPromise = null;
-const state = { year: Number(body.dataset.year), month: Number(body.dataset.month), monthActivated: false, calendarEditingEnabled: true, savingRecord: false, mode: 'work', work: new Set(), rest: new Set(), vacation: new Set(), special: {}, specialStates: [], assignments: {}, dailyDetails: {}, editedDays: new Set(), lastEditedDay: null, editedTimer: null, selectedRecord: null, editingDays: new Set(), editingSnapshots: new Map(), monthRecords: [], controllerCatalog: [], pendingCodeTransfers: [], codeConflictDecisions: new Map() };
+const state = { year: Number(body.dataset.year), month: Number(body.dataset.month), monthActivated: false, calendarEditingEnabled: true, savingRecord: false, mode: 'work', isDragging: false, dragMode: 'paint', work: new Set(), rest: new Set(), vacation: new Set(), special: {}, specialStates: [], assignments: {}, dailyDetails: {}, editedDays: new Set(), lastEditedDay: null, editedTimer: null, selectedRecord: null, editingDays: new Set(), editingSnapshots: new Map(), monthRecords: [], controllerCatalog: [], pendingCodeTransfers: [], codeConflictDecisions: new Map() };
 const todayPeriod = Number(body.dataset.todayYear) * 12 + Number(body.dataset.todayMonth);
 const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const weekdays = ['L','M','M','J','V','S','D'];
@@ -12,8 +12,10 @@ const $ = (selector) => document.querySelector(selector);
 const form = $('#schedule-form');
 const controllerSearch = $('#controller-search');
 const controllerSearchMenu = $('#controller-search-menu');
+const controllerSearchClear = $('#controller-search-clear');
 const controllerName = $('#controller-name');
-const controllerCredential = $('#controller-credential');
+const controllerCredential = $('#controller-credential-value');
+const controllerCredentialDisplay = $('#controller-credential');
 const routeSelect = $('#route-select');
 const routeNomenclature = $('#route-nomenclature');
 const shiftSelect = $('#shift-select');
@@ -32,11 +34,29 @@ const scheduleGrid = $('#schedule-grid');
 const scheduleGridToggle = $('#toggle-schedule-grid');
 const scheduleTableCard = document.querySelector('.schedule-table-card');
 const scheduleAssignmentModal = $('#schedule-assignment-modal');
+const scheduleAssignmentDrawerPanel = scheduleAssignmentModal?.querySelector('.schedule-assignment-drawer-panel');
+const scheduleAssignmentDrawerBody = scheduleAssignmentModal?.querySelector('.schedule-assignment-drawer-body');
+const calendarModePicker = $('.calendar-mode-picker');
+const calendarModePickerToggle = $('#calendar-mode-picker-toggle');
+const calendarModePickerMenu = $('#calendar-mode-picker-menu');
+const calendarModePickerSearch = $('#calendar-mode-picker-search');
+const calendarModePickerOptions = $('#calendar-mode-options');
+const calendarModePickerLabel = $('#calendar-mode-picker-label');
+const calendarModePickerCode = $('#calendar-mode-picker-code');
+const calendarModePickerEmpty = $('#calendar-mode-picker-empty');
 const openScheduleAssignmentButton = $('#open-schedule-assignment');
 const scheduleAssignmentCancelButton = $('#schedule-assignment-cancel');
 const scheduleFeedback = $('#schedule-feedback');
 const clearDaysButton = $('#clear-days');
+const calendarUndoButton = $('#undo-calendar-action');
+const isScheduleAssignmentDrawer = Boolean(scheduleAssignmentModal?.classList.contains('schedule-assignment-drawer'));
 let clearDaysSnapshot = null;
+let calendarUndoHistory = [];
+let activeCalendarDrag = null;
+let calendarDragProcessing = false;
+let suppressCalendarClick = false;
+let scheduleAssignmentCloseTimer = null;
+let scheduleAssignmentOpenFrame = 0;
 let scheduleFeedbackTimeout = null;
 const loadingOverlay = $('#loadingOverlay');
 const loadingText = $('#loadingText');
@@ -86,9 +106,21 @@ function updateClearDaysButton(canUndo) {
   clearDaysButton.textContent = label;
   clearDaysButton.setAttribute('aria-label', label);
 }
+function updateCalendarUndoButton() {
+  if (!calendarUndoButton) return;
+  const locked = !calendarHasController() || monthIsClosed() || !state.calendarEditingEnabled || state.savingRecord || state.isDragging || calendarDragProcessing;
+  calendarUndoButton.disabled = !calendarUndoHistory.length || locked;
+}
 function resetClearDaysUndo() {
   clearDaysSnapshot = null;
   updateClearDaysButton(false);
+  calendarUndoHistory = [];
+  activeCalendarDrag = null;
+  calendarDragProcessing = false;
+  state.isDragging = false;
+  body.classList.remove('calendar-is-dragging');
+  suppressCalendarClick = false;
+  updateCalendarUndoButton();
 }
 function cloneDayEditSnapshot(snapshot) {
   return {
@@ -107,6 +139,8 @@ function captureClearDaysSnapshot() {
     special: Object.fromEntries(Object.entries(state.special).map(([code, days]) => [code, new Set(days)])),
     editingDays: new Set(state.editingDays),
     editingSnapshots: new Map([...state.editingSnapshots].map(([day, snapshot]) => [day, cloneDayEditSnapshot(snapshot)])),
+    pendingCodeTransfers: state.pendingCodeTransfers.map((transfer) => ({ ...transfer })),
+    codeConflictDecisions: new Map(state.codeConflictDecisions),
     dayEditActionsVisible: dayEditActions ? !dayEditActions.hidden : false,
     editingDayLabel: editingDayLabel?.textContent || '',
     recordFieldsEnabled: !controllerSearch.disabled,
@@ -127,6 +161,8 @@ function restoreClearDaysSnapshot(snapshot) {
   });
   state.editingDays = new Set(snapshot.editingDays);
   state.editingSnapshots = new Map([...snapshot.editingSnapshots].map(([day, item]) => [day, cloneDayEditSnapshot(item)]));
+  state.pendingCodeTransfers = snapshot.pendingCodeTransfers.map((transfer) => ({ ...transfer }));
+  state.codeConflictDecisions = new Map(snapshot.codeConflictDecisions);
   if (dayEditActions) dayEditActions.hidden = !snapshot.dayEditActionsVisible;
   if (editingDayLabel) editingDayLabel.textContent = snapshot.editingDayLabel;
   setRecordFieldsEnabled(snapshot.recordFieldsEnabled);
@@ -137,7 +173,196 @@ function restoreClearDaysSnapshot(snapshot) {
   saveAssignmentButton.disabled = snapshot.saveDisabled;
   renderCalendar();
   updateCalendarLock();
+  updateCalendarUndoButton();
 }
+function saveCalendarUndoSnapshot() {
+  if (!calendarUndoButton) return;
+  const snapshot = captureClearDaysSnapshot();
+  calendarUndoHistory.push(snapshot);
+  if (calendarUndoHistory.length > 30) calendarUndoHistory.shift();
+  updateCalendarUndoButton();
+  return snapshot;
+}
+function discardCalendarUndoSnapshot(snapshot = null) {
+  if (!calendarUndoButton || !calendarUndoHistory.length) return;
+  const index = snapshot ? calendarUndoHistory.lastIndexOf(snapshot) : calendarUndoHistory.length - 1;
+  if (index < 0) return;
+  calendarUndoHistory.splice(index, 1);
+  updateCalendarUndoButton();
+}
+function undoCalendarAction() {
+  if (!calendarUndoHistory.length || state.isDragging || calendarDragProcessing || (codeConflictDialog && !codeConflictDialog.hidden)) return;
+  const snapshot = calendarUndoHistory.pop();
+  if (state.editedTimer) clearTimeout(state.editedTimer);
+  state.editedTimer = null;
+  state.editedDays = new Set();
+  state.lastEditedDay = null;
+  clearDaysSnapshot = null;
+  updateClearDaysButton(false);
+  restoreClearDaysSnapshot(snapshot);
+  updateCalendarUndoButton();
+}
+function calendarHasAssignments() {
+  return Boolean(
+    state.work.size
+    || state.rest.size
+    || state.vacation.size
+    || Object.values(state.special).some((days) => days.size)
+    || Object.keys(state.assignments).length
+    || Object.keys(state.dailyDetails).length
+  );
+}
+function calendarModeForDay(day) {
+  const specialState = state.specialStates.find((item) => state.special[item.codigo]?.has(day));
+  if (specialState) return specialState.codigo;
+  const assignment = state.assignments[String(day)];
+  if (assignment === 'MD') return 'md';
+  if (assignment === 'V' || state.vacation.has(day)) return 'vacation';
+  if (state.rest.has(day)) return 'rest';
+  if (state.work.has(day)) return 'work';
+  return null;
+}
+async function applyCalendarDragDay(drag, day) {
+  if (drag.dragMode === 'erase') {
+    if (!dayHasAssignment(day)) return false;
+    if (state.selectedRecord) markDayForEdit(day);
+    clearDayAssignment(day);
+  } else {
+    const mode = drag.mode;
+    const specialState = state.specialStates.find((item) => item.codigo === mode);
+    const dayKey = String(day);
+    if (mode === 'work') {
+      const code = `${drag.nomenclature}${drag.shift}`;
+      const decision = await confirmCodeConflict(code, day, drag.credential);
+      if (!decision) return 'cancel';
+      if (state.selectedRecord) markDayForEdit(day);
+      clearDayAssignment(day);
+      state.work.add(day);
+      state.assignments[dayKey] = code;
+      state.dailyDetails[dayKey] = {
+        route: drag.route,
+        shift: drag.shift,
+        nomenclature: drag.nomenclature,
+        code
+      };
+    } else {
+      if (mode !== 'md' && mode !== 'rest' && mode !== 'vacation' && !specialState) {
+        throw new Error('El estado seleccionado ya no está disponible.');
+      }
+      if (state.selectedRecord) markDayForEdit(day);
+      clearDayAssignment(day);
+      if (mode === 'md') {
+        state.work.add(day);
+        state.assignments[dayKey] = 'MD';
+      } else if (mode === 'rest') {
+        state.rest.add(day);
+      } else if (mode === 'vacation' || specialState?.categoria === 'vacaciones') {
+        state.vacation.add(day);
+        state.assignments[dayKey] = 'V';
+      } else {
+        state.special[mode].add(day);
+        state.assignments[dayKey] = mode;
+        if (specialState.categoria === 'trabajo') state.work.add(day);
+        if (specialState.categoria === 'descanso') state.rest.add(day);
+      }
+    }
+  }
+  const button = document.querySelector(`#calendar .day[data-day="${day}"]`);
+  if (button) updateCalendarDayAppearance(button, day);
+  updateCalendarSummary();
+  updateSaveAssignmentButton();
+  updateScheduleAssignmentCancelButton();
+  updateCalendarLock();
+  return true;
+}
+function queueCalendarDragDay(drag, day) {
+  if (drag.visited.has(day)) return;
+  drag.visited.add(day);
+  drag.queue = drag.queue.then(async () => {
+    if (drag.cancelled) return;
+    const changed = await applyCalendarDragDay(drag, day);
+    if (changed === 'cancel') drag.cancelled = true;
+    else if (changed) drag.changed = true;
+  }).catch((error) => {
+    drag.cancelled = true;
+    setFormMessage(error.message || 'No se pudo actualizar el calendario.', true);
+  });
+}
+function beginCalendarDrag(event, day) {
+  if (!isScheduleAssignmentDrawer || event.button !== 0 || !calendarHasController()
+    || monthIsClosed() || !state.calendarEditingEnabled || state.savingRecord || calendarDragProcessing) return;
+  event.preventDefault();
+  state.isDragging = true;
+  updateCalendarUndoButton();
+  const activeMode = state.mode;
+  const dragMode = activeMode === 'delete'
+    || (!state.selectedRecord && calendarModeForDay(day) === activeMode)
+    ? 'erase'
+    : 'paint';
+  state.dragMode = dragMode;
+  activeCalendarDrag = {
+    startDay: day,
+    lastDay: day,
+    mode: activeMode,
+    dragMode,
+    moved: false,
+    cancelled: false,
+    changed: false,
+    visited: new Set(),
+    queue: Promise.resolve(),
+    route: routeSelect.value,
+    shift: shiftSelect.value,
+    nomenclature: routeSelect.selectedOptions[0]?.dataset.nomenclature || routeNomenclature.value,
+    credential: controllerCredential.value || state.selectedRecord?.credential || ''
+  };
+  body.classList.add('calendar-is-dragging');
+}
+function continueCalendarDrag(day) {
+  const drag = activeCalendarDrag;
+  if (!state.isDragging || !drag || drag.cancelled || drag.lastDay === day) return;
+  drag.lastDay = day;
+  if (!drag.moved) {
+    drag.moved = true;
+    calendarDragProcessing = true;
+    if (drag.dragMode === 'paint' && drag.mode === 'work' && !workAssignmentReady()) {
+      drag.cancelled = true;
+      return;
+    }
+    drag.undoSnapshot = saveCalendarUndoSnapshot();
+    queueCalendarDragDay(drag, drag.startDay);
+  }
+  queueCalendarDragDay(drag, day);
+}
+function finishCalendarDrag() {
+  const drag = activeCalendarDrag;
+  if (!state.isDragging) return;
+  state.isDragging = false;
+  activeCalendarDrag = null;
+  body.classList.remove('calendar-is-dragging');
+  if (drag?.moved) {
+    suppressCalendarClick = true;
+    window.setTimeout(() => { suppressCalendarClick = false; }, 0);
+    drag.queue.finally(() => {
+      if (!drag.changed) discardCalendarUndoSnapshot(drag.undoSnapshot);
+      calendarDragProcessing = false;
+      updateCalendarLock();
+    });
+  } else {
+    updateCalendarUndoButton();
+  }
+}
+window.addEventListener('mouseup', finishCalendarDrag);
+window.addEventListener('blur', finishCalendarDrag);
+calendarUndoButton?.addEventListener('click', undoCalendarAction);
+document.addEventListener('keydown', (event) => {
+  if (!calendarUndoButton || scheduleAssignmentModal?.hidden
+    || !calendarUndoHistory.length || state.isDragging || calendarDragProcessing
+    || (codeConflictDialog && !codeConflictDialog.hidden)
+    || (!event.ctrlKey && !event.metaKey) || event.key.toLowerCase() !== 'z' || event.shiftKey) return;
+  if (document.activeElement?.matches('input, textarea, [contenteditable="true"]')) return;
+  event.preventDefault();
+  undoCalendarAction();
+});
 function showLoader(text = 'Procesando...') {
   if (!loadingOverlay) return;
   loadingText.textContent = text;
@@ -159,14 +384,25 @@ function calendarHasController() {
 }
 function updateCalendarLock() {
   const locked = !calendarHasController() || monthIsClosed() || !state.calendarEditingEnabled || state.savingRecord;
-  document.querySelectorAll('#calendar-modes button, #clear-days').forEach((element) => { element.disabled = locked; });
+  const controlsLocked = locked || calendarDragProcessing;
+  document.querySelectorAll('#calendar-modes button, #clear-days, #undo-calendar-action').forEach((element) => { element.disabled = controlsLocked; });
+  if (calendarModePickerSearch) calendarModePickerSearch.disabled = controlsLocked;
+  document.querySelectorAll('#calendar-mode-options [role="option"]').forEach((option) => {
+    option.setAttribute('aria-disabled', String(controlsLocked));
+    option.tabIndex = controlsLocked ? -1 : option.getAttribute('aria-selected') === 'true' ? 0 : -1;
+  });
   document.querySelectorAll('#calendar .day:not(.blank)').forEach((element) => { element.disabled = locked; });
-  document.querySelector('#calendar-modes')?.classList.toggle('is-locked', locked);
+  document.querySelector('#calendar-modes')?.classList.toggle('is-locked', controlsLocked);
   document.querySelector('#calendar')?.classList.toggle('is-locked', locked);
+  updateCalendarUndoButton();
 }
 function workAssignmentReady() {
   const routeSelected = Boolean(routeSelect.value.trim());
   const shiftSelected = Boolean(shiftSelect.value.trim());
+  if (routeSelected) window.requiredFieldFeedback?.clearInvalid(routeSelect);
+  else window.requiredFieldFeedback?.markInvalid(routeSelect);
+  if (shiftSelected) window.requiredFieldFeedback?.clearInvalid(shiftSelect);
+  else window.requiredFieldFeedback?.markInvalid(shiftSelect);
   if (routeSelected && shiftSelected) return true;
   setFormMessage(!routeSelected && !shiftSelected
     ? 'Selecciona una ruta y un turno antes de asignar un día.'
@@ -302,25 +538,56 @@ scheduleGridToggle?.addEventListener('click', () => setScheduleGridCollapsed(!sc
 
 function openScheduleAssignment(resetForm = true) {
   if (!scheduleAssignmentModal) return;
+  window.clearTimeout(scheduleAssignmentCloseTimer);
+  scheduleAssignmentCloseTimer = null;
+  window.cancelAnimationFrame(scheduleAssignmentOpenFrame);
   if (scheduleAssignmentModal.parentElement !== document.body) {
     document.body.appendChild(scheduleAssignmentModal);
   }
+  if (scheduleAssignmentDrawerBody) scheduleAssignmentDrawerBody.scrollTop = 0;
   scheduleAssignmentModal.hidden = false;
   document.body.classList.add('schedule-assignment-modal-open');
   if (resetForm) createNewRecord();
   setScheduleGridCollapsed(false);
-  requestAnimationFrame(() => {
-    $('.schedule-assignment-dialog').focus();
+  scheduleAssignmentOpenFrame = window.requestAnimationFrame(() => {
+    scheduleAssignmentOpenFrame = 0;
+    if (scheduleAssignmentModal.hidden) return;
+    if (scheduleAssignmentDrawerPanel) {
+      scheduleAssignmentModal.classList.add('is-open');
+      scheduleAssignmentDrawerPanel.querySelector('.schedule-assignment-close')?.focus({ preventScroll: true });
+      return;
+    }
+    $('.schedule-assignment-dialog')?.focus();
     controllerSearch.focus();
   });
 }
 
-function closeScheduleAssignment() {
-  if (!scheduleAssignmentModal || scheduleAssignmentModal.hidden) return;
+function finishScheduleAssignmentDrawerClose() {
+  if (!scheduleAssignmentModal || scheduleAssignmentModal.classList.contains('is-open')) return;
+  window.clearTimeout(scheduleAssignmentCloseTimer);
+  scheduleAssignmentCloseTimer = null;
   scheduleAssignmentModal.hidden = true;
-  document.body.classList.remove('schedule-assignment-modal-open');
   openScheduleAssignmentButton?.focus();
 }
+
+function closeScheduleAssignment() {
+  if (!scheduleAssignmentModal || scheduleAssignmentModal.hidden) return;
+  window.cancelAnimationFrame(scheduleAssignmentOpenFrame);
+  scheduleAssignmentOpenFrame = 0;
+  if (scheduleAssignmentDrawerPanel) {
+    scheduleAssignmentModal.classList.remove('is-open');
+    window.clearTimeout(scheduleAssignmentCloseTimer);
+    scheduleAssignmentCloseTimer = window.setTimeout(finishScheduleAssignmentDrawerClose, 320);
+  } else {
+    scheduleAssignmentModal.hidden = true;
+    openScheduleAssignmentButton?.focus();
+  }
+  document.body.classList.remove('schedule-assignment-modal-open');
+}
+
+scheduleAssignmentDrawerPanel?.addEventListener('transitionend', (event) => {
+  if (event.target === scheduleAssignmentDrawerPanel) finishScheduleAssignmentDrawerClose();
+});
 
 openScheduleAssignmentButton?.addEventListener('click', () => openScheduleAssignment());
 scheduleAssignmentCancelButton?.addEventListener('click', () => {
@@ -334,8 +601,30 @@ scheduleAssignmentModal?.querySelectorAll('[data-schedule-modal-close]').forEach
   element.addEventListener('click', closeScheduleAssignment);
 });
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && scheduleAssignmentModal && !scheduleAssignmentModal.hidden) {
+  if (!scheduleAssignmentModal || scheduleAssignmentModal.hidden) return;
+  if (event.key === 'Escape') {
     closeScheduleAssignment();
+    return;
+  }
+  if (!scheduleAssignmentDrawerPanel || event.key !== 'Tab') return;
+
+  const focusableElements = Array.from(scheduleAssignmentDrawerPanel.querySelectorAll(
+    'button:not([disabled]):not([hidden]), a[href], input:not([disabled]):not([hidden]):not([type="hidden"]), select:not([disabled]):not([hidden]), textarea:not([disabled]):not([hidden]), [tabindex]:not([tabindex="-1"]):not([hidden])'
+  )).filter((element) => element.getClientRects().length > 0);
+  if (!focusableElements.length) {
+    event.preventDefault();
+    scheduleAssignmentDrawerPanel.focus();
+    return;
+  }
+
+  const firstElement = focusableElements[0];
+  const lastElement = focusableElements[focusableElements.length - 1];
+  if (event.shiftKey && (document.activeElement === firstElement || document.activeElement === scheduleAssignmentDrawerPanel)) {
+    event.preventDefault();
+    lastElement.focus();
+  } else if (!event.shiftKey && (document.activeElement === lastElement || document.activeElement === scheduleAssignmentDrawerPanel)) {
+    event.preventDefault();
+    firstElement.focus();
   }
 });
 
@@ -371,6 +660,7 @@ function renderTurnosList() {
       const turno = Number(button.dataset.turno);
       if (!Number.isFinite(turno)) return;
       shiftSelect.value = String(turno);
+      window.requiredFieldFeedback?.clearInvalid(shiftSelect);
       $('#code-preview').textContent = `${routeNomenclature.value.trim().toUpperCase() || '—'}${shiftSelect.value || ''}`;
       setCalendarTab('calendar');
     });
@@ -503,7 +793,30 @@ function updateScheduleAssignmentCancelButton() {
 function setEditModeActionsVisible(visible) {
   if (cancelEditButton) cancelEditButton.hidden = !visible;
 }
-function setRecordFieldsEnabled(enabled) { controllerName.disabled = !enabled; controllerCredential.disabled = !enabled; controllerSearch.disabled = !enabled; controllerSearch.setAttribute('aria-readonly', String(!enabled)); if (!enabled) setControllerMenuOpen(false); }
+function setControllerCredential(credential, fallbackName = '') {
+  const value = String(credential || '').trim();
+  controllerCredential.value = value;
+  if (!controllerCredentialDisplay) return;
+  const matchingController = state.controllerCatalog.find((item) => String(item.credencial) === value);
+  const name = matchingController?.nombre || fallbackName;
+  controllerCredentialDisplay.textContent = value
+    ? `${value}${name ? ` - ${name}` : ''}`
+    : 'Selecciona una credencial';
+  controllerCredentialDisplay.classList.toggle('is-empty', !value);
+}
+function syncControllerSearchClear() {
+  if (controllerSearchClear) {
+    controllerSearchClear.hidden = controllerSearch.disabled || !controllerSearch.value;
+  }
+}
+syncControllerSearchClear();
+function setRecordFieldsEnabled(enabled) {
+  controllerName.disabled = !enabled;
+  controllerSearch.disabled = !enabled;
+  controllerSearch.setAttribute('aria-readonly', String(!enabled));
+  syncControllerSearchClear();
+  if (!enabled) setControllerMenuOpen(false);
+}
 function setRouteFieldsEnabled(enabled) { routeSelect.disabled = !enabled; shiftSelect.disabled = !enabled; routeNomenclature.disabled = true; }
 function updateRouteFieldsForMode() { setRouteFieldsEnabled(!state.selectedRecord || state.mode === 'work'); }
 function finishDayEdit() { state.editingDays.clear(); state.editingSnapshots.clear(); if (dayEditActions) dayEditActions.hidden = true; if (editingDayLabel) editingDayLabel.textContent = ''; setEditModeActionsVisible(false); setRecordFieldsEnabled(false); setRouteFieldsEnabled(false); updateSaveAssignmentButton(); updateScheduleAssignmentCancelButton(); }
@@ -537,7 +850,7 @@ function markLastEditedDay(day) {
 }
 function dayHasAssignment(day) { return Boolean(state.assignments[String(day)] || state.dailyDetails[String(day)] || state.work.has(day) || state.rest.has(day) || state.vacation.has(day)); }
 function detailForDay(day) { return state.dailyDetails[String(day)] || { route: state.selectedRecord?.route || '', shift: state.selectedRecord?.shift || '', nomenclature: state.selectedRecord?.nomenclature || routeNomenclature.value || '', code: state.assignments[String(day)] || '' }; }
-function createNewRecord() { clearPendingCodeConflicts(); resetClearDaysUndo(); finishDayEdit(); state.selectedRecord = null; state.calendarEditingEnabled = true; state.work.clear(); state.rest.clear(); state.vacation.clear(); state.assignments = {}; state.dailyDetails = {}; state.editedDays.clear(); state.specialStates.forEach((item) => state.special[item.codigo]?.clear()); form.reset(); controllerName.value = ''; controllerCredential.value = ''; routeSelect.value = ''; shiftSelect.value = ''; routeNomenclature.value = ''; setRecordFieldsEnabled(true); setRouteFieldsEnabled(true); saveAssignmentButton.disabled = false; updateSaveAssignmentButton(); $('#code-preview').textContent = '--'; setFormMessage('Listo para crear un nuevo registro.'); renderCalendar(); controllerName.focus(); }
+function createNewRecord() { clearPendingCodeConflicts(); resetClearDaysUndo(); finishDayEdit(); state.selectedRecord = null; state.calendarEditingEnabled = true; state.work.clear(); state.rest.clear(); state.vacation.clear(); state.assignments = {}; state.dailyDetails = {}; state.editedDays.clear(); state.specialStates.forEach((item) => state.special[item.codigo]?.clear()); form.reset(); controllerName.value = ''; setControllerCredential(''); routeSelect.value = ''; shiftSelect.value = ''; routeNomenclature.value = ''; setRecordFieldsEnabled(true); setRouteFieldsEnabled(true); saveAssignmentButton.disabled = false; updateSaveAssignmentButton(); $('#code-preview').textContent = '--'; setFormMessage('Listo para crear un nuevo registro.'); renderCalendar(); controllerName.focus(); }
 function clearScheduleEditorAfterSave(message) {
   clearPendingCodeConflicts();
   resetClearDaysUndo();
@@ -554,8 +867,9 @@ function clearScheduleEditorAfterSave(message) {
   state.specialStates.forEach((item) => state.special[item.codigo]?.clear());
   form.reset();
   controllerName.value = '';
-  controllerCredential.value = '';
+  setControllerCredential('');
   controllerSearch.value = '';
+  syncControllerSearchClear();
   routeSelect.value = '';
   shiftSelect.value = '';
   routeNomenclature.value = '';
@@ -598,17 +912,16 @@ function renderControllerOptions() {
     controllerSearchMenu.hidden = !controllerMenuOpen;
   }
 
-  controllerCredential.innerHTML = '<option value="">Selecciona una credencial</option>' + options.map((item) => `<option value="${escapeHtml(item.credencial)}" data-name="${escapeHtml(item.nombre)}">${escapeHtml(item.credencial)} - ${escapeHtml(item.nombre)}</option>`).join('');
-
   if (selectedCredential) {
     const matchingController = state.controllerCatalog.find((item) => item.credencial === selectedCredential);
-    controllerCredential.value = selectedCredential;
+    setControllerCredential(selectedCredential, matchingController?.nombre || state.selectedRecord?.name || controllerName.value);
     if (matchingController && (!controllerName.value || controllerName.value === state.selectedRecord?.name)) {
       controllerName.value = matchingController.nombre;
       controllerSearch.value = matchingController.nombre;
+      syncControllerSearchClear();
     }
   } else if (!controllerName.value) {
-    controllerCredential.value = '';
+    setControllerCredential('');
   }
   updateCalendarLock();
 
@@ -616,7 +929,7 @@ function renderControllerOptions() {
     const matchingController = state.controllerCatalog.find((item) => `${item.nombre} ${item.credencial}`.toLowerCase().includes(controllerSearch.value.toLowerCase()));
     if (matchingController) {
       controllerName.value = matchingController.nombre;
-      controllerCredential.value = matchingController.credencial;
+      setControllerCredential(matchingController.credencial, matchingController.nombre);
     }
   }
 }
@@ -626,8 +939,9 @@ controllerSearchMenu?.addEventListener('mousedown', (event) => {
   if (!option) return;
   event.preventDefault();
   controllerSearch.value = option.dataset.name;
+  syncControllerSearchClear();
   controllerName.value = option.dataset.name;
-  controllerCredential.value = option.dataset.credential;
+  setControllerCredential(option.dataset.credential, option.dataset.name);
   if (!state.selectedRecord) setRouteFieldsEnabled(true);
   updateCalendarLock();
   setControllerMenuOpen(false);
@@ -667,137 +981,167 @@ async function loadScheduleCatalogs(moduleNumber = activeModuleNumber) {
   renderRouteList();
   renderTurnosList();
   routeSelect.innerHTML = '<option value="">Selecciona una ruta</option>' + activeRoutes.map((item) => `<option value="${escapeHtml(item.ruta)}" data-nomenclature="${escapeHtml(item.nomenclatura)}">${escapeHtml(item.nomenclatura)} - ${escapeHtml(item.ruta)} (${escapeHtml(item.origen)} / ${escapeHtml(item.destino)})</option>`).join('');
-  shiftSelect.innerHTML = '<option value="">Selecciona un turno</option>' + shiftOptions.map((item) => `<option value="${escapeHtml(item.numero)}">${escapeHtml(item.numero)}</option>`).join('');
+  shiftSelect.innerHTML = '<option value="">Turno</option>' + shiftOptions.map((item) => `<option value="${escapeHtml(item.numero)}">${escapeHtml(item.numero)}</option>`).join('');
+}
+function updateCalendarDayAppearance(button, day) {
+  const specialState = state.specialStates.find((item) => state.special[item.codigo]?.has(day));
+  const specialStatus = isScheduleAssignmentDrawer
+    ? `special-${calendarSpecialTone(specialState?.codigo, specialState?.categoria)}`
+    : ({
+      trabajo: 'work',
+      descanso: 'rest',
+      falta: 'absence',
+      vacaciones: 'vacation',
+      incapacidad: 'incapacity',
+    }[specialState?.categoria] || 'special');
+  const status = state.editingDays.has(day) ? 'editing-day' : specialState ? specialStatus : state.vacation.has(day) ? 'vacation' : state.work.has(day) ? 'work' : state.rest.has(day) ? 'rest' : '';
+  const detail = detailForDay(day);
+  const assignment = state.assignments[String(day)];
+  const assignmentCategory = state.specialStates.find((item) => item.codigo === assignment)?.categoria;
+  const label = assignment === 'V' || assignmentCategory === 'vacaciones' ? 'V' : assignment || (specialState ? specialState.codigo : state.vacation.has(day) ? 'V' : state.work.has(day) ? `${detail.nomenclature}${detail.shift}` : state.rest.has(day) ? 'D' : '—');
+  const edited = state.editedDays.has(day) ? ' edited-day' : '';
+  const currentCredential = String(controllerCredential.value || state.selectedRecord?.credential || '').trim();
+  const dayCode = state.dailyDetails[String(day)]?.code || assignment || '';
+  const duplicate = hasDuplicateRouteCode(dayCode, day, currentCredential);
+  const duplicateClass = duplicate ? ' duplicate-day' : '';
+  button.className = `day ${status}${edited}${duplicateClass}`;
+  button.dataset.day = String(day);
+  button.title = duplicate ? `Código duplicado ${dayCode}. Haz clic para editar.` : 'Haz clic para asignar, editar o cancelar';
+  button.setAttribute('aria-label', `Día ${day}: ${label}${duplicate ? `, código duplicado ${dayCode}` : ''}`);
+  button.innerHTML = `<b>${day}</b><small>${escapeHtml(label)}</small>`;
+}
+function updateCalendarSummary() {
+  const specialCount = state.specialStates
+    .filter((item) => item.categoria !== 'trabajo')
+    .reduce((total, item) => total + (state.special[item.codigo]?.size || 0), 0);
+  $('#selection-summary').textContent = `${state.work.size} trabajo · ${state.rest.size} descanso · ${state.vacation.size} vacaciones · ${specialCount} especiales`;
 }
 function renderCalendar() {
   const first = (new Date(state.year, state.month - 1, 1).getDay() + 6) % 7;
   const calendar = $('#calendar'); calendar.innerHTML = weekdays.map((day) => `<span class="weekday">${day}</span>`).join('');
   for (let i = 0; i < first; i += 1) calendar.insertAdjacentHTML('beforeend', '<span class="day blank"></span>');
   for (let day = 1; day <= daysInMonth(); day += 1) {
-    const specialState = state.specialStates.find((item) => state.special[item.codigo]?.has(day));
-    const specialStatus = {
-      trabajo: 'work',
-      descanso: 'rest',
-      falta: 'absence',
-      vacaciones: 'vacation',
-      incapacidad: 'incapacity',
-    }[specialState?.categoria] || 'special';
-    const status = state.editingDays.has(day) ? 'editing-day' : specialState ? specialStatus : state.vacation.has(day) ? 'vacation' : state.work.has(day) ? 'work' : state.rest.has(day) ? 'rest' : '';
-    const detail = detailForDay(day);
-    const assignment = state.assignments[String(day)];
-    const assignmentCategory = state.specialStates.find((item) => item.codigo === assignment)?.categoria;
-    const label = assignment === 'V' || assignmentCategory === 'vacaciones' ? 'V' : assignment || (specialState ? specialState.codigo : state.vacation.has(day) ? 'V' : state.work.has(day) ? `${detail.nomenclature}${detail.shift}` : state.rest.has(day) ? 'D' : '—');
-    const edited = state.editedDays.has(day) ? ' edited-day' : '';
-    const currentCredential = String(controllerCredential.value || state.selectedRecord?.credential || '').trim();
-    const dayCode = state.dailyDetails[String(day)]?.code || assignment || '';
-    const duplicate = hasDuplicateRouteCode(dayCode, day, currentCredential);
-    const duplicateClass = duplicate ? ' duplicate-day' : '';
-    const title = duplicate ? `Código duplicado ${dayCode}. Haz clic para editar.` : 'Haz clic para asignar, editar o cancelar';
-    calendar.insertAdjacentHTML('beforeend', `<button type="button" class="day ${status}${edited}${duplicateClass}" data-day="${day}" title="${escapeHtml(title)}"><b>${day}</b><small>${escapeHtml(label)}</small></button>`);
-  }
-  updateCalendarLock();
-  calendar.querySelectorAll('.day:not(.blank)').forEach((button) => button.addEventListener('click', async () => {
-    if (!calendarHasController() || monthIsClosed()) return;
-    const selected = Number(button.dataset.day);
-    if (state.mode === 'delete') {
-      if (dayHasAssignment(selected)) {
-        markDayForEdit(selected);
-        clearDayAssignment(selected);
-        renderCalendar();
+    const button = document.createElement('button');
+    button.type = 'button';
+    updateCalendarDayAppearance(button, day);
+    button.addEventListener('mousedown', (event) => beginCalendarDrag(event, day));
+    button.addEventListener('mouseenter', () => continueCalendarDrag(day));
+    button.addEventListener('click', async () => {
+      if (suppressCalendarClick) { suppressCalendarClick = false; return; }
+      if (!calendarHasController() || monthIsClosed()) return;
+      const selected = Number(button.dataset.day);
+      if (state.mode === 'delete') {
+        if (dayHasAssignment(selected)) {
+          if (isScheduleAssignmentDrawer) saveCalendarUndoSnapshot();
+          markDayForEdit(selected);
+          clearDayAssignment(selected);
+          renderCalendar();
+        }
+        return;
       }
-      return;
-    }
-    if (state.mode === 'md') {
-      if (state.selectedRecord) markDayForEdit(selected);
-      ['rest', 'vacation'].forEach((mode) => state[mode].delete(selected));
-      state.specialStates.forEach((item) => state.special[item.codigo]?.delete(selected));
-      state.work.add(selected);
-      state.assignments[String(selected)] = 'MD';
-      delete state.dailyDetails[String(selected)];
-      renderCalendar();
-      return;
-    }
-    if (state.mode === 'work' && !workAssignmentReady()) return;
-    const hasAssignment = dayHasAssignment(selected);
-    const isSpecialMode = Boolean(state.special[state.mode]);
+      if (state.mode === 'md') {
+        if (isScheduleAssignmentDrawer) saveCalendarUndoSnapshot();
+        if (state.selectedRecord) markDayForEdit(selected);
+        ['rest', 'vacation'].forEach((mode) => state[mode].delete(selected));
+        state.specialStates.forEach((item) => state.special[item.codigo]?.delete(selected));
+        state.work.add(selected);
+        state.assignments[String(selected)] = 'MD';
+        delete state.dailyDetails[String(selected)];
+        renderCalendar();
+        return;
+      }
+      if (state.mode === 'work' && !workAssignmentReady()) return;
+      const hasAssignment = dayHasAssignment(selected);
+      const isSpecialMode = Boolean(state.special[state.mode]);
 
-    if (hasAssignment && state.mode !== 'work') {
-      markDayForEdit(selected);
+      if (hasAssignment && state.mode !== 'work') {
+        if (isScheduleAssignmentDrawer) saveCalendarUndoSnapshot();
+        markDayForEdit(selected);
+        ['work','rest','vacation'].forEach((mode) => state[mode].delete(selected));
+        state.specialStates.forEach((item) => state.special[item.codigo]?.delete(selected));
+        delete state.assignments[String(selected)];
+        delete state.dailyDetails[String(selected)];
+
+        if (isSpecialMode) {
+          const selectedState = state.specialStates.find((item) => item.codigo === state.mode);
+          if (selectedState.categoria === 'vacaciones') {
+            state.vacation.add(selected);
+            state.assignments[String(selected)] = 'V';
+          } else {
+            state.special[state.mode].add(selected);
+            state.assignments[String(selected)] = state.mode;
+            if (selectedState.categoria === 'trabajo') state.work.add(selected);
+            if (selectedState.categoria === 'descanso') state.rest.add(selected);
+          }
+        } else if (state.mode === 'vacation') {
+          state.vacation.add(selected);
+          state.assignments[String(selected)] = 'V';
+        } else if (state.mode === 'rest') {
+          state.rest.add(selected);
+        }
+
+        renderCalendar();
+        return;
+      }
+
+      if (hasAssignment && state.mode === 'work' && state.selectedRecord) {
+        if (isScheduleAssignmentDrawer) saveCalendarUndoSnapshot();
+        editCalendarDay(selected);
+        return;
+      }
+
+      if (isScheduleAssignmentDrawer && state.mode !== 'work') saveCalendarUndoSnapshot();
+      if (state.selectedRecord && state.mode !== 'work') markDayForEdit(selected);
+      const active = state[state.mode];
       ['work','rest','vacation'].forEach((mode) => state[mode].delete(selected));
-      state.specialStates.forEach((item) => state.special[item.codigo]?.delete(selected));
-      delete state.assignments[String(selected)];
-      delete state.dailyDetails[String(selected)];
-
+      state.specialStates.forEach((item) => { if (item.codigo !== state.mode) state.special[item.codigo]?.delete(selected); });
       if (isSpecialMode) {
         const selectedState = state.specialStates.find((item) => item.codigo === state.mode);
         if (selectedState.categoria === 'vacaciones') {
           state.vacation.add(selected);
           state.assignments[String(selected)] = 'V';
         } else {
-          state.special[state.mode].add(selected);
-          state.assignments[String(selected)] = state.mode;
-          if (selectedState.categoria === 'trabajo') state.work.add(selected);
-          if (selectedState.categoria === 'descanso') state.rest.add(selected);
+          state.special[state.mode].has(selected) ? state.special[state.mode].delete(selected) : state.special[state.mode].add(selected);
+          if (state.special[state.mode].has(selected)) {
+            state.assignments[String(selected)] = state.mode;
+            if (selectedState.categoria === 'trabajo') state.work.add(selected);
+            if (selectedState.categoria === 'descanso') state.rest.add(selected);
+          } else {
+            delete state.assignments[String(selected)];
+            state.work.delete(selected);
+          }
         }
       } else if (state.mode === 'vacation') {
-        state.vacation.add(selected);
-        state.assignments[String(selected)] = 'V';
+        active.has(selected) ? active.delete(selected) : active.add(selected);
+        if (active.has(selected)) state.assignments[String(selected)] = 'V';
+        else delete state.assignments[String(selected)];
       } else if (state.mode === 'rest') {
-        state.rest.add(selected);
-      }
-
-      renderCalendar();
-      return;
-    }
-
-    if (hasAssignment && state.mode === 'work' && state.selectedRecord) { editCalendarDay(selected); return; }
-
-    if (state.selectedRecord && (state.mode !== 'work' || !hasAssignment)) markDayForEdit(selected);
-    const active = state[state.mode];
-    ['work','rest','vacation'].forEach((mode) => state[mode].delete(selected));
-    state.specialStates.forEach((item) => { if (item.codigo !== state.mode) state.special[item.codigo]?.delete(selected); });
-    if (isSpecialMode) {
-      const selectedState = state.specialStates.find((item) => item.codigo === state.mode);
-      if (selectedState.categoria === 'vacaciones') {
-        state.vacation.add(selected);
-        state.assignments[String(selected)] = 'V';
+        active.has(selected) ? active.delete(selected) : active.add(selected);
+        delete state.assignments[String(selected)];
       } else {
-        state.special[state.mode].has(selected) ? state.special[state.mode].delete(selected) : state.special[state.mode].add(selected);
-        if (state.special[state.mode].has(selected)) {
-          state.assignments[String(selected)] = state.mode;
-          if (selectedState.categoria === 'trabajo') state.work.add(selected);
-          if (selectedState.categoria === 'descanso') state.rest.add(selected);
-        } else {
-          delete state.assignments[String(selected)];
-          state.work.delete(selected);
+        const selectedCode = `${routeNomenclature.value}${shiftSelect.value}`;
+        const undoSnapshot = isScheduleAssignmentDrawer ? saveCalendarUndoSnapshot() : null;
+        if (!active.has(selected)) {
+          const decision = await confirmCodeConflict(selectedCode, selected, controllerCredential.value);
+          if (!decision) {
+            discardCalendarUndoSnapshot(undoSnapshot);
+            return;
+          }
         }
+        if (state.selectedRecord && !hasAssignment) markDayForEdit(selected);
+        active.add(selected);
+        state.assignments[String(selected)] = selectedCode;
+        state.dailyDetails[String(selected)] = { route: routeSelect.value, shift: shiftSelect.value, nomenclature: routeNomenclature.value, code: selectedCode };
       }
-    } else if (state.mode === 'vacation') {
-      active.has(selected) ? active.delete(selected) : active.add(selected);
-      if (active.has(selected)) state.assignments[String(selected)] = 'V';
-      else delete state.assignments[String(selected)];
-    } else if (state.mode === 'rest') {
-      active.has(selected) ? active.delete(selected) : active.add(selected);
-      delete state.assignments[String(selected)];
-    } else {
-      const selectedCode = `${routeNomenclature.value}${shiftSelect.value}`;
-      if (!active.has(selected)) {
-        const decision = await confirmCodeConflict(selectedCode, selected, controllerCredential.value);
-        if (!decision) return;
-      }
-      active.add(selected);
-      state.assignments[String(selected)] = selectedCode;
-      state.dailyDetails[String(selected)] = { route: routeSelect.value, shift: shiftSelect.value, nomenclature: routeNomenclature.value, code: selectedCode };
-    }
-    renderCalendar();
-  }));
+      renderCalendar();
+    });
+    calendar.appendChild(button);
+  }
+  updateCalendarLock();
   $('#month-label').textContent = `${months[state.month - 1]} ${state.year}`;
   const monthlyRolePeriod = $('#monthly-role-period');
   if (monthlyRolePeriod) monthlyRolePeriod.textContent = `${months[state.month - 1]} ${state.year}`;
-  const specialCount = state.specialStates
-    .filter((item) => item.categoria !== 'trabajo')
-    .reduce((total, item) => total + (state.special[item.codigo]?.size || 0), 0);
-  $('#selection-summary').textContent = `${state.work.size} trabajo · ${state.rest.size} descanso · ${state.vacation.size} vacaciones · ${specialCount} especiales`;
+  updateCalendarSummary();
 }
 let activeScheduleActions = null;
 function closeScheduleActions() {
@@ -814,6 +1158,18 @@ function closeScheduleActions() {
 }
 document.addEventListener('scroll', closeScheduleActions, true);
 window.addEventListener('resize', closeScheduleActions);
+document.addEventListener('click', (event) => {
+  if (!activeScheduleActions) return;
+  const { actions, button } = activeScheduleActions;
+  if (actions.contains(event.target) || button.contains(event.target)) return;
+  closeScheduleActions();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !activeScheduleActions) return;
+  const { button } = activeScheduleActions;
+  closeScheduleActions();
+  button.focus();
+});
 
 function renderTable(records) {
   closeScheduleActions();
@@ -855,15 +1211,15 @@ function renderTable(records) {
       return '<td></td>';
     }).join('');
     const disabled = monthIsClosed() ? ' disabled' : '';
-    const actions = `<div class="table-row-actions"${isAdminEmbedded ? ' hidden' : ''}><button class="table-update-button" type="button" data-credential="${escapeHtml(record.credential)}" title="Editar registro de ${escapeHtml(displayName)}"${disabled}>Editar</button><button class="table-delete-button" type="button" data-credential="${escapeHtml(record.credential)}" title="Eliminar registro de ${escapeHtml(displayName)}"${disabled}>Eliminar</button></div>`;
+    const actions = `<div class="table-row-actions controller-row-actions" role="menu" aria-label="Acciones para ${escapeHtml(displayName)}" hidden><button class="controller-action-option edit-button table-update-button" type="button" role="menuitem" data-credential="${escapeHtml(record.credential)}" title="Editar registro de ${escapeHtml(displayName)}"${disabled}><svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg><span>Editar</span></button><div class="controller-action-divider" role="separator" aria-hidden="true"></div><button class="controller-action-option delete-button table-delete-button" type="button" role="menuitem" data-credential="${escapeHtml(record.credential)}" title="Eliminar registro de ${escapeHtml(displayName)}"${disabled}><svg class="controller-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg><span>Eliminar</span></button></div>`;
     const nameCell = isAdminEmbedded
-      ? `<td class="name-cell admin-role-name-cell"><div class="admin-role-controller-cell"><button class="table-actions-toggle" type="button" data-credential="${escapeHtml(record.credential)}" aria-label="Acciones para ${escapeHtml(displayName)}" aria-expanded="false" title="Mostrar acciones"><span aria-hidden="true">⋮</span></button><div class="person-meta"><button class="person-button" type="button" data-credential="${escapeHtml(record.credential)}">${escapeHtml(displayName)}</button><small class="person-credential">${escapeHtml(record.credential)}</small></div>${actions}</div></td>`
-      : `<td class="name-cell"><div class="person-meta"><button class="person-button" type="button" data-credential="${escapeHtml(record.credential)}">${escapeHtml(displayName)}</button></div>${actions}</td><td>${escapeHtml(record.credential)}</td>`;
+      ? `<td class="name-cell admin-role-name-cell"><div class="admin-role-controller-cell"><button class="table-actions-toggle" type="button" data-credential="${escapeHtml(record.credential)}" aria-label="Acciones para ${escapeHtml(displayName)}" aria-haspopup="menu" aria-expanded="false" title="Mostrar acciones"><span aria-hidden="true">⋮</span></button><div class="person-meta"><button class="person-button" type="button" data-credential="${escapeHtml(record.credential)}">${escapeHtml(displayName)}</button><small class="person-credential">${escapeHtml(record.credential)}</small></div>${actions}</div></td>`
+      : `<td class="name-cell"><div class="schedule-name-cell-actions"><button class="table-actions-toggle" type="button" data-credential="${escapeHtml(record.credential)}" aria-label="Acciones para ${escapeHtml(displayName)}" aria-haspopup="menu" aria-expanded="false" title="Mostrar acciones"><span aria-hidden="true">⋮</span></button><div class="person-meta"><button class="person-button" type="button" data-credential="${escapeHtml(record.credential)}">${escapeHtml(displayName)}</button></div>${actions}</div></td><td>${escapeHtml(record.credential)}</td>`;
     return `<tr data-credential="${escapeHtml(record.credential)}">${nameCell}${cells}</tr>`;
   }).join('') : '<tr><td class="empty-state" colspan="40">No hay registros para este mes.</td></tr>';
   filterScheduleTable();
   document.querySelectorAll('.table-actions-toggle').forEach((button) => button.addEventListener('click', () => {
-    const controllerCell = button.closest('.admin-role-controller-cell');
+    const controllerCell = button.closest('.admin-role-controller-cell, .schedule-name-cell-actions');
     const actions = activeScheduleActions?.button === button
       ? activeScheduleActions.actions
       : controllerCell.querySelector('.table-row-actions');
@@ -872,9 +1228,11 @@ function renderTable(records) {
     closeScheduleActions();
     if (!willExpand) return;
 
+    const cellBounds = controllerCell.getBoundingClientRect();
+    actions.classList.add('is-floating');
+    document.body.appendChild(actions);
     actions.hidden = false;
     const menuBounds = actions.getBoundingClientRect();
-    const cellBounds = controllerCell.getBoundingClientRect();
     const padding = 8;
     const gap = 4;
     const spaceBelow = window.innerHeight - cellBounds.bottom - padding;
@@ -888,8 +1246,6 @@ function renderTable(records) {
     const maxLeft = Math.max(padding, window.innerWidth - menuBounds.width - padding);
     const left = Math.max(padding, Math.min(cellBounds.left, maxLeft));
 
-    actions.classList.add('is-floating');
-    document.body.appendChild(actions);
     actions.style.top = `${top}px`;
     actions.style.left = `${left}px`;
     button.setAttribute('aria-expanded', 'true');
@@ -899,17 +1255,14 @@ function renderTable(records) {
   }));
   document.querySelectorAll('.person-button').forEach((button) => button.addEventListener('click', () => selectRecord(grouped.find((item) => item.credential === button.dataset.credential))));
   document.querySelectorAll('.table-update-button:not(:disabled)').forEach((button) => button.addEventListener('click', () => {
-    if (isAdminEmbedded) {
-      closeScheduleActions();
-    }
+    closeScheduleActions();
     setScheduleGridCollapsed(false);
     const record = grouped.find((item) => item.credential === button.dataset.credential);
     selectRecord(record);
     state.calendarEditingEnabled = true;
     saveAssignmentButton.disabled = false;
     setEditModeActionsVisible(true);
-    state.mode = 'work';
-    document.querySelectorAll('.mode-button').forEach((item) => item.classList.toggle('is-active', item.dataset.mode === 'work'));
+    setCalendarMode('work');
     setRouteFieldsEnabled(true);
     updateCalendarLock();
     state.work.forEach((day) => {
@@ -923,9 +1276,7 @@ function renderTable(records) {
   }));
   renderControllerOptions();
   document.querySelectorAll('.table-delete-button:not(:disabled)').forEach((button) => button.addEventListener('click', async () => {
-    if (isAdminEmbedded) {
-      closeScheduleActions();
-    }
+    closeScheduleActions();
     const credential = button.dataset.credential;
     if (!credential) return;
     const confirmed = window.confirm(`¿Eliminar el registro de ${credential}?`);
@@ -986,7 +1337,7 @@ function selectRecord(record) {
   state.calendarEditingEnabled = false;
   const currentController = state.controllerCatalog.find((item) => item.credencial === record.credential);
   controllerName.value = currentController?.nombre || record.name;
-  controllerCredential.value = record.credential;
+  setControllerCredential(record.credential, currentController?.nombre || record.name);
   routeSelect.value = record.route;
   routeNomenclature.value = record.nomenclature || routeSelect.selectedOptions[0]?.dataset.nomenclature || '';
   shiftSelect.value = record.shift;
@@ -1084,6 +1435,33 @@ cancelEditButton?.addEventListener('click', () => {
 });
 $('#previous-month').addEventListener('click', () => changeMonth(-1)); $('#next-month').addEventListener('click', () => changeMonth(1));
 clearDaysButton?.addEventListener('click', () => {
+  if (isScheduleAssignmentDrawer) {
+    if (!calendarHasAssignments() && !state.editingDays.size && !state.pendingCodeTransfers.length) return;
+    saveCalendarUndoSnapshot();
+    clearDaysSnapshot = null;
+    if (state.editedTimer) clearTimeout(state.editedTimer);
+    state.editedTimer = null;
+    if (state.selectedRecord) {
+      for (let day = 1; day <= daysInMonth(); day += 1) {
+        if (dayHasAssignment(day)) markDayForEdit(day);
+      }
+    }
+    state.work.clear();
+    state.rest.clear();
+    state.vacation.clear();
+    state.assignments = {};
+    state.dailyDetails = {};
+    state.editedDays.clear();
+    state.lastEditedDay = null;
+    state.specialStates.forEach((item) => state.special[item.codigo]?.clear());
+    clearPendingCodeConflicts();
+    updateSaveAssignmentButton();
+    updateScheduleAssignmentCancelButton();
+    updateClearDaysButton(false);
+    renderCalendar();
+    updateCalendarLock();
+    return;
+  }
   if (clearDaysSnapshot) {
     const snapshot = clearDaysSnapshot;
     clearDaysSnapshot = null;
@@ -1115,7 +1493,153 @@ clearScheduleFilter?.addEventListener('click', () => {
   filterScheduleTable();
   scheduleRecordFilter.focus();
 });
-function bindModeButtons() { document.querySelectorAll('.mode-button').forEach((button) => button.addEventListener('click', () => { state.mode = button.dataset.mode; document.querySelectorAll('.mode-button').forEach((item) => item.classList.toggle('is-active', item === button)); updateRouteFieldsForMode(); })); }
+function filterCalendarModeOptions() {
+  if (!calendarModePickerOptions) return;
+  const query = normalizeScheduleSearch(calendarModePickerSearch?.value);
+  let visibleCount = 0;
+  calendarModePickerOptions.querySelectorAll('[role="option"]').forEach((option) => {
+    const searchText = normalizeScheduleSearch(`${option.dataset.modeSearch || ''} ${option.textContent}`);
+    const matches = !query || searchText.includes(query);
+    option.hidden = !matches;
+    if (matches) visibleCount += 1;
+  });
+  if (calendarModePickerEmpty) calendarModePickerEmpty.hidden = visibleCount > 0;
+}
+
+function calendarSpecialTone(code, category) {
+  const normalizedCode = String(code || '').trim().toUpperCase().replace(/\s+/g, '');
+  const codeTones = {
+    MD: 'module',
+    'MÓD': 'module',
+    'C/D': 'rest-change',
+    CD: 'rest-change',
+    'D/F': 'festive',
+    DF: 'festive',
+    F: 'absence',
+    I: 'incapacity',
+    SE: 'sefi',
+    SEFI: 'sefi',
+  };
+  if (codeTones[normalizedCode]) return codeTones[normalizedCode];
+  return {
+    trabajo: 'module',
+    descanso: 'rest',
+    falta: 'absence',
+    vacaciones: 'vacation',
+    incapacidad: 'incapacity',
+  }[String(category || '').trim().toLowerCase()] || 'special';
+}
+
+function setCalendarModePickerOpen(isOpen, focusSearch = false) {
+  if (!calendarModePickerToggle || !calendarModePickerMenu) return;
+  calendarModePickerMenu.hidden = !isOpen;
+  calendarModePickerToggle.setAttribute('aria-expanded', String(isOpen));
+  if (!isOpen) {
+    if (calendarModePickerSearch) calendarModePickerSearch.value = '';
+    filterCalendarModeOptions();
+    return;
+  }
+  if (calendarModePickerSearch) calendarModePickerSearch.value = '';
+  filterCalendarModeOptions();
+  if (focusSearch) {
+    window.requestAnimationFrame(() => calendarModePickerSearch?.focus({ preventScroll: true }));
+  }
+}
+
+function setCalendarMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll('.mode-button').forEach((item) => {
+    const isActive = item.dataset.mode === mode;
+    item.classList.toggle('is-active', isActive);
+    if (item.hasAttribute('aria-pressed')) item.setAttribute('aria-pressed', String(isActive));
+    if (item.getAttribute('role') === 'option') {
+      item.setAttribute('aria-selected', String(isActive));
+      item.tabIndex = -1;
+    }
+  });
+  const selectedOption = calendarModePickerOptions
+    ? [...calendarModePickerOptions.querySelectorAll('[role="option"]')].find((option) => option.dataset.mode === mode)
+    : null;
+  if (calendarModePickerToggle) {
+    const isSecondaryMode = Boolean(selectedOption);
+    calendarModePickerToggle.classList.toggle('is-active', isSecondaryMode);
+    if (calendarModePickerLabel) {
+      calendarModePickerLabel.textContent = isSecondaryMode
+        ? selectedOption.dataset.modeLabel || selectedOption.textContent.trim()
+        : 'Incidencias';
+    }
+    if (calendarModePickerCode) {
+      const code = isSecondaryMode ? selectedOption.dataset.modeCode || '' : '';
+      calendarModePickerCode.textContent = code ? `(${code})` : '';
+      calendarModePickerCode.hidden = !code;
+    }
+  }
+  setCalendarModePickerOpen(false);
+  updateRouteFieldsForMode();
+}
+
+function bindModeButtons() {
+  const calendarModes = $('#calendar-modes');
+  if (!calendarModes || calendarModes.dataset.modeHandlersBound === 'true') return;
+  calendarModes.dataset.modeHandlersBound = 'true';
+  calendarModes.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('.mode-button') : null;
+    if (!button || !calendarModes.contains(button) || button.getAttribute('aria-disabled') === 'true') return;
+    setCalendarMode(button.dataset.mode);
+    if (button.getAttribute('role') === 'option') {
+      calendarModePickerToggle?.focus({ preventScroll: true });
+    }
+  });
+}
+
+bindModeButtons();
+
+calendarModePickerToggle?.addEventListener('click', () => {
+  setCalendarModePickerOpen(calendarModePickerMenu?.hidden ?? true, true);
+});
+calendarModePickerToggle?.addEventListener('keydown', (event) => {
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+  event.preventDefault();
+  setCalendarModePickerOpen(true, true);
+});
+calendarModePickerSearch?.addEventListener('input', filterCalendarModeOptions);
+calendarModePicker?.addEventListener('keydown', (event) => {
+  if (!calendarModePickerMenu || calendarModePickerMenu.hidden) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    setCalendarModePickerOpen(false);
+    calendarModePickerToggle?.focus({ preventScroll: true });
+    return;
+  }
+  if (event.key === 'ArrowDown' && event.target === calendarModePickerSearch) {
+    event.preventDefault();
+    calendarModePickerOptions?.querySelector('[role="option"]:not([hidden])')?.focus();
+    return;
+  }
+  const option = event.target instanceof Element ? event.target.closest('[role="option"]') : null;
+  if (!option || !calendarModePickerOptions) return;
+  const visibleOptions = [...calendarModePickerOptions.querySelectorAll('[role="option"]:not([hidden])')];
+  const currentIndex = visibleOptions.indexOf(option);
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    const nextIndex = Math.max(0, Math.min(visibleOptions.length - 1, currentIndex + step));
+    visibleOptions[nextIndex]?.focus();
+  } else if (event.key === 'Home' || event.key === 'End') {
+    event.preventDefault();
+    (event.key === 'Home' ? visibleOptions[0] : visibleOptions[visibleOptions.length - 1])?.focus();
+  } else if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    option.click();
+  }
+});
+document.addEventListener('click', (event) => {
+  if (calendarModePicker && event.target instanceof Node && !calendarModePicker.contains(event.target)) {
+    setCalendarModePickerOpen(false);
+  }
+});
+
 $('#download-excel').addEventListener('click', async () => {
   const button = $('#download-excel');
   const needsModuleQuery = body.dataset.tableOnly === 'true' || body.classList.contains('admin-embedded-role');
@@ -1148,21 +1672,28 @@ calendarTabs.forEach((button) => {
 form.addEventListener('input', () => { $('#code-preview').textContent = `${routeNomenclature.value.trim().toUpperCase() || '—'}${shiftSelect.value || ''}`; });
 controllerSearch.addEventListener('focus', () => { setControllerMenuOpen(true); renderControllerOptions(); });
 controllerSearch.addEventListener('click', () => { setControllerMenuOpen(true); renderControllerOptions(); });
+controllerSearchClear?.addEventListener('mousedown', (event) => event.preventDefault());
+controllerSearchClear?.addEventListener('click', () => {
+  controllerSearch.value = '';
+  controllerSearch.dispatchEvent(new Event('input', { bubbles: true }));
+  controllerSearch.focus();
+});
 controllerSearch.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') { setControllerMenuOpen(false); return; }
   if (event.key === 'ArrowDown' && !controllerMenuOpen) { event.preventDefault(); setControllerMenuOpen(true); renderControllerOptions(); }
 });
 controllerSearch.addEventListener('blur', () => setTimeout(() => setControllerMenuOpen(false), 120));
 controllerSearch.addEventListener('input', () => {
+  syncControllerSearchClear();
   setControllerMenuOpen(true);
   renderControllerOptions();
   const selected = state.controllerCatalog.find((item) => item.nombre.trim().toLowerCase() === controllerSearch.value.trim().toLowerCase() || item.credencial.trim().toLowerCase() === controllerSearch.value.trim().toLowerCase());
   if (selected) {
     controllerName.value = selected.nombre;
-    controllerCredential.value = selected.credencial;
+    setControllerCredential(selected.credencial, selected.nombre);
   } else if (!controllerSearch.value.trim()) {
     controllerName.value = '';
-    controllerCredential.value = '';
+    setControllerCredential('');
   }
   if (!state.selectedRecord) setRouteFieldsEnabled(Boolean(controllerSearch.value.trim()));
   updateCalendarLock();
@@ -1171,16 +1702,11 @@ controllerName.addEventListener('change', () => {
   const option = state.controllerCatalog.find((item) => item.nombre.trim().toLowerCase() === controllerName.value.trim().toLowerCase() || item.credencial.trim().toLowerCase() === controllerName.value.trim().toLowerCase());
   if (option) {
     controllerName.value = option.nombre;
-    controllerCredential.value = option.credencial;
+    setControllerCredential(option.credencial, option.nombre);
     controllerSearch.value = option.nombre;
+    syncControllerSearchClear();
   }
   if (!state.selectedRecord) setRouteFieldsEnabled(Boolean(controllerName.value));
-  updateCalendarLock();
-});
-controllerCredential.addEventListener('change', () => {
-  const option = state.controllerCatalog.find((item) => item.credencial === controllerCredential.value);
-  controllerName.value = option?.nombre || '';
-  if (option) controllerSearch.value = option.nombre;
   updateCalendarLock();
 });
 routeSelect.addEventListener('change', () => { routeNomenclature.value = routeSelect.selectedOptions[0]?.dataset.nomenclature || ''; $('#code-preview').textContent = `${routeNomenclature.value}${shiftSelect.value || ''}`; });
@@ -1395,9 +1921,18 @@ async function loadSpecialStates() {
       state.specialStates = (await response.json()).filter((item) => item.activo);
       state.specialStates.forEach((item) => {
         state.special[item.codigo] = new Set();
-        $('#calendar-modes').insertAdjacentHTML('beforeend', `<button class="mode-button special-mode" data-mode="${escapeHtml(item.codigo)}" type="button" title="${escapeHtml(item.descripcion)}">${escapeHtml(item.codigo)} - ${escapeHtml(item.descripcion)}</button>`);
+        const description = String(item.descripcion || item.codigo);
+        const code = String(item.codigo || '');
+        if (calendarModePickerOptions) {
+          const order = calendarModePickerOptions.querySelectorAll('[role="option"]').length + 1;
+          const tone = calendarSpecialTone(code, item.categoria);
+          calendarModePickerOptions.insertAdjacentHTML('beforeend', `<div class="mode-button special-mode calendar-mode-option" role="option" tabindex="-1" data-mode="${escapeHtml(code)}" data-mode-label="${escapeHtml(description)}" data-mode-code="${escapeHtml(code)}" data-mode-category="${escapeHtml(item.categoria || '')}" data-mode-tone="${tone}" data-mode-search="${escapeHtml(`${code} ${description}`)}" aria-selected="false"><span class="calendar-mode-option-dot is-${tone}" aria-hidden="true"></span><span class="calendar-mode-option-name">${escapeHtml(description)}</span><span class="calendar-mode-option-code">${escapeHtml(code)}</span><span class="calendar-mode-option-order">${order}</span></div>`);
+        } else {
+          $('#calendar-modes').insertAdjacentHTML('beforeend', `<button class="mode-button special-mode" data-mode="${escapeHtml(code)}" type="button" title="${escapeHtml(description)}">${escapeHtml(code)} - ${escapeHtml(description)}</button>`);
+        }
       });
       bindModeButtons();
+      filterCalendarModeOptions();
       specialStatesLoaded = true;
     })().finally(function () {
       if (!specialStatesLoaded) specialStatesLoadPromise = null;
@@ -1434,10 +1969,11 @@ async function initializeScheduleModule(moduleNumber = activeModuleNumber) {
   }
   form.reset();
   controllerSearch.value = '';
+  syncControllerSearchClear();
   controllerName.value = '';
-  controllerCredential.value = '';
+  setControllerCredential('');
   routeSelect.innerHTML = '<option value="">Selecciona una ruta</option>';
-  shiftSelect.innerHTML = '<option value="">Selecciona un turno</option>';
+  shiftSelect.innerHTML = '<option value="">Turno</option>';
   routeNomenclature.value = '';
   setRecordFieldsEnabled(true);
   setRouteFieldsEnabled(false);
